@@ -1,0 +1,58 @@
+# Qwen3.8-Flash-Next Lab Journal: Field Notes & Observations
+
+*A running engineering log of experiments, behavioral quirks, and benchmarking observations on `Qwen3.8-Flash-Next` (AtomicChat AD-4.27bpw quant, PLE-on-SSD, served via `llama-swap` on `yeti-cachy`).*
+
+---
+
+## Hardware Baseline & System Context
+* **Host:** `yeti-cachy` | Intel i5-12600K | RTX 4070 12.28 GiB | 64 GB DDR5-5600 MT/s | Gen4 NVMe.
+* **Architecture:** Hybrid MoE with Per-Layer Token Embeddings (PLE / n-gram routing table ~38 GB).
+* **Serving Topology:** 
+  - Gold master tier (`qwen38-flash-next`): upstream master `b78a39a2f`, `-c 65536` (64k ctx), ngram-mod speculation, steady-state ~17.5–18.5 t/s.
+  - Speculative MTP tier (`qwen38-flash-next-mtp`): Daniel Han PR #28243 (`d1a92352c`), 1.78 GB `shared-Q4_K_M` draft head, `-c 16384` (16k ctx, 11.78 GB VRAM), ~20.65 t/s.
+
+---
+
+## Log Entry 01: The "Infinite Deliberation Trap" (MTP Tier, 16k Ctx, Temp 0.3)
+* **Prompt:** `prompts/super_mario.txt` (*"Write a complete, playable Super Mario clone in a single file. Include running, jumping physics, platforms, blocks, and enemies."*)
+* **Observation:**
+  - With `--reasoning-budget -1` and `max_tokens: 15000`, generation ran for 859 seconds (14m 19s) and truncated precisely at token 15,084 with **0 content tokens**.
+  - **The Artifact (`runs/mario_mtp/thinking.md` - 43.6 KB):** Qwen didn't loop or fail logically. Instead, it experienced unchecked scope creep. It designed:
+    1. Overworld 1-1 AND Underground 1-2 with functional pipe warps.
+    2. Super Mushrooms, Fire Flowers (bouncing fireballs), and Star invincibility.
+    3. Koopa Troopas with kickable shell sliding momentum that clears enemies.
+    4. Procedural chiptune music sequencer and sound effects.
+    5. Hand-drawn 12×16 pixel art matrices in raw ASCII character arrays.
+  - **Lesson:** Bounded context without a reasoning budget cutoff forces an early death mid-thought.
+
+---
+
+## Log Entry 02: The 60,000-Token Monolith (Gold Master, 64k Ctx, Temp 0.3)
+* **Setup:** Switched to the Gold tier with a massive 64k context window (`-c 65536`), no `max_tokens` limit, no reasoning budget limit, `temperature: 0.3`.
+* **The Breakthrough:**
+  - At **token 29,455**, Qwen *voluntarily* concluded its internal whitepaper, closed the `</think>` tag, and stepped into code generation.
+  - It then streamed **30,766 tokens of pure code** in a single pass without stalling.
+  - Total generation: **60,221 tokens** in 3,540.68 seconds (59 minutes flat) at a steady **17.01 t/s**.
+  - Output: 1,248 lines (70.8 KB) in [`runs/mario_gold/mario.html`](runs/mario_gold/mario.html).
+* **Gameplay & Code Audit:**
+  - It actually implemented *everything* it planned: multi-level progression, pipe entry into underground caverns, Koopa shell physics, Piranha plants, Fire Mario fireballs, and animated arcade marquee cabinet bezel lights.
+  - **The Bug:** A single identifier collision occurred: `const R` (DOM element lookup) conflicted with `function R` (rectangle drawing helper), throwing a `SyntaxError`. Renaming `const R` to `UI` made the entire game 100% playable out-of-the-box.
+
+---
+
+## Log Entry 03: The Temperature 1.0 Spec & The Bitwise Font Rabbit Hole
+* **Hypothesis:** Did `temperature: 0.3` artificially prolong thinking by suppressing entropy? What happens at the vendor-recommended spec (`temperature: 1.0`, `top_p: 0.95`, `top_k: 20`)?
+* **Observation:**
+  - You predicted: *"Qwen likes to think so it will continue to think."*
+  - It generated **33,214 thinking tokens** (98.4 KB trace in `runs/mario_temp1/thinking.md`) before a background environment reload severed the task.
+  - Higher temperature didn't shorten its thinking—it fueled even deeper ambition.
+  - Around token 30,000, it decided that standard canvas font rendering was unacceptable and spent thousands of tokens manually calculating **bitwise hexadecimal 5×7 font matrices from scratch** for every ASCII character (`'A': [0x7E, 0x11, 0x11, 0x11, 0x7E]`, etc.) to build a custom raster font engine.
+* **Core Takeaway:** Ultra-deep deliberation on open-ended game design is **intrinsic to Qwen's reasoning policy**, not a temperature artifact.
+
+---
+
+## Log Entry 04: Calibrating the Reasoning Dial (`xhigh` vs `high`)
+* **Vendor Discovery:** Qwen3.8-Flash-Next defaults to `reasoning_effort: xhigh`.
+* **Active Experiment (Run 4):**
+  - Testing `reasoning_effort: high` with `temperature: 1.0`, `top_p: 0.95`, `top_k: 20`.
+  - Goal: Evaluate if stepping down from `xhigh` to `high` prompts the model to stop over-architecting secondary subsystems (like custom bitwise fonts) and pivot to code emission within 5–10 minutes.
