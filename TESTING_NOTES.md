@@ -116,10 +116,20 @@ Comprehensive record of operational tests, sampling parameter investigations, re
 
 ---
 
-## 7. Upcoming Experiments
+### Experiment 3: Gold Master Tier at Official Spec (`temp: 1.0`, `64k ctx`)
+* **Objective:** Test if higher entropy (`temperature: 1.0`) shortens the deliberation phase compared to the 29,455 tokens spent at `temp: 0.3`.
+* **Configuration:** `qwen38-flash-next`, `temperature: 1.0`, `top_p: 0.95`, `top_k: 20`, unbounded budget.
+* **Findings:**
+  - **Reasoning Tokens:** **33,214 tokens** in 1,839.49 seconds (~30m 39s) @ 18.06 t/s.
+  - **Behavioral Analysis (`runs/mario_temp1/thinking.md` - 98.4 KB):**
+    - You were completely right: *"Qwen likes to think so it will continue to think."*
+    - The ultra-long deliberation is **intrinsic to Qwen's thinking policy** on unconstrained game development prompts, not merely an artifact of low temperature.
+    - At `temp: 1.0`, its ambition expanded even further: by token 30,000, it was manually hand-calculating **5×7 bitwise hexadecimal bitmap font matrices** for every individual ASCII character (`'A': 0x7E, 0x11, 0x11, 0x11, 0x7E`, `'B': 0x7F, 0x49...`) to render retro text from raw bitfields without browser font calls.
+  - **Takeaway:** For production workflows where a human or agent wants output within 5–10 minutes, bounding the thinking trace via `--reasoning-budget 3000` or `reasoning_effort: medium` is mandatory to prevent it from designing an entire operating system from scratch inside `<think>`.
 
-* **Run 3 (Planned):** Re-evaluating `prompts/super_mario.txt` under the official spec:
-  ```bash
-  temperature: 1.0, top_p: 0.95, top_k: 20, reasoning_budget: unconstrained
-  ```
-  Objective: Measure deliberation token count at `temp: 1.0` vs the 29,455 tokens measured at `temp: 0.3`.
+---
+
+## 8. Next Experiment Protocol
+
+* **Run 4 (GTA Procedural City or Calibrated Mario):**
+  - Testing `prompts/gta_procedural_city.txt` (Three.js procedural city) or Mario with a calibrated reasoning budget (`reasoning_budget_tokens: 3000` or `reasoning_effort: medium`) to compare code delivery speed and runtime performance.
