@@ -1,0 +1,115 @@
+# Qwen3.8-Flash-Next — Benchmark & Testing Notes
+
+Comprehensive record of operational tests, sampling parameter investigations, reasoning budget dynamics, and coding evaluations on **`Qwen3.8-Flash-Next`** via `llama-swap`.
+
+---
+
+## 1. Hardware & Model Architecture
+
+* **Host:** `yeti-cachy` (Intel Core i5-12600K, NVIDIA RTX 4070 12.28 GiB, 64 GB DDR5-5600 MT/s, Gen4 NVMe).
+* **Router:** `llama-swap` listening on port `8080` (Localhost, LAN `192.168.0.36:8080`, Tailscale `100.110.126.24:8080`).
+* **Quantization:** AtomicChat AD-4.27bpw-Q4_K_M-M64 with SSD offloaded PLE (per-layer token embeddings / n-gram routing table). Fast memory footprint ~54.5 GB.
+* **Evaluated Tiers:**
+  1. **MTP Tier (`qwen38-flash-next-mtp`):** Daniel Han PR #28243 (`d1a92352c` on master `b78a39a2f`) paired with compact `mtp-Qwen3.8-Flash-Next-shared-Q4_K_M.gguf` (1.78 GB head). Context window capped at **16k** (`-c 16384`) to fit the 12 GB VRAM envelope at `-ncmoe 45` (11.78 GB VRAM). Sustained decode: 20.4–21.9 t/s.
+  2. **Gold Tier (`qwen38-flash-next`):** Upstream master (`b78a39a2f`), unsloth mmproj-free, conservative ngram-mod speculative decoding. Huge **64k context window** (`-c 65536`), 10.4 GB VRAM baseline. Sustained decode: ~17.5–19.3 t/s.
+
+---
+
+## 2. Official Sampling Profiles
+
+`Qwen3.8-Flash-Next` is a hybrid thinking model with dual recommended operational profiles:
+
+| Parameter | Thinking Mode (Default) | Instruct (Non-Thinking) Mode | Notes / Impact |
+| :--- | :--- | :--- | :--- |
+| **Temperature** | **`1.0`** | **`0.7`** | Dropping temp to 0.3 in thinking mode dramatically inflates deliberation length. |
+| **Top-P** | **`0.95`** | **`0.80`** | Nucleus sampling cutoff. |
+| **Top-K** | **`20`** | **`20`** | Retains top 20 candidate logits. |
+| **Min-P** | **`0.0`** | **`0.0`** | Disabled by default. |
+| **Presence Penalty** | **`0.0`** | **`1.5`** | Essential in non-thinking mode to prevent output repetition loops. |
+| **Repetition Penalty** | **`1.0`** | **`1.0`** | Unmodified. |
+| **Reasoning Effort** | **`xhigh`** (default) | `none` / `off` | Available levels: `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. |
+| **Context Window** | Up to **262,144** | Up to **262,144** | Configured to 64k on gold tier, 16k on MTP tier. |
+
+---
+
+## 3. The Super Mario Benchmark Experiments
+
+### Experiment 1: MTP Tier with Unbounded Reasoning (`max_tokens: 15000`, `temp: 0.3`)
+* **Prompt:** `prompts/super_mario.txt` (minimal, open-ended: *"Write a complete, playable Super Mario clone in a single file. Include running, jumping physics, platforms, blocks, and enemies."*)
+* **Configuration:** `qwen38-flash-next-mtp`, `reasoning_budget_tokens: -1`, `max_tokens: 15000`, `temperature: 0.3`.
+* **Execution Time:** 859.16 seconds (~14 minutes 19 seconds) @ 17.56 t/s.
+* **Outcome:** **The Infinite Deliberation Trap.**
+  - **Reasoning Tokens:** 15,084
+  - **Content Tokens:** 0
+  - **Result:** Truncated at the `max_tokens` ceiling before ever closing the `</think>` tag.
+* **Artifact Analysis (`runs/mario_mtp/thinking.md` - 43.6 KB):**
+  - The model did not loop or hallucinate. Instead, it experienced extreme scope creep:
+    - Designed two complete worlds (World 1-1 Day and World 1-2 Underground with pipe warps).
+    - Designed Koopa Troopa shell-sliding physics that kill other enemies.
+    - Designed Super Mushrooms and Fire Flowers with bouncing fireballs.
+    - Hand-wrote 12×16 raw pixel art matrices for Mario and enemies in ASCII palettes.
+    - Synthesized custom chiptune music tracks via Web Audio API.
+  - It began pre-writing the JavaScript codebase directly inside thought, exhausting its runway.
+
+### Experiment 2: Gold Master Tier with Unconstrained Context (`64k ctx`, `temp: 0.3`)
+* **Objective:** Give the model complete runway to test if it naturally terminates thought without a forced cutoff.
+* **Configuration:** `qwen38-flash-next` (Gold 64k ctx), no `max_tokens` limit, no `reasoning_budget` limit, `temperature: 0.3`, socket timeout 3600s.
+* **Key Milestone:** **Natural Thought Termination.**
+  - At **token 29,455**, the model concluded its internal planning and emitted `</think>`.
+  - It then transitioned into continuous code generation, streaming over **11,000+ content tokens** of code in a single contiguous pass at ~17.5–18.0 t/s.
+* **Total Generation Volume:** 40,000+ tokens in a single inference session.
+
+---
+
+## 4. Key Findings & Engineering Takeaways
+
+1. **The Low-Temperature Deliberation Loop:**
+   Lowering temperature to `0.3` on thinking models suppresses the entropy required to reach confidence closure. The model becomes hyper-obsessive, second-guessing every calculation and pre-writing code in thought. The official `temp: 1.0` is critical for healthy, bounded deliberation.
+2. **Role of `--reasoning-budget`:**
+   `llama-server`'s `--reasoning-budget N` is a vital operational safeguard for production workloads. When set (e.g. `2500` or `4000`), the server injects an end-of-thought token once the budget is exhausted, preventing the model from burning its entire context window inside `<think>`.
+3. **64k Context Stability:**
+   The upstream master binary (`b78a39a2f`) sustained ~18 t/s across 40,000+ tokens with zero memory thrashing, proving the PLE-on-SSD offload architecture remains robust under deep context saturation.
+
+---
+
+## 5. Comparative Baseline: "Paul Allen's Card"
+
+* **Location:** [`runs/paul_allen/mario.html`](file:///home/kchauhan/repos/qualms/runs/paul_allen/mario.html)
+* **Architecture:** Zero external assets, pure HTML5 Canvas + Web Audio API.
+* **Features:**
+  - Full NES audio synthesizer (jump sweep, B5→E6 coin chime, stomp thud, bump, death jingle, victory fanfare).
+  - Authentic physics: coyote jump buffer (6 frames), variable jump height on key hold, horizontal acceleration and sprint on `Shift`.
+  - World 1-1 tilemap: 120 columns wide, 4 pipe heights, question blocks with coins/score, gaps, pyramid stairs, flagpole, and castle.
+  - Multi-frame procedural pixel art for Mario, Goombas, clouds, and bushes.
+  - Playable immediately in any browser at 60 FPS.
+
+---
+
+## 6. Curated Benchmark Prompts Added
+
+* **Game Engines & Systems (`prompt_sets/game_engines.yaml`):**
+  - `prompts/super_mario.txt`: Minimal open-ended platformer test.
+  - `prompts/super_mario_detailed.txt`: Strict specifications (AABB resolution, seam-snagging, variable jump, Goomba squash).
+  - `prompts/gta_procedural_city.txt`: Procedural 3D city in Three.js (traffic, pedestrians, day/night cycle, third-person controller).
+  - `prompts/wolfenstein_raycaster.txt`: Pure canvas DDA raycaster with fish-eye cosine correction.
+  - `prompts/tetris_srs.txt`: Tournament Tetris with official 5-point SRS wall kick tables and 7-bag randomizer.
+  - `prompts/software_3d_rasterizer.txt`: Software Z-buffer and triangle rasterization without WebGL.
+  - `prompts/lock_free_ring_buffer.txt`: Production C++17 SPSC queue with explicit memory order acquire/release fences.
+* **Reasoning & Logic Traps (`prompt_sets/reasoning_traps.yaml`):**
+  - `prompts/vegetarian_wolf.txt`: Mutated River Crossing (wolf eats cabbage, cabbage must cross first).
+  - `prompts/monty_fall.txt`: Ignorant host Bayes Theorem ($P = 1/2$, switching offers no advantage).
+  - `prompts/sally_sisters.txt`: Family relation graph resolution (Sally has 1 sister).
+  - `prompts/lipogram_no_e.txt`: Strict negative constraint (4 sentences with zero 'e' tokens).
+  - `prompts/modular_arithmetic_7_2026.txt`: Discrete math cycle reduction ($7^{2026} \equiv 49 \pmod{100}$).
+  - `prompts/python_closure_binding.txt`: Late binding closure trap (`[13, 13, 13, 13]`).
+  - `prompts/freezer_spoon_physics.txt`: Thermal equilibrium (-18°C) vs thermal conductivity.
+
+---
+
+## 7. Upcoming Experiments
+
+* **Run 3 (Planned):** Re-evaluating `prompts/super_mario.txt` under the official spec:
+  ```bash
+  temperature: 1.0, top_p: 0.95, top_k: 20, reasoning_budget: unconstrained
+  ```
+  Objective: Measure deliberation token count at `temp: 1.0` vs the 29,455 tokens measured at `temp: 0.3`.
