@@ -51,13 +51,23 @@ Comprehensive record of operational tests, sampling parameter investigations, re
     - Synthesized custom chiptune music tracks via Web Audio API.
   - It began pre-writing the JavaScript codebase directly inside thought, exhausting its runway.
 
-### Experiment 2: Gold Master Tier with Unconstrained Context (`64k ctx`, `temp: 0.3`)
+### Experiment 2: Gold Master Tier with Unconstrained Context (`64k ctx`, `temp: 0.3`) — COMPLETED
 * **Objective:** Give the model complete runway to test if it naturally terminates thought without a forced cutoff.
 * **Configuration:** `qwen38-flash-next` (Gold 64k ctx), no `max_tokens` limit, no `reasoning_budget` limit, `temperature: 0.3`, socket timeout 3600s.
-* **Key Milestone:** **Natural Thought Termination.**
-  - At **token 29,455**, the model concluded its internal planning and emitted `</think>`.
-  - It then transitioned into continuous code generation, streaming over **11,000+ content tokens** of code in a single contiguous pass at ~17.5–18.0 t/s.
-* **Total Generation Volume:** 40,000+ tokens in a single inference session.
+* **Final Benchmarks:**
+  - **Total Generation Time:** **3,540.68 seconds (59m 0.68s)**
+  - **Total Tokens Emitted:** **60,221 tokens** (single contiguous inference stream!)
+  - **Reasoning Tokens:** **29,455 tokens**
+  - **Content (Code) Tokens:** **30,766 tokens**
+  - **Sustained Decode Speed:** **17.01 tokens/sec** across the entire 1-hour session.
+  - **Generated Output:** 1,248 lines (70.8 KB) of dense, self-contained HTML/JS in [`runs/mario_gold/mario.html`](file:///home/kchauhan/repos/qualms/runs/mario_gold/mario.html).
+* **Architecture & Mechanics Delivered:**
+  - **Arcade Bezel & Title Screen:** Animated marquee bulb border, live CRT/HUD styling, and on-screen touch buttons for mobile.
+  - **Multi-Level Engine:** Level 1 (Overworld) AND Level 2 (Underground with pipe warp mechanics!).
+  - **Entity System:** Small Mario, Super Mario (growth animation), Fire Mario (bouncing fireballs!), Star Mario (invincibility flashing).
+  - **Enemies:** Goombas (stomping / squishing), Koopa Troopas (kickable shells that wipe out enemies), and Piranha Plants emerging from pipes.
+  - **Sound Synthesizer:** Multi-track polyphonic chiptune music engine + 8-bit sound effects via Web Audio API oscillators.
+  - **The Minor Bug:** In the raw generation, a single variable collision occurred between `const R` (DOM element lookup) and `function R` (rectangle drawing helper), throwing a syntax error. Once patched (`R` → `UI`), the game runs 100% cleanly in the browser. Raw output is preserved in `mario_raw.html`.
 
 ---
 
