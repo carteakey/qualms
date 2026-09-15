@@ -1,0 +1,9 @@
+Build a GTA-style city I can walk around and explore one self-contained HTML file,
+Three.js r128 from cdnjs, everything procedural, no assets.
+
+A city grid with roads, sidewalks, buildings, trees, cars and pedestrians walking around.
+Third-person character: WASD to walk, mouse to look, shift to sprint.
+Day/night cycle.
+Make it look good no placeholder cubes, no default UI.
+
+Write the whole thing in one pass. No clarifying questions.

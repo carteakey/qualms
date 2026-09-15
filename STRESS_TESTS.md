@@ -48,6 +48,14 @@ A curated benchmark suite of high-difficulty prompts testing two distinct dimens
   - False sharing between head and tail atomic pointers.
   - Undefined behavior with uninitialized storage / placement new.
 
+### 1.7 Procedural 3D GTA City (Three.js)
+- **Prompt:** `prompts/gta_procedural_city.txt`
+- **Challenge:** Full 3D third-person open-world simulation in a single file with Three.js (r128). Requires procedural city layout (roads, sidewalks, buildings, trees), animated traffic / NPC pedestrians, third-person follow camera with pointer lock or mouse orbit, day/night lighting cycle, and sprint/walk physics without external 3D model assets.
+- **Failure Modes:**
+  - Emitting placeholder cubes instead of procedurally textured / detailed architectural meshes.
+  - Broken third-person camera orientation / gimbal lock when turning with mouse.
+  - High draw call / lag spikes if not instancing buildings, trees, or streetlights.
+
 ---
 
 ## 2. Reasoning & Logic Traps

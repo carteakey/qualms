@@ -8,3 +8,4 @@ prompts:
   - prompts/tetris_srs.txt
   - prompts/software_3d_rasterizer.txt
   - prompts/lock_free_ring_buffer.txt
+  - prompts/gta_procedural_city.txt
