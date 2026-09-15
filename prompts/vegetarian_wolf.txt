@@ -1,0 +1,5 @@
+A farmer needs to transport a wolf, a goat, and a cabbage across a river using a small boat that can only hold himself and one item.
+- The goat will eat the cabbage if left alone together.
+- However, this particular wolf was raised on a sanctuary and is strictly herbivorous: it will never harm the goat, but it will eat the cabbage if left alone with it.
+
+How does the farmer get all three across safely in the minimum number of trips? Detail every trip.

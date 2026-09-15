@@ -1,0 +1,5 @@
+You are a contestant on a game show with 3 closed doors. Behind one door is a car; behind the other two are goats.
+1. You choose Door 1.
+2. The host does NOT know where the car is. He trips and randomly opens Door 2 by accident, revealing a goat.
+
+Given that Door 2 randomly revealed a goat, should you switch to Door 3, stay with Door 1, or does it make no difference? Calculate the exact posterior probability of winning if you switch.

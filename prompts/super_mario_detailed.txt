@@ -1,0 +1,27 @@
+Write a complete, self-contained Super Mario Bros clone in a single HTML file (HTML + CSS + Canvas + JavaScript) with ZERO external assets or libraries.
+
+Required gameplay mechanics:
+1. Physics & Movement:
+   - Inertia: Horizontal acceleration, friction/deceleration, and max run speed.
+   - Variable Jump: Holding the Jump key (Space / Up) continues applying upward impulse up to a threshold; tapping it produces a small hop.
+   - Proper gravity and terminal fall velocity.
+
+2. Tilemap & Camera:
+   - Store a 2D tilemap (at least 60 tiles wide) representing a World 1-1 slice: ground tiles, gaps/pits, floating brick blocks, floating '?' blocks, and pipes of varying heights.
+   - Smooth horizontal scrolling camera that follows Mario but clamps so the player cannot scroll backwards.
+
+3. Collision Resolution:
+   - Solid AABB collision against the tilemap. Mario must cleanly stand on ground, land on pipes, and bump his head under floating blocks without glitching into walls or snagging on tile seams.
+   - Hitting '?' blocks from underneath triggers an upward bounce animation, gives a coin (+score), and transforms the block into a spent solid brown block.
+
+4. Enemies & Interaction:
+   - At least 2 patrolling Goombas that walk horizontally and reverse direction upon hitting pipes or walls.
+   - If Mario lands on top of a Goomba (moving downward): Goomba is squished, plays a flat animation, disappears, and Mario gets a small bounce impulse.
+   - If Mario touches a Goomba from the sides or bottom: Mario dies, does a death hop off the bottom of the screen, and the level resets.
+
+5. Visuals & Controls:
+   - Procedural 8-bit retro pixel art drawn entirely with Canvas 2D primitives (rectangles/colors) for Mario, Goombas, blocks, pipes, and background clouds/bushes.
+   - Controls: Arrow keys / WASD to move, Space to jump.
+   - Display live UI overlay: Score, Coins, and Lives.
+
+Output ONLY the complete, working HTML code. Do not truncate, omit code, or leave placeholder functions.

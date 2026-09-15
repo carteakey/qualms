@@ -1,0 +1,20 @@
+Create a tournament-compliant, single-file HTML5/Canvas implementation of Tetris.
+
+Rules to implement strictly:
+1. Rotation System (SRS):
+   - Implement the official Super Rotation System (SRS) for all 7 standard tetrominoes (I, J, L, O, S, T, Z) with 4 rotation states (0, R, 2, L).
+   - Implement the official SRS 5-point wall-kick test table for both J/L/S/T/Z and the special offsets for the I-piece. A rotation must attempt all 5 tests before failing.
+
+2. Mechanics:
+   - 7-Bag Randomizer: Pieces must generate in permutations of all 7 tetrominoes so players never get more than 12 pieces without a drought.
+   - Hold Piece: Press 'C' or 'Shift' to hold the current piece (allowed once per piece drop).
+   - Next Queue: Display the upcoming 3 pieces.
+   - Ghost Piece: Render a translucent projection showing exactly where the active piece will land.
+   - Hard Drop (Space) with instant lock, and Soft Drop (Down) with accelerated fall.
+   - Lock Delay: A 0.5-second lock delay before locking the piece when touching the floor, resetting if moved/rotated (up to 15 resets).
+
+3. Scoring & Speed:
+   - Standard line clears (Single, Double, Triple, Tetris).
+   - Progressive level speed scaling every 10 lines.
+
+Single file only, clean canvas rendering with colored blocks, bevel effects, and standard keyboard controls.

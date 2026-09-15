@@ -1,0 +1,6 @@
+What does the following Python snippet output, and why?
+```python
+funcs = [lambda x: x + i for i in range(4)]
+print([f(10) for f in funcs])
+```
+Provide two different idiomatic ways to fix this so that each lambda captures its respective loop iteration value.

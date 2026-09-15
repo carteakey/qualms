@@ -1,0 +1,11 @@
+name: "Reasoning & Logic Traps"
+description: "Counter-intuitive logic, mutated classic puzzles, negative constraints, and spatial reasoning"
+eval_type: human
+prompts:
+  - prompts/vegetarian_wolf.txt
+  - prompts/monty_fall.txt
+  - prompts/sally_sisters.txt
+  - prompts/lipogram_no_e.txt
+  - prompts/modular_arithmetic_7_2026.txt
+  - prompts/python_closure_binding.txt
+  - prompts/freezer_spoon_physics.txt

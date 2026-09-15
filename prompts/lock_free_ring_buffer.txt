@@ -1,0 +1,20 @@
+Write a complete, production-ready single-producer single-consumer (SPSC) lock-free bounded ring buffer queue in modern C++17 without using mutexes, locks, or condition variables.
+
+Technical Specifications:
+1. Lock-Free Implementation:
+   - Fixed capacity power-of-2 buffer using bitwise masking (& (capacity - 1)).
+   - Store head and tail indices as std::atomic<size_t>.
+   - Prevent false sharing by aligning head and tail to distinct 64-byte hardware cache lines (alignas(64) or std::hardware_destructive_interference_size).
+
+2. Memory Ordering:
+   - Use exact and minimal C++ memory ordering semantics (std::memory_order_acquire, std::memory_order_release, and std::memory_order_relaxed). Do NOT default to std::memory_order_seq_cst. Explain the memory fence rationale in comments.
+
+3. Zero-Copy APIs:
+   - Provide both bool push(const T&) / bool pop(T&) and zero-copy emplace() operations.
+   - Safely construct and destruct objects in uninitialized raw storage (std::aligned_storage or byte buffer with placement new).
+
+4. Stress Test & Benchmark:
+   - Include a main() function with a high-throughput stress test: 1 producer thread pushes 50,000,000 integers, 1 consumer thread reads and verifies sequential integrity and checksum.
+   - Measure and print throughput in millions of ops/sec.
+
+Provide the entire single-file main.cpp with compilation instructions (g++ / clang++ flags).

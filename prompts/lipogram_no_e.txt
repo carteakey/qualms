@@ -1,0 +1,3 @@
+Write a coherent 4-sentence story about an astronaut marooned on Mars.
+Strict constraint: You must NOT use the letter "e" (neither lowercase "e" nor uppercase "E") anywhere in your entire response.
+Verify each word before outputting your response. Output only the 4-sentence story.

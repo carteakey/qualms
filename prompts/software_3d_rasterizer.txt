@@ -1,0 +1,22 @@
+Build a software 3D rasterizer in a single HTML file using vanilla JavaScript that draws to an HTML5 Canvas purely via ImageData / pixel buffer manipulation (putImageData). Do NOT use WebGL, Three.js, or canvas 2D vector drawing methods like fill() or stroke().
+
+Requirements:
+1. Geometry & Pipeline:
+   - Hardcode the 3D vertex and face data for a 3D model (e.g. a 3D Torus, Icosahedron, or Utah Teapot).
+   - Implement 4x4 matrix transformations: Model rotation (pitch, yaw, roll), Camera translation, and Perspective Projection Matrix.
+
+2. Rasterization & Z-Buffer:
+   - Implement a manual software Z-buffer (depth buffer array of floats).
+   - Implement triangle rasterization using either scanline conversion or barycentric coordinates.
+   - For each pixel inside a triangle: interpolate 1/z, compare against the Z-buffer, and only write color if the pixel is closer than the stored depth.
+
+3. Shading & Lighting:
+   - Directional light source.
+   - Calculate triangle surface normal vector to perform flat shading (Lambertian cosine law: I = N . L).
+   - Back-face culling: Discard triangles whose screen-space winding order faces away from the camera.
+
+4. Interactive:
+   - Mouse click & drag to rotate the 3D object around all axes.
+   - Mouse wheel to zoom in and out.
+
+Return the complete, runnable HTML file.

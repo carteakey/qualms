@@ -1,0 +1,25 @@
+Write a complete, standalone 3D Raycasting engine inspired by Wolfenstein 3D in a single self-contained HTML file (Canvas + Vanilla JS, no external libraries).
+
+Specifications:
+1. The DDA Algorithm:
+   - Implement true Digital Differential Analysis (DDA) for ray-grid intersections on a 2D grid map (walls = 1, empty = 0).
+   - Cast rays across the player's Field of View (FOV ~60 degrees) across the canvas width.
+
+2. Perspective & Distortion:
+   - Correct for the "fish-eye" effect by multiplying the perpendicular wall distance by cos(ray_angle - player_angle).
+   - Calculate projected wall slice height based on screen distance.
+
+3. Shading & Texturing:
+   - Distinguish between North/South faces and East/West faces by rendering them in different shades to create depth lighting.
+   - Procedurally generate a brick texture or pattern on the walls using math (no image assets).
+   - Render distinct ceiling and floor colors with distance fog/dimming.
+
+4. Movement & Collision:
+   - WASD to walk forward/backward and strafe left/right.
+   - Left/Right arrows (or mouse drag) to rotate player angle smoothly.
+   - Wall collision: The player has a radius and cannot walk through or clip into walls.
+
+5. UI:
+   - Render an active 2D top-down mini-map in the top-left corner showing the maze, the player's position, and the FOV ray cone.
+
+Provide the entire, fully functional HTML file ready to run in any modern browser.
