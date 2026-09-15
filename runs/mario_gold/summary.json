@@ -1,0 +1,15 @@
+{
+  "model": "qwen38-flash-next",
+  "context_window": "65536 (64k)",
+  "max_tokens": "unbounded",
+  "reasoning_budget": "unbounded",
+  "total_time_s": 3540.681929588318,
+  "gen_time_s": 3540.6728026866913,
+  "reasoning_tokens": 29455,
+  "content_tokens": 30766,
+  "total_tokens": 60221,
+  "tokens_per_sec": 17.008349360693202,
+  "saved_files": [
+    "/home/kchauhan/repos/qualms/runs/mario_gold/mario.html"
+  ]
+}
