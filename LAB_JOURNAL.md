@@ -56,3 +56,40 @@
 * **Active Experiment (Run 4):**
   - Testing `reasoning_effort: high` with `temperature: 1.0`, `top_p: 0.95`, `top_k: 20`.
   - Goal: Evaluate if stepping down from `xhigh` to `high` prompts the model to stop over-architecting secondary subsystems (like custom bitwise fonts) and pivot to code emission within 5–10 minutes.
+
+---
+
+## Log Entry 05: The "Literal Satisficing Trap" — Gemini 2.5 Pro (Standard Pass)
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal prompt).
+* **Output:** 265 lines (8.5 KB) in [`runs/subagent_pro/mario.html`](runs/subagent_pro/mario.html).
+* **Behavioral Analysis:**
+  - Standard enterprise reasoning models optimize for rapid convergence and prompt satisficing.
+  - Given *"running, jumping physics, platforms, blocks, and enemies"*, it literally satisfied every single constraint in under 5 seconds: a red square jumping on green rectangles, two yellow blocks, and two brown patrolling boxes.
+  - Zero camera scrolling (fixed 800x400 canvas), zero audio, zero sprites, zero powerup progression.
+  - **Rating: 3.5 / 10.** Proof that without extreme deliberation compute or explicit scope enforcement, frontier models default to minimal homework solutions.
+
+---
+
+## Log Entry 06: The "Apples-to-Apples" Deliberation Run — Gemini 3.8 Flash (Full Effort)
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal prompt).
+* **Output:** **2,628 lines | 74.8 KB** in [`runs/subagent_pro/mario.html`](runs/subagent_pro/mario.html).
+* **Scope & Emergent Architecture:**
+  - **Procedural Audio Engine (9.5/10):** Full multi-voice Web Audio synthesizer. Bandpass-filtered white noise buffer (`800 Hz`) for authentic NES snare and brick-crunch; procedural square-wave Overworld BGM and Starman invincibility theme; full SFX suite (stomp, jumpSmall, jumpBig, two-tone coin ping B5→E6, shell kick, powerup rise, damage shrink).
+  - **Sprite System (6.5/10):** Hand-crafted ASCII-to-Canvas pixel matrix rasterizer (`createPixelCanvas`). Includes 6 frames for Small Mario, 6 frames for Big Mario, 2-frame Goomba waddle + pancake squish, 2-frame Koopa waddle + shell. *Art critique:* Physics and animation frames are fluid, but Mario's facial pixel layout looks slightly cursed/derpy compared to authentic NES proportions.
+  - **Physics & Control Feel (9.5/10):** Sub-pixel momentum integration, 14-frame variable jump impulse, crouch sliding (Big Mario hitbox drops to 18px), and directional skidding with reverse friction ($2.2\times$) and procedural dust puffs.
+  - **Enemy & Shell Mechanics (9.0/10):** Stomped Koopas retreat into shells. Walking into a shell kicks it into high-velocity sliding that bounces off pipes/walls and obliterates enemy chains with floating `+200` score text particles.
+  - **Bug Count: 1.**
+    - *The Bug:* In the `Game` constructor, `this.levelMap = []` was uninitialized. On page load, `game.loop()` executed on frame 0 before `startLevel()` was called, throwing `TypeError: Cannot read properties of undefined (reading '0')` in `drawTiles()`. This silently halted `requestAnimationFrame` forever, leaving only the sky/clouds/hill rendered while audio played fine.
+    - *The Fix:* Initialized `this.levelMap = buildLevelMap()` in constructor.
+  - **Overall Score: 9.0 / 10 (Post-patch: 9.2 / 10).**
+    - *Versus Qwen Gold:* 3.8 Flash delivered tighter movement physics, dust particles, and touch controls, but Qwen's custom CRT scanline shader pass and underground 1-2 cavern pipe warp gave Qwen superior retro presentation.
+
+---
+
+## Log Entry 07: Upcoming Benchmark Arena — GPT-6 Astra (Light Reasoning Mode)
+* **Contender:** GPT-6 Astra (Frontier model running in light reasoning mode).
+* **Benchmark Focus:**
+  - How does light reasoning mode balance latency versus scope expansion?
+  - Will it fall into the 2.5 Pro "satisficing trap" (solid rectangles) or autonomously design audio/tilemaps/physics like Qwen and 3.8 Flash?
+  - Tracking bug count, token volume, and procedural asset fidelity.
+

@@ -129,7 +129,35 @@ Comprehensive record of operational tests, sampling parameter investigations, re
 
 ---
 
-## 8. Next Experiment Protocol
+### Experiment 4: Gemini 2.5 Pro — Standard Pass (The "Satisficing Trap")
+* **Model:** Gemini 2.5 Pro (Standard zero-shot pass).
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal).
+* **Generated File:** [`runs/subagent_pro/mario.html`](runs/subagent_pro/mario.html) (original baseline, 265 lines, 8.5 KB).
+* **Outcome:**
+  - Satisfied prompt literally in under 5 seconds: red square, green platforms, yellow question blocks, brown patrolling enemies.
+  - Zero camera scrolling, zero audio, solid colored boxes.
+  - **Rating: 3.5 / 10.** Demonstrates the baseline failure mode of standard effort: literal compliance without self-directed domain modeling.
 
-* **Run 4 (GTA Procedural City or Calibrated Mario):**
-  - Testing `prompts/gta_procedural_city.txt` (Three.js procedural city) or Mario with a calibrated reasoning budget (`reasoning_budget_tokens: 3000` or `reasoning_effort: medium`) to compare code delivery speed and runtime performance.
+---
+
+### Experiment 5: Gemini 3.8 Flash — Full Deliberation Effort
+* **Model:** Gemini 3.8 Flash (Full thinking effort).
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal).
+* **Generated File:** [`runs/subagent_pro/mario.html`](runs/subagent_pro/mario.html) (2,628 lines, 74.8 KB).
+* **Outcome & Performance:**
+  - **Audio:** 9.5 / 10. Web Audio synthesis with bandpass-filtered noise generator for NES percussion, Overworld & Starman BGM, comprehensive SFX.
+  - **Physics:** 9.5 / 10. Sub-pixel integration, 14-frame variable jump, skid mechanics with directional dust particles, crouch sliding.
+  - **Shell Mechanics:** 9.0 / 10. Stomped Koopas retreat to shells, kicked shells slide at high speed, bounce off obstacles, and wipe out enemy chains with floating score text.
+  - **Art & Aesthetics:** 6.5 / 10. Smooth animation frames, but Mario's face sprite layout is slightly derpy/cursed compared to authentic NES. Lacks Qwen's CRT scanline post-processing.
+  - **Bug Count:** 1. Uncaught `TypeError` in `drawTiles()` on frame 0 due to uninitialized `this.levelMap = []`. Fixed by initializing `this.levelMap = buildLevelMap()`.
+  - **Rating: 9.0 / 10 (Post-patch: 9.2 / 10).**
+
+---
+
+## 8. Next Experiment Protocol: The World Stage
+
+* **Contender:** **GPT-6 Astra (Light Reasoning Mode)**.
+* **Evaluation Objective:**
+  - Evaluate how a premier frontier model balances light reasoning latency against self-directed scope expansion.
+  - Will light reasoning fall back into the 2.5 Pro "satisficing trap" or achieve the autonomous audio/tilemap/physics depth seen in Qwen and 3.8 Flash?
+
