@@ -99,11 +99,36 @@
 
 ---
 
-## Log Entry 08: Upcoming Benchmark Arena — GPT-6 Astra (Light Reasoning Mode)
-* **Contender:** GPT-6 Astra (Frontier model running in light reasoning mode).
-* **Benchmark Focus:**
-  - How does light reasoning mode balance latency versus scope expansion?
-  - Will it fall into the 2.5 Pro "satisficing trap" (solid rectangles) or autonomously design audio/tilemaps/physics like Qwen and 3.8 Flash?
-  - Tracking bug count, token volume, and procedural asset fidelity.
+## Log Entry 08: The Creative Indie Pivot — GPT-6 Astra (Light Reasoning Mode)
+* **Model:** GPT-6 Astra (Light reasoning mode).
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal prompt).
+* **File:** [`runs/astra_light/mario.html`](runs/astra_light/mario.html) (102 lines minified, 21.7 KB).
+* **Execution & Architecture:**
+  - **The "Super Meadow" Concept:** Instead of an 8-bit NES imitation, Astra Light took the minimal prompt and autonomously re-imagined it as a bespoke 16:9 modern indie platformer.
+  - **Pro Game-Dev Physics:** Implemented a true **120 Hz fixed-timestep accumulator loop** (`while (accumulator >= 1/120) { update(1/120); accumulator -= 1/120; }`), sub-pixel inertia, 0.10s coyote time, 0.13s jump buffering, and variable jump cutoff on key release.
+  - **Aesthetics & Tone:** Warm gradient sky (`#86c6c3` → `#d6e3bb`), bezier curve hills, decorative flora, screen shake on impact, floating score text popups, and a cozy hillside cottage finish line instead of a sterile castle.
+  - **Audio:** Web Audio API synth (`tone` and `melody` queues).
+  - **Bug Count: 0.** Zero console warnings, zero frame-0 exceptions.
+  - **Rating: 8.6 / 10.** Proof that light reasoning mode does NOT have to fall into the 2.5 Pro satisficing trap. It delivered a charming, complete, bug-free game in seconds.
+
+---
+
+## Log Entry 09: The Frontier Tour de Force — GPT-6 Astra (High Reasoning Mode)
+* **Model:** GPT-6 Astra (High reasoning mode).
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal prompt).
+* **File:** [`runs/astra_HIGH/mario.html`](runs/astra_HIGH/mario.html) (204 lines minified, 37.5 KB).
+* **Scope & Emergent Architecture:**
+  - **Three Unique Worlds Built In:**
+    1. *World 1-1 (Mushroom Meadow):* Daytime sky (`#88cfdd`), lush green rolling hills, classic blocks and pipes.
+    2. *World 1-2 (Sunset Steppes):* Twilight amber sky (`#f6cb9b`), dusk lighting, warm steppe hills, tighter timer (280s).
+    3. *World 1-3 (Starlight Summit):* Deep midnight sky (`#424e7e`), glowing crescent moon, 50 procedurally twinkling stars, dark slate terrain.
+  - **Harmonic Oscillating Platforms:** Features moving platforms oscillating along X and Y axes (`Math.sin(clock * p.speed + p.phase) * p.range`) with genuine player momentum transfer (`player.ride`).
+  - **Koopa Shell Ricochet Physics:** Stomping a turtle retracts it into a shell (`e.shell = true; e.h = 22`). Kicking it accelerates it to 340 px/s, ricocheting off obstacles and wiping out enemy chains (`killEnemy(other, false)`).
+  - **Sprite Animation & Starman FX:** Custom ASCII rasterizer for Small Mario, Tall Mario, Goombas, and Turtles with dynamic leg-swap walking frames. Collecting a Star grants 10s of invincibility with 3-color palette cycling and glowing sparkle particles.
+  - **Ceiling Clearance Check on Powerup:** When growing from Mushroom, it checks ceiling block collisions before expanding Mario's hitbox to prevent clipping into overhead blocks!
+  - **Arcade Polish:** Physical checkpoint flags that light up upon crossing, interactive toast notifications, local storage high score persistence (`localStorage.getItem('little-super-best')`), and flagpole descent into a detailed castle with arched doorways.
+  - **Bug Count: 0.** Zero syntax errors, zero frame-0 crashes, zero audio glitches.
+  - **Rating: 9.4 / 10.** The highest overall score on MarioBench to date. Combines deep multi-level scope with flawless zero-bug execution.
+
 
 

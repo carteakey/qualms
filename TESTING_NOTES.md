@@ -154,10 +154,33 @@ Comprehensive record of operational tests, sampling parameter investigations, re
 
 ---
 
-## 8. Next Experiment Protocol: The World Stage
+---
 
-* **Contender:** **GPT-6 Astra (Light Reasoning Mode)**.
-* **Evaluation Objective:**
-  - Evaluate how a premier frontier model balances light reasoning latency against self-directed scope expansion.
-  - Will light reasoning fall back into the 2.5 Pro "satisficing trap" or achieve the autonomous audio/tilemap/physics depth seen in Qwen and 3.8 Flash?
+### Experiment 6: GPT-6 Astra — Light Reasoning Mode ("Super Meadow")
+* **Model:** GPT-6 Astra (Light reasoning mode).
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal).
+* **Generated File:** [`runs/astra_light/mario.html`](runs/astra_light/mario.html) (102 lines minified, 21.7 KB).
+* **Key Innovations:**
+  - 120 Hz accumulator fixed-timestep physics loop.
+  - Bespoke 16:9 indie art style ("Super Meadow") with soft pastel gradients and a hillside cottage finish.
+  - Sub-pixel inertia, coyote time (0.10s), jump buffering (0.13s), screen shake, checkpoint at x=3600.
+  - **Bug Count: 0.**
+  - **Rating: 8.6 / 10.** Avoided the 2.5 Pro satisficing trap completely; delivered an elegant, zero-bug game in seconds.
+
+---
+
+### Experiment 7: GPT-6 Astra — High Reasoning Mode ("Three Worlds Arcade Edition")
+* **Model:** GPT-6 Astra (High reasoning mode).
+* **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal).
+* **Generated File:** [`runs/astra_HIGH/mario.html`](runs/astra_HIGH/mario.html) (204 lines minified, 37.5 KB).
+* **Key Innovations:**
+  - **Three Complete Distinct Worlds:** World 1-1 (Mushroom Meadow daytime), World 1-2 (Sunset Steppes twilight dusk), World 1-3 (Starlight Summit midnight with moon and procedural stars).
+  - Harmonic moving platforms oscillating on X and Y with player riding momentum.
+  - Turtle stomping into shells with high-velocity kick ricochet clearing enemies.
+  - Ceiling clearance checking on mushroom growth to prevent block clipping.
+  - Starman 10s invincibility with 3-color palette cycling and glowing particles.
+  - Physical lighting checkpoint flags, local storage high-score persistence, toast notifications.
+  - **Bug Count: 0.** (Flawless runtime, zero exceptions).
+  - **Rating: 9.4 / 10.** The current leader of MarioBench.
+
 
