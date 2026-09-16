@@ -70,6 +70,8 @@
 
 ---
 
+---
+
 ## Log Entry 06: The "Apples-to-Apples" Deliberation Run — Gemini 3.8 Flash (Full Effort)
 * **Prompt:** `prompts/super_mario.txt` (Zero-shot minimal prompt).
 * **Output:** **2,628 lines | 74.8 KB** in [`runs/subagent_pro/mario.html`](runs/subagent_pro/mario.html).
@@ -82,14 +84,26 @@
     - *The Bug:* In the `Game` constructor, `this.levelMap = []` was uninitialized. On page load, `game.loop()` executed on frame 0 before `startLevel()` was called, throwing `TypeError: Cannot read properties of undefined (reading '0')` in `drawTiles()`. This silently halted `requestAnimationFrame` forever, leaving only the sky/clouds/hill rendered while audio played fine.
     - *The Fix:* Initialized `this.levelMap = buildLevelMap()` in constructor.
   - **Overall Score: 9.0 / 10 (Post-patch: 9.2 / 10).**
-    - *Versus Qwen Gold:* 3.8 Flash delivered tighter movement physics, dust particles, and touch controls, but Qwen's custom CRT scanline shader pass and underground 1-2 cavern pipe warp gave Qwen superior retro presentation.
+    - *Versus Qwen Gold:* 3.8 Flash delivered tighter movement physics, dust particles, and touch controls, but Qwen's custom CRT scanline shader pass and underground 1-2 cavern pipe warp gave Qwen superior retro presentation and broader multi-world scope.
 
 ---
 
-## Log Entry 07: Upcoming Benchmark Arena — GPT-6 Astra (Light Reasoning Mode)
+## Log Entry 07: Baseline Clarification — "Paul Allen's Card"
+* **Model Identity:** Gemini 3.8 Flash (Interactive / Medium Effort pass in fast conversational mode).
+* **File:** [`runs/paul_allen/mario.html`](runs/paul_allen/mario.html) (992 lines, 27.6 KB).
+* **Calibration & Scope Reality Check:**
+  - Built quickly as a reference prototype without deep multi-world planning.
+  - Features: Flawless 60 FPS sub-pixel physics, coyote jump buffer, clean jump sweep and B5→E6 coin audio, Goombas, and single 1-1 overworld slice.
+  - Scope limits: Lacked underground 1-2 cavern pipe warps, lacked Koopas/shell physics, lacked Fire Mario fireballs, and lacked CRT scanlines.
+  - **Calibrated Rating: 7.8 / 10.** Clean and zero-bug, but strictly narrower in scope than Qwen's 60,000-token multi-level monolith (8.5 / 10).
+
+---
+
+## Log Entry 08: Upcoming Benchmark Arena — GPT-6 Astra (Light Reasoning Mode)
 * **Contender:** GPT-6 Astra (Frontier model running in light reasoning mode).
 * **Benchmark Focus:**
   - How does light reasoning mode balance latency versus scope expansion?
   - Will it fall into the 2.5 Pro "satisficing trap" (solid rectangles) or autonomously design audio/tilemaps/physics like Qwen and 3.8 Flash?
   - Tracking bug count, token volume, and procedural asset fidelity.
+
 
