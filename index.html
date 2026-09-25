@@ -8,8 +8,13 @@
   <meta name="description" content="CRTBench is an open-source benchmark evaluating LLM cognitive reasoning, physical momentum, and 3D spatial trigonometry through one-shot retro arcade and raycaster game synthesis.">
   <meta property="og:title" content="📺 CRTBench — The Zero-Shot Retro Arcade & 3D Synthesis Arena">
   <meta property="og:description" content="Evaluating AI models on retro arcade games with local blind duels and personal Elo ratings stored in your browser.">
-  <meta property="og:image" content="previews/gemini38_pro_wolf_raycaster.png">
+  <meta property="og:url" content="https://carteakey.github.io/crtbench/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://carteakey.github.io/crtbench/previews/gemini38_pro_wolf_raycaster.png">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="📺 CRTBench — The Zero-Shot Retro Arcade & 3D Synthesis Arena">
+  <meta name="twitter:description" content="Evaluating AI models on retro arcade games with local blind duels and personal Elo ratings stored in your browser.">
+  <meta name="twitter:image" content="https://carteakey.github.io/crtbench/previews/gemini38_pro_wolf_raycaster.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -115,6 +120,46 @@
     }
     .hero-title span {
       color: var(--gold);
+      animation: neon-flicker 5s infinite;
+      display: inline-block;
+    }
+    @keyframes neon-flicker {
+      0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 12px rgba(248, 195, 0, 0.7), 0 0 24px rgba(248, 195, 0, 0.4), 4px 4px 0 var(--mario-red), 8px 8px 0 #000;
+      }
+      20%, 21.999%, 63%, 63.999%, 65%, 69.999% {
+        opacity: 0.75;
+        text-shadow: 4px 4px 0 var(--mario-red), 8px 8px 0 #000;
+      }
+    }
+    @keyframes live-dot-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.35; }
+    }
+    .pulsing-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--pipe-green);
+      border-radius: 50%;
+      animation: live-dot-pulse 1.4s ease-in-out infinite;
+      margin-right: 6px;
+      vertical-align: middle;
+      box-shadow: 0 0 6px var(--pipe-green);
+    }
+    .keyboard-hint-badge {
+      display: inline-flex;
+      align-items: center;
+      margin: 10px auto 16px;
+      padding: 5px 14px;
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px solid rgba(88, 166, 255, 0.22);
+      border-radius: 20px;
+      color: #79c0ff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
     }
     .hero-manifesto {
       font-size: 16px;
@@ -281,6 +326,16 @@
     }
 
     /* Arcade Card */
+    @keyframes card-entrance {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
     .arcade-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -288,13 +343,14 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
       position: relative;
+      animation: card-entrance 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
     .arcade-card:hover {
-      transform: translateY(-4px);
-      border-color: #3b4759;
-      box-shadow: 0 14px 34px rgba(0,0,0,0.55);
+      transform: translateY(-6px) scale(1.012);
+      border-color: rgba(248, 195, 0, 0.45);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.65), 0 0 22px rgba(88, 166, 255, 0.22);
     }
 
     /* Card Top Header */
@@ -402,6 +458,24 @@
       cursor: pointer;
       border-top: 1px solid rgba(255,255,255,0.06);
       border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .card-screen-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+      background-size: 100% 200%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .arcade-card:hover .card-screen-wrap::after {
+      opacity: 1;
+      animation: scanline-sweep 1.8s linear infinite;
+    }
+    @keyframes scanline-sweep {
+      0% { background-position: 0 -200%; }
+      100% { background-position: 0 200%; }
     }
     .card-screen-img {
       width: 100%;
@@ -574,11 +648,15 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s ease;
+      transition: all 0.15s ease;
       text-decoration: none;
     }
     .btn-play:hover {
       background: #238636;
+      box-shadow: 0 0 14px rgba(46, 160, 67, 0.55);
+    }
+    .btn-play:active {
+      transform: scale(0.96);
     }
     .btn-action {
       flex: 1;
@@ -589,19 +667,21 @@
       border-radius: 6px;
       font-family: inherit;
       font-weight: 600;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
+      transition: all 0.15s ease;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      transition: all 0.15s ease;
       text-decoration: none;
     }
     .btn-action:hover {
       background: #30363d;
       color: #fff;
-      border-color: #58a6ff;
+      border-color: var(--accent);
+    }
+    .btn-action:active {
+      transform: scale(0.96);
     }
 
     /* Blind Arena View */
@@ -646,6 +726,16 @@
       justify-content: center;
       gap: 6px;
     }
+    @keyframes vs-electric-pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 14px rgba(248, 195, 0, 0.6), 0 0 28px rgba(229, 37, 33, 0.4);
+      }
+      50% {
+        transform: scale(1.12) rotate(-3deg);
+        box-shadow: 0 0 24px rgba(248, 195, 0, 0.95), 0 0 40px rgba(229, 37, 33, 0.75);
+      }
+    }
     .arena-vs-badge {
       font-family: 'Press Start 2P', monospace;
       font-size: 13px;
@@ -656,6 +746,7 @@
       border: 2px solid #ff7b72;
       box-shadow: 0 0 12px rgba(248, 195, 0, 0.4);
       display: inline-block;
+      animation: vs-electric-pulse 2.2s ease-in-out infinite;
     }
     .arena-vs-sub {
       font-size: 8px;
@@ -671,6 +762,56 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .arena-cab:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.7), 0 0 20px rgba(88, 166, 255, 0.2);
+    }
+    @keyframes arena-rumble {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-4px, 3px); }
+      30% { transform: translate(4px, -3px); }
+      45% { transform: translate(-3px, -2px); }
+      60% { transform: translate(3px, 2px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+    @keyframes arena-flash {
+      0% { filter: brightness(2.6) contrast(1.5); }
+      100% { filter: brightness(1) contrast(1); }
+    }
+    .arena-grid.impact {
+      animation: arena-rumble 0.32s ease, arena-flash 0.32s ease;
+    }
+    @keyframes reveal-bounce {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(14px);
+      }
+      65% {
+        transform: scale(1.02) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .arena-reveal-box.reveal-pop {
+      animation: reveal-bounce 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes view-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .view-animated {
+      animation: view-fade-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .arena-cab-header {
       padding: 12px 16px;
@@ -815,6 +956,32 @@
     }
     .modal-overlay.active {
       display: flex;
+    }
+    @keyframes crt-warmup {
+      0% {
+        transform: scale(0.005, 0.002);
+        filter: brightness(6) contrast(2);
+        opacity: 0.1;
+      }
+      35% {
+        transform: scale(1, 0.005);
+        filter: brightness(3.5);
+        opacity: 0.85;
+      }
+      65% {
+        transform: scale(1, 1.04);
+        filter: brightness(1.5);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1, 1);
+        filter: brightness(1) contrast(1);
+        opacity: 1;
+      }
+    }
+    .modal-overlay.active .arcade-cabinet {
+      animation: crt-warmup 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform-origin: center center;
     }
     .arcade-cabinet {
       background: #121820;
@@ -1218,7 +1385,8 @@
     <span class="marquee-tag" style="background:#f8c300; color:#000;">BLIND VIBE ARENA</span>
     <span class="marquee-tag" style="background:#238636;">5 CABINETS</span>
     <span class="marquee-tag" style="background:#8250df;">DUEL Elo</span>
-    <button id="toggleScanlinesBtn" style="background:#161d27; border:1px solid #30363d; color:#58a6ff; font-family:'Press Start 2P', monospace; font-size:8px; padding:3px 8px; border-radius:3px; cursor:pointer;">📺 CRT: ON</button>
+    <button id="toggleScanlinesBtn" style="background:#161d27; border:1px solid #30363d; color:#58a6ff; font-family:'Press Start 2P', monospace; font-size:8px; padding:3px 8px; border-radius:3px; cursor:pointer;" title="Toggle CRT scanline overlay">📺 CRT: ON</button>
+    <button id="toggleSfxBtn" style="background:#161d27; border:1px solid #30363d; color:#f8c300; font-family:'Press Start 2P', monospace; font-size:8px; padding:3px 8px; border-radius:3px; cursor:pointer;" title="Toggle 8-bit procedural sound effects">🔊 SFX: ON</button>
   </div>
 </div>
 
@@ -1232,6 +1400,9 @@
     <strong style="color:#fff; letter-spacing:0.4px;">One prompt. Zero libraries. Pure assembly of will.</strong><br>
     Benchmarking whether frontier & local LLMs can synthesize authentic retro classics and 3D engines from memory. Your blind duels, Elo, votes, and notes stay in this browser.
   </p>
+  <div>
+    <div class="keyboard-hint-badge"><span class="pulsing-dot"></span> 🕹️ Desktop keyboard recommended for 3D Raycasters & DOS cabinets</div>
+  </div>
 
   <!-- View Switcher -->
   <div class="view-nav">
@@ -1622,6 +1793,73 @@
 (() => {
   'use strict';
 
+  // Procedural 8-bit Web Audio SFX Engine (Zero Dependencies, Zero Network)
+  const RetroAudio = (() => {
+    let ctx = null;
+    let enabled = true;
+    try {
+      const saved = localStorage.getItem('crtbench_sfx');
+      if (saved !== null) enabled = saved === 'true';
+    } catch (e) {}
+
+    function getContext() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gain) {
+      if (!enabled) return;
+      try {
+        const c = getContext();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, c.currentTime);
+        g.gain.setValueAtTime(gain || 0.08, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start();
+        osc.stop(c.currentTime + duration);
+      } catch (e) {}
+    }
+
+    return {
+      isEnabled: () => enabled,
+      toggle: () => {
+        enabled = !enabled;
+        try { localStorage.setItem('crtbench_sfx', String(enabled)); } catch (e) {}
+        return enabled;
+      },
+      coin: () => {
+        playTone(987, 'square', 0.08, 0.06);
+        setTimeout(() => playTone(1318, 'square', 0.22, 0.08), 80);
+      },
+      blip: () => {
+        playTone(600, 'triangle', 0.035, 0.05);
+      },
+      switchTab: () => {
+        playTone(480, 'sine', 0.05, 0.04);
+        setTimeout(() => playTone(720, 'sine', 0.06, 0.04), 45);
+      },
+      vote: () => {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          setTimeout(() => playTone(f, 'square', 0.12, 0.05), i * 70);
+        });
+      },
+      crtClick: () => {
+        playTone(200, 'sawtooth', 0.03, 0.04);
+      }
+    };
+  })();
+
   function getGenreLabel(genre) {
     switch (genre) {
       case 'raycaster': return '🔫 Doom / 3D Raycaster';
@@ -1954,13 +2192,25 @@
   }
 
   function switchView(view) {
+    RetroAudio.switchTab();
     currentView = view;
     document.querySelectorAll('.view-nav-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.view === view);
     });
-    document.getElementById('wallView').style.display = view === 'wall' ? 'block' : 'none';
-    document.getElementById('arenaView').style.display = view === 'arena' ? 'block' : 'none';
-    document.getElementById('tableView').style.display = view === 'table' ? 'block' : 'none';
+    const wall = document.getElementById('wallView');
+    const arena = document.getElementById('arenaView');
+    const table = document.getElementById('tableView');
+
+    wall.style.display = view === 'wall' ? 'block' : 'none';
+    arena.style.display = view === 'arena' ? 'block' : 'none';
+    table.style.display = view === 'table' ? 'block' : 'none';
+
+    const activeEl = view === 'wall' ? wall : view === 'arena' ? arena : table;
+    if (activeEl) {
+      activeEl.classList.remove('view-animated');
+      void activeEl.offsetWidth;
+      activeEl.classList.add('view-animated');
+    }
 
     if (view === 'table') {
       renderTable();
@@ -2285,9 +2535,20 @@
       ${safeHttpUrl(arenaGameB.sourceUrl) ? `<a class="source-btn-link" href="${escapeHtml(safeHttpUrl(arenaGameB.sourceUrl))}" target="_blank" rel="noopener noreferrer">🔗 Source Post / Code ↗</a>` : ''}
     `;
 
+    RetroAudio.vote();
+    const arenaGrid = document.querySelector('.arena-grid');
+    if (arenaGrid) {
+      arenaGrid.classList.remove('impact');
+      void arenaGrid.offsetWidth;
+      arenaGrid.classList.add('impact');
+    }
+
     // Reveal result card
     const revealBox = document.getElementById('arenaRevealBox');
     revealBox.style.display = 'block';
+    revealBox.classList.remove('reveal-pop');
+    void revealBox.offsetWidth;
+    revealBox.classList.add('reveal-pop');
     revealBox.innerHTML = `
       <div style="font-family:'Press Start 2P', monospace; font-size:11px; color:var(--gold); margin-bottom:6px;">🎉 DUEL REVEALED [${genreLabel}]!</div>
       <div style="font-size:13px; line-height:1.6;">
@@ -2333,6 +2594,7 @@
         toggleScanlinesBtn.style.borderColor = '#30363d';
       }
       toggleScanlinesBtn.addEventListener('click', () => {
+        RetroAudio.crtClick();
         const isOff = document.body.classList.toggle('no-crt');
         setStoredValue(CRT_STORAGE_KEY, String(!isOff));
         toggleScanlinesBtn.textContent = isOff ? '📺 CRT: OFF' : '📺 CRT: ON';
@@ -2341,9 +2603,26 @@
       });
     }
 
+    // Retro SFX Audio Toggle
+    const toggleSfxBtn = document.getElementById('toggleSfxBtn');
+    if (toggleSfxBtn) {
+      const updateSfxBtn = (enabled) => {
+        toggleSfxBtn.textContent = enabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+        toggleSfxBtn.style.color = enabled ? '#f8c300' : '#8b949e';
+        toggleSfxBtn.style.borderColor = enabled ? '#f8c300' : '#30363d';
+      };
+      updateSfxBtn(RetroAudio.isEnabled());
+      toggleSfxBtn.addEventListener('click', () => {
+        const enabled = RetroAudio.toggle();
+        updateSfxBtn(enabled);
+        if (enabled) RetroAudio.blip();
+      });
+    }
+
     // Arcade Wall: Genre Filter Clicks
     document.querySelectorAll('#genreFilterGroup .filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        RetroAudio.blip();
         document.querySelectorAll('#genreFilterGroup .filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         wallGenre = btn.dataset.genre;
@@ -2659,6 +2938,7 @@
     const game = gamesData.find(g => g.id === gameId);
     if (!game) return;
 
+    RetroAudio.coin();
     activeGameId = gameId;
     document.getElementById('modalGameTitle').textContent = `${String(game.title || 'CRTBench game')} — ${String(game.author || 'Unknown author')}`;
     const frame = document.getElementById('arcadeFrame');

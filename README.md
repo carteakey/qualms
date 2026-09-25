@@ -6,7 +6,7 @@
 [![Leaderboard](https://img.shields.io/badge/CRTBench-In--Genre_Leaderboard-e52521?style=for-the-badge&logo=retroarch)](https://github.com/carteakey/crtbench)
 [![Submissions](https://img.shields.io/badge/Format-Community_Runs-f8c300?style=for-the-badge)](SUBMISSIONS.md)
 [![Blind Arena](https://img.shields.io/badge/Vibe_Arena-Local_Duel_Elo-58a6ff?style=for-the-badge)](index.html)
-[![Active Roster](https://img.shields.io/badge/Active_Entries-14-2ea043?style=for-the-badge)](games/)
+[![Active Roster](https://img.shields.io/badge/Active_Entries-16-2ea043?style=for-the-badge)](games/)
 [![Disciplines](https://img.shields.io/badge/Tracks-Platformer_%7C_Raycaster_%7C_Maze_%7C_Blocks_%7C_Other-8250df?style=for-the-badge)](index.html)
 
 ---
@@ -35,7 +35,7 @@ The page also shows an **editorial vibe score**: a curator's subjective first-pa
 
 ## 🕹️ Active eligible roster
 
-All 14 browser games are active. Google Fonts are allowed; external game assets, scripts, and runtime libraries are not. The table is a catalog, not a performance ranking. Vibe scores are editorial; each fresh browser starts Duel Elo at 1200.
+All 16 browser games are active. Google Fonts are allowed; external game assets, scripts, and runtime libraries are not. The table is a catalog, not a performance ranking. Vibe scores are editorial; each fresh browser starts Duel Elo at 1200.
 
 | Game | Track | Model & quant | Harness & hardware | Reasoning | Seed Duel Elo | Editorial vibe |
 | :--- | :---: | :--- | :--- | :---: | :---: | :---: |
@@ -49,6 +49,8 @@ All 14 browser games are active. Google Fonts are allowed; external game assets,
 | [The 60,000-Token Monolith](games/qwen38_gold_60k.html) | 🏃 Platformer | Qwen3.8-Flash-Next · AD-4.27bpw | llama.cpp · RTX 4070 12GB | Ultra | 1200 | 8.5 |
 | [Operation Wolf3D: Raycast 60](games/gemini38_pro_wolf_raycaster.html) | 🔫 Raycaster | Gemini 3.8 Pro | Antigravity · API | High | 1200 | 9.2 |
 | [Dungeon of the Crimson Keep: Raycast 3D](games/qwen38_flash_retro_dungeon.html) | 🔫 Raycaster | Qwen3.8-Flash-Next · AD-4.27bpw | llama.cpp · RTX 3070 8GB | Medium | 1200 | 9.2 |
+| [RIFT//VAULT](games/gpt6_luna_max_rift_vault.html) | 🔫 Raycaster | GPT-6 Luna | API | Ultra | 1200 | 8.0 |
+| [Neon Bastion](games/gpt56_luna_max_neon_bastion.html) | 🔫 Raycaster | GPT-5.6 Luna | API | Ultra | 1200 | 8.0 |
 | [Neon Phantom Maze: Classic Arcade Chase](games/gemma4_31b_neon_pacmaze.html) | 👻 Maze | Gemma 4 31B · Q4_K_M | llama.cpp · RTX 4090 24GB | High | 1200 | 9.3 |
 | [Cyber Labyrinth: Vector Ghost Run](games/qwen36_27b_cyber_maze.html) | 👻 Maze | Qwen 3.6 27B · Q4_K_M | vLLM · RTX 3090 24GB | None | 1200 | 8.8 |
 | [Blockfall 1989: Falling Polyominoes](games/glm47_flash_tetris_matrix.html) | 🧱 Falling Blocks | GLM-4.7 Flash · FP8 | llama.cpp · RTX 4070 Ti 12GB | Medium | 1200 | 9.4 |

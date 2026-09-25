@@ -8,6 +8,7 @@ venv/
 # Internal benchmark research & private decision records
 docs/internal/
 *.internal.md
+comparisons/
 
 # Headless browser temp profiles
 /tmp/prof-*
