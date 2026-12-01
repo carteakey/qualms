@@ -2,7 +2,6 @@
 
 import json
 import logging
-from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -33,7 +32,8 @@ def save_run(
             metadata.json
             <model_safe_name>/
                 output.txt      — raw model output
-                output.py       — extracted code (if available)
+                thinking.md     — reasoning trace (if returned)
+                output.py|.html — extracted code (if available)
                 perf.json       — performance metrics
 
     Returns the run directory path.
@@ -61,9 +61,14 @@ def save_run(
         # Raw output
         (model_dir / "output.txt").write_text(result.raw_output)
 
+        # Reasoning trace (when captured)
+        if result.reasoning_output:
+            (model_dir / "thinking.md").write_text(result.reasoning_output)
+
         # Extracted code
         if result.code_output:
-            (model_dir / "output.py").write_text(result.code_output)
+            ext = result.code_extension or "py"
+            (model_dir / f"output.{ext}").write_text(result.code_output)
 
         # Perf metrics
         perf = {
@@ -74,6 +79,8 @@ def save_run(
             "prompt_tk_s": result.prompt_tk_s,
             "gen_tk_s": result.gen_tk_s,
             "total_time_s": result.total_time_s,
+            "has_reasoning": bool(result.reasoning_output),
+            "reasoning_chars": len(result.reasoning_output) if result.reasoning_output else 0,
             "timestamp": result.timestamp,
         }
         (model_dir / "perf.json").write_text(json.dumps(perf, indent=2))

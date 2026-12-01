@@ -1,0 +1,8 @@
+name: "L3MS Quick Gate"
+description: "Fast deterministic auto-eval gate for local model/quant/flag A/B validation against llama-swap"
+eval_type: auto
+prompts:
+  - prompts/coin_change_dp.yaml
+  - prompts/knapsack_dp_recovery.yaml
+  - prompts/plu_debugging.yaml
+  - prompts/weighted_interval_scheduling.yaml

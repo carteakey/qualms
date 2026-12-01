@@ -7,7 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  qualms-tests:
+    name: qualms (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -29,3 +30,25 @@ jobs:
 
       - name: Run pytest
         run: uv run pytest tests/
+
+  crtbench-validate:
+    name: CRTBench validation & tooling
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run CRTBench tooling tests
+        run: python3 -m unittest discover -s benchmarks/crtbench/tests -v
+
+      - name: Validate CRTBench dataset & artifacts
+        run: python3 benchmarks/crtbench/scripts/validate.py

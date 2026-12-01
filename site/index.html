@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>qualms — Qualitative LLM Evals</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0d1117; --card: #161b22; --border: #30363d; --fg: #e6edf3; --muted: #8b949e; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+    main { max-width: 760px; margin: 4rem auto; padding: 0 1.25rem; }
+    h1 { font-size: 2rem; margin: 0 0 0.5rem; }
+    p.lead { color: var(--muted); margin: 0 0 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card { display: block; padding: 1.25rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: inherit; transition: border-color 120ms ease; }
+    .card:hover { border-color: var(--accent); }
+    .card h2 { margin: 0 0 0.35rem; font-size: 1.15rem; color: var(--accent); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    footer { margin-top: 2.5rem; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>qualms</h1>
+    <p class="lead">Qualitative &amp; functional LLM evaluation suites — uncontaminated coding harnesses, vibe checks, and playable game benchmarks.</p>
+    <div class="grid">
+      <a class="card" href="./crtbench/">
+        <h2>CRTBench ↗</h2>
+        <p>One-shot retro arcade &amp; 3D game-generation showcase with playable browser cabinets and local blind-duel Elo.</p>
+      </a>
+      <a class="card" href="https://github.com/carteakey/qualms/tree/main/benchmarks/cakebench">
+        <h2>CAKEbench ↗</h2>
+        <p>Hand-crafted algorithms, debugging, ML-from-scratch, reasoning traps, HTML 3D scenes, and fast local quality gates.</p>
+      </a>
+    </div>
+    <footer>
+      <a href="https://github.com/carteakey/qualms">github.com/carteakey/qualms</a>
+    </footer>
+  </main>
+</body>
+</html>

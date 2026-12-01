@@ -1,41 +1,50 @@
 #!/usr/bin/env python3
-"""qualms — run an evaluation across one or more models.
+"""qualms — run qualitative and functional LLM evaluations across benchmark packages.
 
 Usage examples:
 
-  # Run a single prompt:
-  python run_eval.py \\
-      --models model_configs/gpt_oss_120b.yaml model_configs/qwen3_coder_next.yaml \\
-      --prompt prompts/bouncing_balls.txt
+  # Run against a live llama-swap / OpenAI-compatible endpoint (e.g. L3MS on :8080):
+  LLAMA_SWAP_URL=http://127.0.0.1:8080 qualms \\
+      --target qwen38-flash-next-plat inkling-2-mini \\
+      --prompt-set benchmarks/cakebench/prompt_sets/l3ms_gate.yaml
 
-  # Run an entire prompt set:
-  python run_eval.py \\
-      --models model_configs/gpt_oss_120b.yaml model_configs/qwen3_coder_next.yaml \\
-      --prompt-set prompt_sets/algorithms.yaml
+  # Run a CRTBench retro game prompt:
+  qualms \\
+      --base-url http://127.0.0.1:8080 \\
+      --target qwen38-flash-next-plat \\
+      --prompt benchmarks/crtbench/prompts/super_mario.txt
 
-  # Blind evaluation with screenshot capture:
-  python run_eval.py \\
-      --models model_configs/gpt_oss_120b.yaml model_configs/qwen3_coder_next.yaml \\
-      --prompt-set prompt_sets/vibe_coding.yaml \\
-      --blind --run-outputs
+  # Run using model config YAML files:
+  qualms \\
+      --models model_configs/gpt_oss_120b_high.yaml \\
+      --prompt-set benchmarks/cakebench/prompt_sets/algorithms.yaml \\
+      --dry-run
+
+  # List installed benchmark packages and prompt sets:
+  qualms --list-benchmarks
 """
 
 import argparse
 import json
 import logging
+import os
 import random
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import yaml
 
-from qualms.config import load_model_config, load_prompt, ModelConfig
-from qualms.orchestrator import start_server, stop_server, is_server_ready
-from qualms.runner import run_prompt, RunResult
-from qualms.results import save_run, RESULTS_DIR
+from qualms.config import (
+    ModelConfig,
+    load_model_config,
+    load_prompt,
+    resolve_prompt_path,
+)
+from qualms.orchestrator import is_server_ready, start_server, stop_server
 from qualms.plotting import plot_comparison, plot_summary_table
+from qualms.results import RESULTS_DIR, save_run
+from qualms.runner import RunResult, run_prompt
 from qualms.scorer import score_output
 from qualms.screenshots import run_outputs
 
@@ -71,6 +80,8 @@ def _blindify(results: list[RunResult]) -> tuple[list[RunResult], dict]:
             prompt_name=r.prompt_name,
             raw_output=r.raw_output,
             code_output=r.code_output,
+            reasoning_output=r.reasoning_output,
+            code_extension=r.code_extension,
             prompt_tokens=r.prompt_tokens,
             completion_tokens=r.completion_tokens,
             prompt_tk_s=r.prompt_tk_s,
@@ -80,6 +91,36 @@ def _blindify(results: list[RunResult]) -> tuple[list[RunResult], dict]:
         ))
 
     return anon_results, blind_key
+
+
+# ── Benchmark discovery ─────────────────────────────────────────
+def _discover_benchmarks(root: Path = Path("benchmarks")) -> dict[str, list[Path]]:
+    """Discover benchmark packages and their prompt sets under *root*."""
+    found: dict[str, list[Path]] = {}
+    if not root.exists():
+        return found
+    for pkg in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        sets: list[Path] = []
+        single = pkg / "prompt_set.yaml"
+        if single.exists():
+            sets.append(single)
+        ps_dir = pkg / "prompt_sets"
+        if ps_dir.is_dir():
+            sets.extend(sorted(ps_dir.glob("*.yaml")))
+        found[pkg.name] = sets
+    return found
+
+
+def _print_benchmarks() -> None:
+    benchmarks = _discover_benchmarks()
+    if not benchmarks:
+        print("No benchmark packages found under benchmarks/.")
+        return
+    print("Installed benchmark packages:")
+    for name, sets in benchmarks.items():
+        print(f"  - {name}")
+        for ps in sets:
+            print(f"      {ps}")
 
 
 # ── Summary printing ────────────────────────────────────────────
@@ -103,14 +144,17 @@ def _print_summary(results: list[RunResult], scores: dict | None = None) -> None
     print("=" * len(hdr) + "\n")
 
 
-def _dummy_results(models: list[ModelConfig], prompt_name: str) -> list[RunResult]:
+def _dummy_results(models: list[ModelConfig], prompt_name: str, language: str = "python") -> list[RunResult]:
     """Generate fake results for --dry-run mode."""
+    ext = "html" if language == "html" else "py"
+    code = "<!DOCTYPE html><html><body>Dry run</body></html>" if ext == "html" else "# Dry-run placeholder"
     return [
         RunResult(
             model_name=m.name,
             prompt_name=prompt_name,
             raw_output="# Dry-run: no actual output generated.",
-            code_output="# Dry-run placeholder",
+            code_output=code,
+            code_extension=ext,
             prompt_tokens=random.randint(200, 500),
             completion_tokens=random.randint(800, 3000),
             prompt_tk_s=round(random.uniform(50, 200), 1),
@@ -121,11 +165,14 @@ def _dummy_results(models: list[ModelConfig], prompt_name: str) -> list[RunResul
     ]
 
 
-def _load_prompt_set(path: str) -> tuple[list[str], dict]:
-    """Load a prompt set YAML and return (list of prompt paths, prompt set metadata)."""
-    with open(path) as f:
+def _load_prompt_set(path: str | Path) -> tuple[list[Path], dict]:
+    """Load a prompt set YAML and return (resolved prompt paths, prompt set metadata)."""
+    ps_path = Path(path)
+    with open(ps_path) as f:
         data = yaml.safe_load(f)
-    return data.get("prompts", []), data
+    raw_prompts = data.get("prompts", [])
+    resolved = [resolve_prompt_path(p, ps_path) for p in raw_prompts]
+    return resolved, data
 
 
 def _run_model_sequential(
@@ -133,19 +180,19 @@ def _run_model_sequential(
     prompt,
     args,
 ) -> RunResult:
-    """Start server (if needed), run a single model, stop server. For sequential mode."""
+    """Run a single model sequentially (using external endpoint or optional llama-server)."""
     proc = None
     try:
-        if not args.no_start_server:
+        if model.is_external_endpoint or args.no_start_server:
+            if not model.is_external_endpoint and not is_server_ready(model.port):
+                log.error("Server for %s not reachable on port %d", model.name, model.port)
+                sys.exit(1)
+        else:
             log.info("Starting server for %s …", model.name)
             proc = start_server(
                 model,
                 log_file=str(args.output_dir / f"{model.safe_name}_server.log"),
             )
-        else:
-            if not is_server_ready(model.port):
-                log.error("Server for %s not reachable on port %d", model.name, model.port)
-                sys.exit(1)
 
         return run_prompt(model, prompt, max_tokens=args.max_tokens)
     finally:
@@ -154,22 +201,41 @@ def _run_model_sequential(
 
 
 def _run_model_parallel(model: ModelConfig, prompt, max_tokens: int) -> RunResult:
-    """Run a single model assuming its server is already up. For parallel mode."""
+    """Run a single model assuming its endpoint is already up. For parallel mode."""
     return run_prompt(model, prompt, max_tokens=max_tokens)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="qualms — evaluate prompts across multiple models",
+        description="qualms — evaluate prompts across models and benchmark packages",
         formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--list-benchmarks",
+        action="store_true",
+        help="List installed benchmark packages and prompt sets, then exit",
     )
     parser.add_argument(
         "--models", "-m",
         nargs="+",
-        required=True,
         help="Paths to model config YAML files",
     )
-    prompt_group = parser.add_mutually_exclusive_group(required=True)
+    parser.add_argument(
+        "--target", "-t",
+        nargs="+",
+        help="Model IDs served by --base-url (e.g. llama-swap model IDs or API model names)",
+    )
+    parser.add_argument(
+        "--base-url",
+        default=os.environ.get("LLAMA_SWAP_URL") or os.environ.get("OPENAI_BASE_URL") or "http://127.0.0.1:8080",
+        help="OpenAI-compatible endpoint base URL for --target (default: $LLAMA_SWAP_URL or http://127.0.0.1:8080)",
+    )
+    parser.add_argument(
+        "--api-key",
+        default=os.environ.get("LLAMA_SWAP_API_KEY") or os.environ.get("OPENAI_API_KEY") or "",
+        help="Bearer API key for --target (default: $LLAMA_SWAP_API_KEY or $OPENAI_API_KEY)",
+    )
+    prompt_group = parser.add_mutually_exclusive_group()
     prompt_group.add_argument(
         "--prompt", "-p",
         help="Path to a single prompt file (.txt or .yaml)",
@@ -181,12 +247,12 @@ def main() -> None:
     parser.add_argument(
         "--no-start-server",
         action="store_true",
-        help="Skip server start/stop (assume servers already running)",
+        help="Skip local llama-server start/stop (always implied for --target endpoints)",
     )
     parser.add_argument(
         "--parallel",
         action="store_true",
-        help="Run models concurrently (requires --no-start-server; each model needs its own port)",
+        help="Run models concurrently (requires external endpoints or --no-start-server)",
     )
     parser.add_argument(
         "--dry-run",
@@ -237,6 +303,15 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    if args.list_benchmarks:
+        _print_benchmarks()
+        return
+
+    if not args.models and not args.target:
+        parser.error("Provide at least one model via --target or --models")
+    if not args.prompt and not args.prompt_set:
+        parser.error("Provide either --prompt or --prompt-set")
+
     # Configure log level
     if args.verbose:
         log_level = logging.DEBUG
@@ -251,45 +326,61 @@ def main() -> None:
         datefmt="%H:%M:%S",
     )
 
-    if args.parallel and not args.no_start_server:
-        parser.error("--parallel requires --no-start-server (each model must already have its server running)")
-
     # ── Load configs ────────────────────────────────────────────
-    models = [load_model_config(p) for p in args.models]
+    models: list[ModelConfig] = []
+    if args.models:
+        models.extend(load_model_config(p) for p in args.models)
+    if args.target:
+        models.extend(
+            ModelConfig.from_endpoint(
+                model_id=model_id,
+                base_url=args.base_url,
+                api_key=args.api_key,
+            )
+            for model_id in args.target
+        )
+
+    if args.parallel and not args.no_start_server and any(not m.is_external_endpoint for m in models):
+        parser.error("--parallel requires --no-start-server or external endpoints (--target)")
 
     # Resolve prompt list (single prompt or prompt set)
     if args.prompt_set:
         prompt_paths, prompt_set_meta = _load_prompt_set(args.prompt_set)
         set_eval_type = prompt_set_meta.get("eval_type")
+        set_language = prompt_set_meta.get("language")
         log.info("Prompt set: %s (%d prompts)", args.prompt_set, len(prompt_paths))
     else:
-        prompt_paths = [args.prompt]
+        prompt_paths = [Path(args.prompt)]
         set_eval_type = None
+        set_language = None
 
     prompts = [load_prompt(p) for p in prompt_paths]
 
-    # Propagate prompt-set-level eval_type to individual prompts that were
-    # loaded from plain .txt files (which default to "human").
+    # Propagate prompt-set-level defaults to plain .txt prompts
     if set_eval_type:
         for p in prompts:
             if p.eval_type == "human":
                 p.eval_type = set_eval_type
+    if set_language:
+        for p in prompts:
+            if p.language == "python":
+                p.language = set_language
 
     for m in models:
-        log.info("Model:  %s  (port %d)", m.name, m.port)
+        log.info("Model:  %s  (%s)", m.name, m.base_url)
 
     # ── Run each prompt ─────────────────────────────────────────
     all_run_dirs = []
 
     for prompt in prompts:
         log.info("─" * 60)
-        log.info("Prompt: %s (%s eval)", prompt.name, prompt.eval_type)
+        log.info("Prompt: %s (%s eval, %s)", prompt.name, prompt.eval_type, prompt.language)
 
         if args.dry_run:
             log.info("*** DRY RUN — generating dummy results ***")
-            results = _dummy_results(models, prompt.name)
+            results = _dummy_results(models, prompt.name, language=prompt.language)
         elif args.parallel:
-            # ── Parallel: all servers already running ────────────
+            # ── Parallel: all endpoints already running ──────────
             log.info("Running %d models in parallel…", len(models))
             results_map: dict[str, RunResult] = {}
             with ThreadPoolExecutor(max_workers=len(models)) as executor:
@@ -307,8 +398,8 @@ def main() -> None:
             # Preserve original model order
             results = [results_map[m.name] for m in models]
         else:
-            # ── Sequential: start/stop server per model ──────────
-            results: list[RunResult] = []
+            # ── Sequential ───────────────────────────────────────
+            results = []
             for model in models:
                 result = _run_model_sequential(model, prompt, args)
                 results.append(result)
@@ -338,7 +429,8 @@ def main() -> None:
             log.info("Auto-scoring %s …", prompt.name)
             scores = {}
             for r in results:
-                code_path = run_dir / r.model_name.lower().replace(" ", "_").replace("/", "_").replace("-", "_") / "output.py"
+                safe = r.model_name.lower().replace(" ", "_").replace("/", "_").replace("-", "_")
+                code_path = run_dir / safe / f"output.{r.code_extension}"
                 sc, verdict = score_output(
                     code_path,
                     prompt.expected_output,
@@ -350,7 +442,7 @@ def main() -> None:
             (run_dir / "scores.json").write_text(json.dumps(scores, indent=2))
 
         # ── Run outputs + capture screenshots ───────────────────
-        if args.run_outputs and prompt.extract_code and prompt.eval_type == "human":
+        if args.run_outputs and prompt.extract_code and prompt.eval_type == "human" and prompt.language == "python":
             run_outputs(run_dir, display_seconds=args.display_seconds)
 
         # ── Print summary ───────────────────────────────────────
@@ -360,9 +452,10 @@ def main() -> None:
         if prompt.extract_code and prompt.eval_type == "human" and not args.run_outputs:
             for r in results:
                 safe = r.model_name.lower().replace(" ", "_").replace("/", "_").replace("-", "_")
-                code_path = run_dir / safe / "output.py"
+                code_path = run_dir / safe / f"output.{r.code_extension}"
                 if code_path.exists():
-                    log.info("Run visual eval: python %s", code_path)
+                    hint = "Open in browser" if r.code_extension == "html" else "Run visual eval: python"
+                    log.info("%s: %s", hint, code_path)
 
     # ── Final summary ───────────────────────────────────────────
     if len(all_run_dirs) > 1:

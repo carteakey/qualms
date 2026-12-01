@@ -1,0 +1,11 @@
+name: "Cyberpunk 3D Train"
+user_prompt: |
+  Build a beautiful 3D scene of a train driving through a futuristic cyberpunk city in HTML.
+  Dystopian vibes, detailed models, try not to use too many boxes in the models.
+  Be creative and add some user interactivity like camera and weather controls.
+  Ensure the HTML file is completely self-contained, executable, and fully closed.
+system_prompt: "You are an expert graphics programmer. Respond with a single complete self-contained HTML file."
+eval_type: "human"
+language: "html"
+extract_code: true
+temperature: 0.7

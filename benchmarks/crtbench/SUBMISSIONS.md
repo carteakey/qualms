@@ -40,11 +40,11 @@ If you found a run on Reddit or elsewhere, start by asking for the output. A scr
 
 > Would you be willing to share the generated game files or a repository? If so, could you also share the exact prompt, model/quant, harness and inference backend, hardware, approximate run duration, whether the model used browser/tools or received human follow-ups, and any external libraries/assets? Please also say whether the artifact can be redistributed and include any source or license links you know. Unknown answers are completely fine.
 
-The [GitHub run-submission form](https://github.com/carteakey/crtbench/issues/new?template=submit-run.yml) collects the same information in a structured way. It deliberately accepts community prompts verbatim; no canonical prompt is required.
+The [GitHub run-submission form](https://github.com/carteakey/qualms/issues/new?template=crtbench-submit-run.yml) collects the same information in a structured way. It deliberately accepts community prompts verbatim; no canonical prompt is required.
 
 ### Option 1: Browser submission studio
 
-1. Open the [CRTBench web app](https://carteakey.github.io/crtbench/) or start it locally with `python3 -m http.server 8000`.
+1. Open the [CRTBench web app](https://carteakey.github.io/qualms/crtbench/) or start it locally with `python3 -m http.server 8000`.
 2. Click **➕ Submit Run**.
 3. Enter the model, prompt, harness, hardware, and links you know; paste the one-file game.
 4. Run preflight to check the artifact and prepare a `data.json` entry.

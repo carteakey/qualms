@@ -1,0 +1,6 @@
+name: "Vibe Coding (HTML / 3D)"
+description: "Self-contained interactive HTML/Canvas/WebGL visual scenes"
+eval_type: human
+language: html
+prompts:
+  - prompts/cyberpunk_3d_train.yaml

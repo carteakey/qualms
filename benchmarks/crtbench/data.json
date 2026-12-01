@@ -16,7 +16,7 @@
     "promptStyle": "Minimal Zero-Shot",
     "prompt": "Write a complete, playable Super Mario clone in a single file. Include running, jumping physics, platforms, blocks, and enemies.",
     "sourceName": "Committed artifact (original run source not linked)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/gpt6_astra_high.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/gpt6_astra_high.html",
     "vibeReview": "Spectacular scope across 3 unique worlds (Mushroom Meadow, Sunset Steppes, Starlight Summit). Features harmonic moving platforms that Mario physically rides, kickable turtle shells with ricochet physics, and ceiling clearance detection on mushroom growth. Plays slightly more like a modern indie platformer than an authentic crunchy 1985 NES cartridge, but technically flawless.",
     "ratings": {
       "nesCrunch": 7.5,
@@ -60,7 +60,7 @@
     "promptStyle": "Minimal Zero-Shot",
     "prompt": "Write a complete, playable Super Mario clone in a single file. Include running, jumping physics, platforms, blocks, and enemies.",
     "sourceName": "Committed artifact (original run source not linked)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/gemini38_flash_full.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/gemini38_flash_full.html",
     "vibeReview": "Unmatched audio crunch and physical momentum. Implements a Web Audio synthesizer using an 800 Hz bandpass white-noise filter for authentic NES snare drums, directional skidding with procedural dust puffs, 14-frame variable jump height, and kickable Koopa shells that wipe out enemy chains. Mario's face sprite is somewhat derpy, but the gameplay feel is pure arcade gold.",
     "ratings": {
       "nesCrunch": 9.5,
@@ -149,7 +149,7 @@
     "promptStyle": "Minimal Zero-Shot",
     "prompt": "Write a complete, playable Super Mario clone in a single file. Include running, jumping physics, platforms, blocks, and enemies.",
     "sourceName": "Committed artifact (original run source not linked)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/qwen38_gold_60k.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/qwen38_gold_60k.html",
     "vibeReview": "A long platformer run with CRT scanlines, arcade marquee lights, World 1-1 and underground World 1-2 routes, bouncing fireballs, Koopas, and Piranha plants.",
     "ratings": {
       "nesCrunch": 9.2,
@@ -238,7 +238,7 @@
     "promptStyle": "Minimal Zero-Shot",
     "prompt": "Write a complete, playable Super Mario clone in a single file. Include running, jumping physics, platforms, blocks, and enemies.",
     "sourceName": "Committed artifact (original run source not linked)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/gpt6_astra_light.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/gpt6_astra_light.html",
     "vibeReview": "A charming artistic departure: 16:9 modern indie platforming with a sunset gradient sky, bezier curve hills, 120 Hz accumulator physics, screen shake, and a cozy hillside cottage finish.",
     "ratings": {
       "nesCrunch": 6,
@@ -327,7 +327,7 @@
     "promptStyle": "Minimal Zero-Shot",
     "prompt": "Write a complete, playable Super Mario clone in a single file. Include running, jumping physics, platforms, blocks, and enemies.",
     "sourceName": "Committed artifact (original run source not linked)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/gemini38_flash_baseline.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/gemini38_flash_baseline.html",
     "vibeReview": "An early platformer reference run with 60 FPS sub-pixel physics, 6-frame coyote jump buffering, square-wave audio sweeps, and a 120-column overworld slice.",
     "ratings": {
       "nesCrunch": 8.4,
@@ -465,7 +465,7 @@
     "promptStyle": "DDA 3D FPS Specification",
     "prompt": "Write a complete, fully playable 2.5D Raycaster FPS game (inspired by Wolfenstein 3D and Doom) in a single HTML file with embedded CSS and JavaScript. Zero external dependencies or libraries (no Three.js, pure Canvas 2D).\n\nMust include:\n1. A 60 FPS DDA (Digital Differential Analysis) raycaster engine with fish-eye distortion correction (cos angle multiplier).\n2. Procedurally generated wall textures (e.g. brick, stone, and tech panel patterns drawn via procedural canvas math).\n3. Player movement with WASD (forward, backward, strafe left/right) and Arrow keys / Mouse for turning, with wall collision sliding.\n4. Top-down minimap HUD in a corner showing walls and player FOV cone.\n5. First-person weapon view (pistol/shotgun) with recoil bobbing, muzzle flash, and hitscan shooting.\n6. Web Audio API procedural sound effects (gunshot, bullet hit, enemy groans, footsteps) without external audio files.\n7. Enemy sprites rendered with depth-sorted billboarding and simple line-of-sight chase & shoot AI.\n8. Retro HUD for Health, Ammo, Score, and Face / Status indicator.",
     "sourceName": "Committed artifact (original run source not linked)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/gemini38_pro_wolf_raycaster.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/gemini38_pro_wolf_raycaster.html",
     "vibeReview": "Inaugural contender for CRTBench 2.5D Raycaster discipline. Implements a complete DDA raycasting engine on pure 2D Canvas with procedural stone/tech textures, fish-eye distortion correction, depth-sorted billboard enemy sprites, corner minimap, muzzle flash recoil, and Web Audio synthesized gunshots.",
     "ratings": {
       "nesCrunch": 9,
@@ -729,7 +729,7 @@
     "promptStyle": "DDA 3D FPS Specification",
     "prompt": "Write a complete, fully playable 2.5D Raycaster FPS game (inspired by Wolfenstein 3D and Doom) in a single HTML file with embedded CSS and JavaScript. Zero external dependencies or libraries (no Three.js, pure Canvas 2D).\n\nMust include:\n1. A 60 FPS DDA (Digital Differential Analysis) raycaster engine with fish-eye distortion correction (cos angle multiplier).\n2. Procedurally generated wall textures (e.g. brick, stone, and tech panel patterns drawn via procedural canvas math).\n3. Player movement with WASD (forward, backward, strafe left/right) and Arrow keys / Mouse for turning, with wall collision sliding.\n4. Top-down minimap HUD in a corner showing walls and player FOV cone.\n5. First-person weapon view (pistol/shotgun) with recoil bobbing, muzzle flash, and hitscan shooting.\n6. Web Audio API procedural sound effects (gunshot, bullet hit, enemy groans, footsteps) without external audio files.\n7. Enemy sprites rendered with depth-sorted billboarding and simple line-of-sight chase & shoot AI.\n8. Retro HUD for Health, Ammo, Score, and Face / Status indicator.",
     "sourceName": "Repository artifact (local run; not yet published)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/gpt6_luna_max_rift_vault.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/gpt6_luna_max_rift_vault.html",
     "vibeReview": "Original raycaster with procedural textures and sprites, selectable pistol and shotgun, reload, pause, hostile AI, and a win state after all enemies are defeated. Source reviewed and syntax checked; full gameplay not verified. The model removed an external font import during its run. Preview is a labeled title card, not a gameplay capture.",
     "ratings": {"nesCrunch": 8.0, "physicsFeel": 8.0, "ambition": 8.5},
     "elo": 1200,
@@ -769,7 +769,7 @@
     "promptStyle": "DDA 3D FPS Specification",
     "prompt": "Write a complete, fully playable 2.5D Raycaster FPS game (inspired by Wolfenstein 3D and Doom) in a single HTML file with embedded CSS and JavaScript. Zero external dependencies or libraries (no Three.js, pure Canvas 2D).\n\nMust include:\n1. A 60 FPS DDA (Digital Differential Analysis) raycaster engine with fish-eye distortion correction (cos angle multiplier).\n2. Procedurally generated wall textures (e.g. brick, stone, and tech panel patterns drawn via procedural canvas math).\n3. Player movement with WASD (forward, backward, strafe left/right) and Arrow keys / Mouse for turning, with wall collision sliding.\n4. Top-down minimap HUD in a corner showing walls and player FOV cone.\n5. First-person weapon view (pistol/shotgun) with recoil bobbing, muzzle flash, and hitscan shooting.\n6. Web Audio API procedural sound effects (gunshot, bullet hit, enemy groans, footsteps) without external audio files.\n7. Enemy sprites rendered with depth-sorted billboarding and simple line-of-sight chase & shoot AI.\n8. Retro HUD for Health, Ammo, Score, and Face / Status indicator.",
     "sourceName": "Repository artifact (local run; not yet published)",
-    "sourceUrl": "https://github.com/carteakey/crtbench/blob/main/games/gpt56_luna_max_neon_bastion.html",
+    "sourceUrl": "https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/games/gpt56_luna_max_neon_bastion.html",
     "vibeReview": "Original raycaster with a 24-by-22 maze, low-resolution retro rendering, procedural textures and sound, and hostile chase AI. Source reviewed and syntax checked; full gameplay not verified. No win condition was found after all enemies are defeated. Preview is a labeled title card, not a gameplay capture.",
     "ratings": {"nesCrunch": 8.0, "physicsFeel": 8.0, "ambition": 8.0},
     "elo": 1200,
