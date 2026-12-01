@@ -69,34 +69,48 @@ def start_server(
     config: ModelConfig,
     timeout: float = 300,
     log_file: Optional[str] = None,
+    retries: int = 2,
 ) -> subprocess.Popen:
     """Launch llama-server and wait for it to become healthy.
 
-    Returns the Popen object.  Raises RuntimeError if the server
-    does not become ready within *timeout* seconds.
+    Retries up to *retries* times if the server fails to become ready.
+    Returns the Popen object.  Raises RuntimeError if all attempts fail.
     """
     cmd = _build_server_cmd(config)
     env = {**os.environ, **config.env}
 
-    log.info("Starting server: %s", " ".join(cmd))
-
-    log_fh = open(log_file, "w") if log_file else subprocess.DEVNULL
-    proc = subprocess.Popen(
-        cmd,
-        env=env,
-        stdout=log_fh,
-        stderr=subprocess.STDOUT,
-        preexec_fn=os.setsid,  # own process group for clean shutdown
-    )
-
-    if not wait_for_server(config.port, timeout=timeout):
-        stop_server(proc)
-        raise RuntimeError(
-            f"Server for {config.name} did not become ready within {timeout}s"
+    for attempt in range(1, retries + 1):
+        log.info(
+            "Starting server (attempt %d/%d): %s", attempt, retries, " ".join(cmd)
         )
 
-    log.info("Server %s is ready on port %d", config.name, config.port)
-    return proc
+        log_fh = open(log_file, "w") if log_file else subprocess.DEVNULL
+        proc = subprocess.Popen(
+            cmd,
+            env=env,
+            stdout=log_fh,
+            stderr=subprocess.STDOUT,
+            preexec_fn=os.setsid,  # own process group for clean shutdown
+        )
+
+        if wait_for_server(config.port, timeout=timeout):
+            log.info("Server %s is ready on port %d", config.name, config.port)
+            return proc
+
+        log.warning(
+            "Server for %s did not become ready within %ds (attempt %d/%d)",
+            config.name, timeout, attempt, retries,
+        )
+        stop_server(proc)
+
+        if attempt < retries:
+            backoff = 5.0 * attempt
+            log.info("Waiting %.0fs before retry …", backoff)
+            time.sleep(backoff)
+
+    raise RuntimeError(
+        f"Server for {config.name} failed to start after {retries} attempt(s)"
+    )
 
 
 def stop_server(proc: subprocess.Popen, timeout: float = 10) -> None:

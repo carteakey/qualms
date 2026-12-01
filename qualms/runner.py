@@ -69,7 +69,7 @@ def run_prompt(
         "model": model.alias,
         "messages": messages,
         "max_tokens": max_tokens,
-        "temperature": 0.7,
+        "temperature": prompt.temperature,
         "stream": False,
     }
 

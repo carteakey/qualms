@@ -1,1 +1,1 @@
-"""quaLLM — lightweight model testing & evaluation framework."""
+"""qualms — qualitative LLM evaluation framework."""

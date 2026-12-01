@@ -48,10 +48,8 @@ def score_output(
             timeout=timeout,
         )
     except subprocess.TimeoutExpired:
-        tmp_path.unlink(missing_ok=True)
         return 0, f"timeout (>{timeout:.0f}s)"
     except Exception as exc:
-        tmp_path.unlink(missing_ok=True)
         return 0, f"runner error: {exc}"
     finally:
         tmp_path.unlink(missing_ok=True)

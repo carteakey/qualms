@@ -54,7 +54,7 @@ def save_run(
     (base / "metadata.json").write_text(json.dumps(meta, indent=2))
 
     for result in results:
-        safe_name = result.model_name.lower().replace(" ", "_").replace("/", "_").replace("-", "_")
+        safe_name = result.model_name.lower().replace(" ", "_").replace("/", "_").replace("-", "_")  # mirrors ModelConfig.safe_name
         model_dir = base / safe_name
         model_dir.mkdir(parents=True, exist_ok=True)
 

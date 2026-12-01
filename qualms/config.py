@@ -53,6 +53,8 @@ class PromptConfig:
     system_prompt: str = "You are a helpful assistant. Respond only with the requested code, no explanations."
     eval_type: str = "human"          # "human" or "auto"
     extract_code: bool = True         # try to extract code blocks from response
+    # Temperature for generation (0.0 = deterministic, good for auto-eval prompts)
+    temperature: float = 0.7
 
     # Auto-scoring fields (only used when eval_type == "auto")
     # List of substrings that must all appear in stdout for a passing score.
