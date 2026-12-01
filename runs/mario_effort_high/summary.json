@@ -1,0 +1,21 @@
+{
+  "model": "qwen38-flash-next",
+  "context_window": "65536 (64k)",
+  "sampling_profile": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "reasoning_effort": "high"
+  },
+  "max_tokens": "unbounded",
+  "reasoning_budget": "unbounded",
+  "total_time_s": 12.448942184448242,
+  "gen_time_s": 12.436922550201416,
+  "reasoning_tokens": 59,
+  "content_tokens": 0,
+  "total_tokens": 59,
+  "tokens_per_sec": 4.743938845148191,
+  "saved_files": [
+    "/home/kchauhan/repos/qualms/runs/mario_effort_high/mario_raw.txt"
+  ]
+}
