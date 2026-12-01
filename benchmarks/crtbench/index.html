@@ -1,0 +1,3052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; base-uri 'self' file:; form-action 'self' file:; object-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file: https://fonts.googleapis.com; img-src 'self' file: data: blob:; media-src 'self' file: data: blob:; font-src 'self' file: data: https://fonts.gstatic.com; connect-src 'self' file: https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self' file: about:">
+  <title>CRTBench — The Zero-Shot Retro Arcade & 3D Synthesis Arena</title>
+  <meta name="description" content="CRTBench is an open-source benchmark evaluating LLM cognitive reasoning, physical momentum, and 3D spatial trigonometry through one-shot retro arcade and raycaster game synthesis.">
+  <meta property="og:title" content="📺 CRTBench — The Zero-Shot Retro Arcade & 3D Synthesis Arena">
+  <meta property="og:description" content="Evaluating AI models on retro arcade games with local blind duels and personal Elo ratings stored in your browser.">
+  <meta property="og:url" content="https://carteakey.github.io/crtbench/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://carteakey.github.io/crtbench/previews/gemini38_pro_wolf_raycaster.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="📺 CRTBench — The Zero-Shot Retro Arcade & 3D Synthesis Arena">
+  <meta name="twitter:description" content="Evaluating AI models on retro arcade games with local blind duels and personal Elo ratings stored in your browser.">
+  <meta name="twitter:image" content="https://carteakey.github.io/crtbench/previews/gemini38_pro_wolf_raycaster.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body.no-crt .global-crt-overlay,
+    body.no-crt .crt-scanlines {
+      display: none !important;
+    }
+    .global-crt-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99999;
+      background: 
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+        radial-gradient(circle at center, rgba(16, 24, 39, 0) 60%, rgba(0, 0, 0, 0.42) 100%);
+      background-size: 100% 4px, 100% 100%;
+      opacity: 0.88;
+      transition: opacity 0.3s ease;
+    }
+    :root {
+      --bg: #090c10;
+      --card-bg: #12171f;
+      --card-border: #252e3d;
+      --header-bg: #161d27;
+      --accent: #58a6ff;
+      --mario-red: #e52521;
+      --gold: #f8c300;
+      --green: #2ea043;
+      --pipe-green: #00aa00;
+      --purple: #bc8cff;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Marquee Bar */
+    .marquee-bar {
+      background: #000;
+      color: var(--gold);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 10px 16px;
+      border-bottom: 2px solid #222;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      gap: 16px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .marquee-brand {
+      min-width: 0;
+      flex: 1 1 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .marquee-controls {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 0 1 auto;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .marquee-tag {
+      color: #fff;
+      background: var(--mario-red);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 8px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 36px 24px 24px;
+      background: radial-gradient(ellipse at 50% 0%, #1c2838 0%, var(--bg) 75%);
+      text-align: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .hero-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(24px, 4vw, 42px);
+      color: #fff;
+      text-shadow: 4px 4px 0 var(--mario-red), 8px 8px 0 #000;
+      margin-bottom: 14px;
+      letter-spacing: 2px;
+    }
+    .hero-title span {
+      color: var(--gold);
+      animation: neon-flicker 5s infinite;
+      display: inline-block;
+    }
+    @keyframes neon-flicker {
+      0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 12px rgba(248, 195, 0, 0.7), 0 0 24px rgba(248, 195, 0, 0.4), 4px 4px 0 var(--mario-red), 8px 8px 0 #000;
+      }
+      20%, 21.999%, 63%, 63.999%, 65%, 69.999% {
+        opacity: 0.75;
+        text-shadow: 4px 4px 0 var(--mario-red), 8px 8px 0 #000;
+      }
+    }
+    @keyframes live-dot-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.35; }
+    }
+    .pulsing-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--pipe-green);
+      border-radius: 50%;
+      animation: live-dot-pulse 1.4s ease-in-out infinite;
+      margin-right: 6px;
+      vertical-align: middle;
+      box-shadow: 0 0 6px var(--pipe-green);
+    }
+    .keyboard-hint-badge {
+      display: inline-flex;
+      align-items: center;
+      margin: 10px auto 16px;
+      padding: 5px 14px;
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px solid rgba(88, 166, 255, 0.22);
+      border-radius: 20px;
+      color: #79c0ff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .hero-manifesto {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .hero-manifesto span {
+      background: rgba(229, 37, 33, 0.2);
+      color: #ff7b72;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(229, 37, 33, 0.4);
+    }
+    .hero-subtitle {
+      max-width: 720px;
+      margin: 0 auto 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Navigation View Tabs */
+    .view-nav {
+      display: inline-flex;
+      background: #10151e;
+      border: 1px solid var(--card-border);
+      border-radius: 30px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .view-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .view-nav-btn:hover {
+      color: #fff;
+    }
+    .view-nav-btn.active {
+      background: #21262d;
+      color: var(--gold);
+      box-shadow: 0 0 12px rgba(248, 195, 0, 0.2);
+    }
+
+    /* Controls Bar */
+    .controls-wrap {
+      max-width: 1320px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .filter-btn:hover {
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .filter-btn.active {
+      background: #21262d;
+      color: #fff;
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(248, 195, 0, 0.2);
+    }
+    .filter-btn:focus-visible,
+    .view-nav-btn:focus-visible,
+    .sort-select:focus-visible,
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [data-action="play"]:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+    .roster-summary {
+      color: var(--text-muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .data-load-error {
+      margin: 20px 0;
+      padding: 12px 14px;
+      border: 1px solid #d29922;
+      border-radius: 8px;
+      background: rgba(210, 153, 34, 0.12);
+      color: #e3b341;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .excluded-notice {
+      padding: 8px 10px;
+      margin: 0 0 10px;
+      border: 1px solid rgba(210, 153, 34, 0.4);
+      border-radius: 6px;
+      background: rgba(210, 153, 34, 0.08);
+      color: #e3b341;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .sort-select {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Containers */
+    .view-section {
+      max-width: 1480px;
+      margin: 20px auto 60px;
+      padding: 0 20px;
+      width: 100%;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1240px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* Arcade Card */
+    @keyframes card-entrance {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .arcade-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+      animation: card-entrance 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .arcade-card:hover {
+      transform: translateY(-6px) scale(1.012);
+      border-color: rgba(248, 195, 0, 0.45);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.65), 0 0 22px rgba(88, 166, 255, 0.22);
+    }
+
+    /* Card Top Header */
+    .card-top {
+      padding: 10px 12px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-title-group {
+      flex: 1;
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .card-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-family: 'Press Start 2P', monospace;
+      padding: 3px 6px;
+      border-radius: 3px;
+      background: #1f6feb;
+      color: #fff;
+    }
+    .badge-gold { background: #9e6a03; color: #fff; }
+    .badge-viral { background: #8250df; color: #fff; }
+    .badge-purist { background: #238636; color: #fff; }
+
+    .elo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(248, 195, 0, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+    .tier-master { background: rgba(188, 140, 255, 0.2); border-color: #bc8cff; color: #bc8cff; }
+    .tier-diamond { background: rgba(88, 166, 255, 0.2); border-color: #58a6ff; color: #58a6ff; }
+    .tier-challenger { background: rgba(46, 160, 67, 0.2); border-color: #2ea043; color: #3fb950; }
+    .tier-contender { background: rgba(210, 153, 34, 0.2); border-color: #d29922; color: #d29922; }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+    .card-model {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Upvote Button */
+    .upvote-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #1c222c;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+      user-select: none;
+      min-width: 52px;
+    }
+    .upvote-btn:hover {
+      background: #252d3a;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .upvote-btn.voted {
+      background: rgba(248, 195, 0, 0.15);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .upvote-arrow { font-size: 13px; line-height: 1; margin-bottom: 2px; }
+    .upvote-count { font-family: 'Press Start 2P', monospace; font-size: 9px; font-weight: bold; }
+
+    /* CRT Preview Screen on Card */
+    .card-screen-wrap {
+      position: relative;
+      width: 100%;
+      height: 155px;
+      background: #05080c;
+      overflow: hidden;
+      cursor: pointer;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .card-screen-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+      background-size: 100% 200%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .arcade-card:hover .card-screen-wrap::after {
+      opacity: 1;
+      animation: scanline-sweep 1.8s linear infinite;
+    }
+    @keyframes scanline-sweep {
+      0% { background-position: 0 -200%; }
+      100% { background-position: 0 200%; }
+    }
+    .card-screen-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.3s ease, filter 0.3s ease;
+      filter: brightness(0.92) contrast(1.05);
+    }
+    .arcade-card:hover .card-screen-img {
+      transform: scale(1.04);
+      filter: brightness(1.05) contrast(1.1);
+    }
+    .crt-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.35) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.03),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 255, 0, 0.03)
+      );
+      background-size: 100% 3px, 3px 100%;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.7);
+    }
+    .card-screen-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    .card-screen-wrap:hover .card-screen-overlay {
+      opacity: 1;
+      background: rgba(0,0,0,0.6);
+    }
+    .screen-play-icon {
+      font-size: 28px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(255,255,255,0.8);
+      transform: scale(0.9);
+      transition: transform 0.2s ease;
+    }
+    .card-screen-wrap:hover .screen-play-icon {
+      transform: scale(1.15);
+    }
+    .screen-play-text {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(248, 195, 0, 0.6);
+    }
+    .screen-stat-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font-family: monospace;
+      font-size: 10px;
+      color: #fff;
+      background: rgba(0,0,0,0.75);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Card Body */
+    .card-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .meta-tag {
+      font-size: 11px;
+      font-family: monospace;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: #18202b;
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-muted);
+    }
+    .meta-tag strong {
+      color: #fff;
+    }
+
+    .card-review {
+      font-size: 13px;
+      color: #b1bac4;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      flex-grow: 1;
+    }
+
+    /* Vibe Radar Bars */
+    .vibe-bars {
+      background: #0d1117;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+    .vibe-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+    .vibe-row:last-child { margin-bottom: 0; }
+    .vibe-label {
+      color: var(--text-muted);
+      width: 105px;
+    }
+    .vibe-track {
+      flex: 1;
+      height: 6px;
+      background: #21262d;
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 0 10px;
+    }
+    .vibe-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1f6feb, #f8c300);
+      border-radius: 3px;
+    }
+    .vibe-num {
+      font-family: monospace;
+      font-weight: bold;
+      color: #fff;
+      width: 28px;
+      text-align: right;
+    }
+
+    /* Card Footer Buttons */
+    .card-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .btn-play {
+      flex: 2;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-play:hover {
+      background: #238636;
+      box-shadow: 0 0 14px rgba(46, 160, 67, 0.55);
+    }
+    .btn-play:active {
+      transform: scale(0.96);
+    }
+    .btn-action {
+      flex: 1;
+      background: #21262d;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .btn-action:hover {
+      background: #30363d;
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-action:active {
+      transform: scale(0.96);
+    }
+
+    /* Blind Arena View */
+    .arena-container {
+      background: #111722;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 10px;
+    }
+    .arena-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .arena-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 18px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .arena-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 1fr 70px 1fr;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 840px) {
+      .arena-grid { grid-template-columns: 1fr; }
+    }
+    .arena-vs {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    @keyframes vs-electric-pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 14px rgba(248, 195, 0, 0.6), 0 0 28px rgba(229, 37, 33, 0.4);
+      }
+      50% {
+        transform: scale(1.12) rotate(-3deg);
+        box-shadow: 0 0 24px rgba(248, 195, 0, 0.95), 0 0 40px rgba(229, 37, 33, 0.75);
+      }
+    }
+    .arena-vs-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      color: #000;
+      background: var(--gold);
+      padding: 8px 10px;
+      border-radius: 50%;
+      border: 2px solid #ff7b72;
+      box-shadow: 0 0 12px rgba(248, 195, 0, 0.4);
+      display: inline-block;
+      animation: vs-electric-pulse 2.2s ease-in-out infinite;
+    }
+    .arena-vs-sub {
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      font-weight: 700;
+    }
+    .arena-cab {
+      background: #090d13;
+      border: 2px solid #2d3748;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .arena-cab:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.7), 0 0 20px rgba(88, 166, 255, 0.2);
+    }
+    @keyframes arena-rumble {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-4px, 3px); }
+      30% { transform: translate(4px, -3px); }
+      45% { transform: translate(-3px, -2px); }
+      60% { transform: translate(3px, 2px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+    @keyframes arena-flash {
+      0% { filter: brightness(2.6) contrast(1.5); }
+      100% { filter: brightness(1) contrast(1); }
+    }
+    .arena-grid.impact {
+      animation: arena-rumble 0.32s ease, arena-flash 0.32s ease;
+    }
+    @keyframes reveal-bounce {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(14px);
+      }
+      65% {
+        transform: scale(1.02) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .arena-reveal-box.reveal-pop {
+      animation: reveal-bounce 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes view-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .view-animated {
+      animation: view-fade-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .arena-cab-header {
+      padding: 12px 16px;
+      background: #161f2c;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .arena-cab-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #fff;
+    }
+    .arena-screen {
+      width: 100%;
+      height: 240px;
+      position: relative;
+      background: #000;
+    }
+    .arena-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .arena-body {
+      padding: 16px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .arena-reveal-box {
+      background: #161f2c;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 20px;
+      text-align: center;
+      display: none;
+    }
+    .arena-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-arena-vote {
+      background: #1f6feb;
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-arena-vote:hover {
+      background: #388bfd;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(31, 111, 235, 0.4);
+    }
+    .btn-arena-tie {
+      background: #30363d;
+      color: #fff;
+      border: 1px solid var(--card-border);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-arena-skip {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Leaderboard Table View */
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    .elo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .elo-table th {
+      background: #161e29;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--card-border);
+      white-space: nowrap;
+    }
+    .elo-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .elo-table tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    .table-thumb {
+      width: 72px;
+      height: 45px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+    }
+
+    /* Arcade Cabinet Modal Player */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    @keyframes crt-warmup {
+      0% {
+        transform: scale(0.005, 0.002);
+        filter: brightness(6) contrast(2);
+        opacity: 0.1;
+      }
+      35% {
+        transform: scale(1, 0.005);
+        filter: brightness(3.5);
+        opacity: 0.85;
+      }
+      65% {
+        transform: scale(1, 1.04);
+        filter: brightness(1.5);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1, 1);
+        filter: brightness(1) contrast(1);
+        opacity: 1;
+      }
+    }
+    .modal-overlay.active .arcade-cabinet {
+      animation: crt-warmup 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform-origin: center center;
+    }
+    .arcade-cabinet {
+      background: #121820;
+      border: 3px solid #2d3748;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 980px;
+      height: 90vh;
+      max-height: 720px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(229, 37, 33, 0.2);
+      overflow: hidden;
+    }
+    .cabinet-header {
+      background: #1a222d;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--card-border);
+    }
+    .cabinet-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: var(--gold);
+    }
+    .cabinet-controls {
+      display: flex;
+      gap: 8px;
+    }
+    .cab-btn {
+      background: #252d3a;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cab-btn.close {
+      background: var(--mario-red);
+      border-color: #b31d1a;
+    }
+    .iframe-wrap {
+      flex: 1;
+      width: 100%;
+      background: #000;
+      position: relative;
+    }
+    .iframe-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Prompt & Comments Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      z-index: 1050;
+    }
+    .drawer-overlay.active { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 540px;
+      background: #131821;
+      border-left: 1px solid var(--card-border);
+      box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+      z-index: 1100;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px;
+      visibility: hidden;
+    }
+    .drawer.active { transform: translateX(0); visibility: visible; }
+    .drawer-banner {
+      width: 100%;
+      height: 180px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid var(--card-border);
+      position: relative;
+    }
+    .drawer-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .drawer h2 { font-size: 20px; color: #fff; margin-bottom: 4px; font-weight: 700; }
+    .drawer .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+
+    .source-box {
+      background: #161e29;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .source-box-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .source-box-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .source-btn-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .source-btn-link:hover { text-decoration: underline; }
+
+    .prompt-box {
+      background: #090c10;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #7ee787;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .copy-btn {
+      background: #21262d;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      align-self: flex-start;
+    }
+    .copy-btn:hover { background: #30363d; }
+
+    .comment-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .comment-item {
+      background: #18202b;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .comment-author {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .comment-time { font-size: 11px; color: var(--text-muted); font-weight: normal; }
+    .comment-input-wrap {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .comment-textarea {
+      background: #090c10;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      min-height: 70px;
+      resize: vertical;
+      outline: none;
+    }
+    .submit-comment-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #238636;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2000;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Submission Studio Modal */
+    .submit-modal {
+      background: #121820;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 25px rgba(35, 134, 54, 0.25);
+      overflow: hidden;
+    }
+    .submit-modal-header {
+      background: #161f2c;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--card-border);
+    }
+    .submit-modal-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .submit-modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 13px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .form-grid-2 { grid-template-columns: 1fr; }
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field-input, .field-select, .field-textarea {
+      background: #090d13;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: #fff;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: #58a6ff;
+    }
+    .field-textarea {
+      font-family: monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+    .val-box {
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+    .val-box.success {
+      display: block;
+      background: rgba(35, 134, 54, 0.15);
+      border: 1px solid #238636;
+      color: #7ee787;
+    }
+    .val-box.error {
+      display: block;
+      background: rgba(218, 54, 51, 0.15);
+      border: 1px solid #da3633;
+      color: #f85149;
+    }
+        .submit-modal-footer {
+      background: #161f2c;
+      padding: 12px 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border-top: 1px solid var(--card-border);
+      flex-wrap: wrap;
+    }
+    .json-preview-box {
+      background: #06090e;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #58a6ff;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+
+    /* Site Footer */
+    .site-footer {
+      border-top: 1px solid var(--card-border);
+      background: #090d13;
+      padding: 36px 20px;
+      margin-top: 60px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .footer-heading {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .global-crt-overlay { transition: none; }
+    }
+
+  </style>
+</head>
+<body>
+<div class="global-crt-overlay" id="globalCrtOverlay" aria-hidden="true"></div>
+
+<!-- Top Marquee -->
+<div class="marquee-bar">
+  <div class="marquee-brand">✦ CRTBENCH 2026 ✦ THE ZERO-SHOT RETRO ARCADE & 3D SYNTHESIS ARENA</div>
+  <div class="marquee-controls">
+    <span class="marquee-tag">STRICT ONE-SHOT</span> 
+    <span class="marquee-tag" style="background:#f8c300; color:#000;">BLIND VIBE ARENA</span>
+    <span class="marquee-tag" style="background:#238636;">5 CABINETS</span>
+    <span class="marquee-tag" style="background:#8250df;">DUEL Elo</span>
+    <button id="toggleScanlinesBtn" style="background:#161d27; border:1px solid #30363d; color:#58a6ff; font-family:'Press Start 2P', monospace; font-size:8px; padding:3px 8px; border-radius:3px; cursor:pointer;" title="Toggle CRT scanline overlay">📺 CRT: ON</button>
+    <button id="toggleSfxBtn" style="background:#161d27; border:1px solid #30363d; color:#f8c300; font-family:'Press Start 2P', monospace; font-size:8px; padding:3px 8px; border-radius:3px; cursor:pointer;" title="Toggle 8-bit procedural sound effects">🔊 SFX: ON</button>
+  </div>
+</div>
+
+<!-- Hero Section -->
+<header class="hero">
+  <h1 class="hero-title">CRT<span>BENCH</span></h1>
+  <div class="hero-manifesto">
+    CRITERIA: <span>ONE-SHOT PROMPT</span> &nbsp;&bull;&nbsp; SCORING: <span>PURE VIBES & Duel Elo</span>
+  </div>
+  <p class="hero-subtitle">
+    <strong style="color:#fff; letter-spacing:0.4px;">One prompt. Zero libraries. Pure assembly of will.</strong><br>
+    Benchmarking whether frontier & local LLMs can synthesize authentic retro classics and 3D engines from memory. Your blind duels, Elo, votes, and notes stay in this browser.
+  </p>
+  <div>
+    <div class="keyboard-hint-badge"><span class="pulsing-dot"></span> 🕹️ Desktop keyboard recommended for 3D Raycasters & DOS cabinets</div>
+  </div>
+
+  <!-- View Switcher -->
+  <div class="view-nav">
+      <button class="view-nav-btn active" data-view="wall">🕹️ The Arcade Wall (<span id="countWallHeader">0</span>)</button>
+    <button class="view-nav-btn" data-view="arena">⚔️ Blind Vibe Arena</button>
+      <button class="view-nav-btn" data-view="table">📊 Duel Elo Leaderboard · Local</button>
+      <button class="view-nav-btn" id="openSubmitModalBtn" aria-haspopup="dialog" aria-controls="submitModal" style="border-color:#238636; color:#7ee787; margin-left:auto;">➕ Submit Run</button>
+  </div>
+</header>
+
+<!-- Main Views -->
+<main class="view-section">
+  <div class="data-load-error" id="dataLoadError" role="alert" style="display:none;"></div>
+  <!-- 1. The Arcade Wall View -->
+  <div id="wallView">
+    <!-- Controls Bar for The Arcade Wall -->
+    <div class="controls-wrap" id="wallControls">
+      <div style="display:flex; flex-direction:column; gap:10px; flex:1;">
+        <!-- Genre / Game Track Filter -->
+        <div class="filter-group" id="genreFilterGroup">
+          <button class="filter-btn active" data-genre="all">🎮 All Games (<span id="countGenreAll">0</span>)</button>
+          <button class="filter-btn" data-genre="platformer">🍄 Italian Plumber (<span id="countGenrePlatformer">0</span>)</button>
+          <button class="filter-btn" data-genre="raycaster">🔫 Doom / 3D Raycaster (<span id="countGenreRaycaster">0</span>)</button>
+          <button class="filter-btn" data-genre="maze">👻 Ghost Maze / Dot Chomper (<span id="countGenreMaze">0</span>)</button>
+          <button class="filter-btn" data-genre="puzzle">🧱 Falling Bricks (<span id="countGenrePuzzle">0</span>)</button>
+          <button class="filter-btn" data-genre="other">🧪 Wild Card / Other (<span id="countGenreOther">0</span>)</button>
+        </div>
+        <!-- Model License Filter (Open weights vs proprietary) -->
+        <div class="filter-group" id="licenseFilterGroup">
+          <button class="filter-btn active" data-license="all">🌐 All Models (<span id="countLicenseAll">0</span>)</button>
+          <button class="filter-btn" data-license="open">🔓 Open Weights (<span id="countLicenseOpen">0</span>)</button>
+          <button class="filter-btn" data-license="proprietary">🔒 Proprietary / Cloud (<span id="countLicenseProp">0</span>)</button>
+        </div>
+      </div>
+      <div style="align-self:flex-start; display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+        <div class="roster-summary" id="wallRosterSummary" aria-live="polite"><span id="countRankedHeader">0</span> entries ranked locally</div>
+        <select id="sortSelect" class="sort-select">
+          <option value="elo">Sort by: Elo Rating (Highest)</option>
+            <option value="vibe" title="Curated editorial score, separate from local votes">Sort by: Editorial Vibe</option>
+          <option value="votes">Sort by: Local Upvotes</option>
+          <option value="size">Sort by: Code Volume</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid" id="gameGrid">
+      <!-- Cards rendered here by JS -->
+    </div>
+  </div>
+
+  <!-- 2. Blind Elo Vibe Arena View -->
+  <div id="arenaView" style="display:none;">
+    <div class="arena-container">
+      <div class="arena-header">
+        <div class="arena-title">⚔️ BLIND VIBE ARENA</div>
+        <div class="arena-sub">Test both implementations blind with zero bias. Elo and model identities stay hidden until you vote; your results are stored locally in this browser.</div>
+        <div style="display:flex; justify-content:center; gap:8px; margin-top:14px; flex-wrap:wrap;" id="arenaGenreButtons">
+          <span style="font-size:11px; color:var(--text-muted); align-self:center; text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">Duel Track:</span>
+          <button class="filter-btn active" data-arena-genre="all">🎲 Any Fair Matchup</button>
+          <button class="filter-btn" data-arena-genre="platformer">🍄 Italian Plumber</button>
+          <button class="filter-btn" data-arena-genre="raycaster">🔫 Doom / Raycaster</button>
+          <button class="filter-btn" data-arena-genre="maze">👻 Ghost Maze</button>
+          <button class="filter-btn" data-arena-genre="puzzle">🧱 Falling Bricks</button>
+          <button class="filter-btn" data-arena-genre="other">🧪 Wild Card / Other</button>
+        </div>
+      </div>
+
+      <!-- Reveal Result Box (Appears after voting) -->
+      <div class="arena-reveal-box" id="arenaRevealBox">
+        <div style="font-family:'Press Start 2P', monospace; font-size:12px; color:var(--gold); margin-bottom:8px;" id="revealTitle">VOTE LOGGED!</div>
+        <div id="revealDetails" style="font-size:13px; color:#e6edf3; line-height:1.6;"></div>
+      </div>
+      
+      <div class="arena-grid">
+        <!-- Cabinet Left -->
+        <div class="arena-cab" id="cabA">
+          <div class="arena-cab-header">
+            <div class="arena-cab-name" id="cabAName">CHALLENGER ALPHA</div>
+            <div class="elo-pill" id="cabAElo" style="display:none;">⚡ 1200 Elo</div>
+          </div>
+          <div class="arena-screen" id="cabAScreen">
+            <img id="cabAImg" src="" alt="Challenger A">
+            <div class="crt-scanlines"></div>
+          </div>
+          <div class="arena-body">
+            <div id="cabADetails" style="margin-bottom:12px;">
+              <div style="color:var(--text-muted); font-size:13px; font-style:italic;">Model identity hidden. Play to test jumping physics, audio crunch, and mechanics.</div>
+            </div>
+            <button class="btn-arena-play" id="cabAPlayBtn">▶ TEST CHALLENGER A</button>
+          </div>
+        </div>
+
+        <!-- VS Divider -->
+        <div class="arena-vs">
+          <div class="arena-vs-badge">VS</div>
+          <div class="arena-vs-sub">HEAD-TO-HEAD</div>
+        </div>
+
+        <!-- Cabinet Right -->
+        <div class="arena-cab" id="cabB">
+          <div class="arena-cab-header">
+            <div class="arena-cab-name" id="cabBName">CHALLENGER BETA</div>
+            <div class="elo-pill" id="cabBElo" style="display:none;">⚡ 1200 Elo</div>
+          </div>
+          <div class="arena-screen" id="cabBScreen">
+            <img id="cabBImg" src="" alt="Challenger B">
+            <div class="crt-scanlines"></div>
+          </div>
+          <div class="arena-body">
+            <div id="cabBDetails" style="margin-bottom:12px;">
+              <div style="color:var(--text-muted); font-size:13px; font-style:italic;">Model identity hidden. Play to test jumping physics, audio crunch, and mechanics.</div>
+            </div>
+            <button class="btn-arena-play" id="cabBPlayBtn">▶ TEST CHALLENGER B</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voting Actions -->
+      <div class="arena-controls">
+        <button class="btn-arena-vote" id="voteABtn">👈 Challenger A Better</button>
+        <button class="btn-arena-tie" id="voteTieBtn">🤝 Both Equal / Tie</button>
+        <button class="btn-arena-vote" id="voteBBtn">👉 Challenger B Better</button>
+        <button class="btn-arena-skip" id="nextMatchBtn">🎲 Next Blind Matchup</button>
+        <button class="btn-arena-skip" id="resetEloBtn" style="color:#ff7b72;">↺ Reset Local Elo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Leaderboard Table View -->
+  <div id="tableView" style="display:none;">
+    <!-- Controls Bar for Leaderboard -->
+    <div class="controls-wrap" id="tableControls" style="margin-bottom:16px;">
+      <div style="display:flex; flex-direction:column; gap:10px; flex:1;">
+        <!-- Genre / Game Track Filter -->
+        <div class="filter-group" id="tableGenreFilterGroup">
+          <button class="filter-btn active" data-table-genre="all">🎮 Ranked Games (<span id="countTableGenreAll">0</span>)</button>
+          <button class="filter-btn" data-table-genre="platformer">🍄 Italian Plumber (<span id="countTableGenrePlatformer">0</span>)</button>
+          <button class="filter-btn" data-table-genre="raycaster">🔫 Doom / 3D Raycaster (<span id="countTableGenreRaycaster">0</span>)</button>
+          <button class="filter-btn" data-table-genre="maze">👻 Ghost Maze (<span id="countTableGenreMaze">0</span>)</button>
+          <button class="filter-btn" data-table-genre="puzzle">🧱 Falling Bricks (<span id="countTableGenrePuzzle">0</span>)</button>
+          <button class="filter-btn" data-table-genre="other">🧪 Wild Card / Other (<span id="countTableGenreOther">0</span>)</button>
+        </div>
+        <!-- Model License Filter (Open weights vs proprietary) -->
+        <div class="filter-group" id="tableLicenseFilterGroup">
+          <button class="filter-btn active" data-table-license="all">🌐 All Models (<span id="countTableLicenseAll">0</span>)</button>
+          <button class="filter-btn" data-table-license="open">🔓 Open Weights (<span id="countTableLicenseOpen">0</span>)</button>
+          <button class="filter-btn" data-table-license="proprietary">🔒 Proprietary / Cloud (<span id="countTableLicenseProp">0</span>)</button>
+        </div>
+      </div>
+      <div style="align-self:flex-start;">
+        <select id="tableSortSelect" class="sort-select">
+          <option value="elo">Sort by: In-Genre Elo (Highest)</option>
+          <option value="vibe" title="Curated editorial score, separate from local votes">Sort by: Editorial Vibe</option>
+          <option value="votes">Sort by: Local Upvotes</option>
+          <option value="size">Sort by: Code Volume</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Table: Individual Game Roster -->
+    <div class="table-container" id="gameRosterTableContainer">
+      <table class="elo-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Preview</th>
+            <th>Contender</th>
+            <th>Discipline</th>
+            <th>Model & License</th>
+            <th>Harness & Hardware</th>
+            <th>Thinking Effort</th>
+            <th>In-Genre Elo</th>
+            <th>Tier</th>
+            <th>Matches</th>
+            <th>Code Size</th>
+            <th>Source</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Table rows rendered here by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- Site Footer -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-heading">CRTBENCH RESEARCH INITIATIVE</div>
+    <div>
+      CRTBench is an independent, non-commercial open-source benchmark evaluating autonomous procedural code generation and real-time physical reasoning in large language models. All trademarks, service marks, and brand names are the property of their respective owners and are referenced solely for nominative identification in benchmark evaluation. Your votes, Duel Elo, and notes are stored locally in this browser.
+    </div>
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; border-top:1px solid #21262d; padding-top:12px; font-size:11px;">
+      <div>MIT-licensed CRTBench source &bull; No external game engines or assets &bull; Web fonts allowed</div>
+      <div>
+        <a href="https://github.com/carteakey/crtbench" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">GitHub Repository ↗</a> &bull; 
+        <a href="SUBMISSIONS.md" style="color:var(--accent); text-decoration:none;">Submission Guidelines ↗</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Arcade Cabinet Modal Player -->
+<div class="modal-overlay" id="arcadeModal" role="dialog" aria-modal="true" aria-labelledby="modalGameTitle" aria-hidden="true" tabindex="-1">
+  <div class="arcade-cabinet">
+    <div class="cabinet-header">
+      <div class="cabinet-title" id="modalGameTitle">CRTBENCH ARCADE</div>
+      <div class="cabinet-controls">
+        <button class="cab-btn" id="modalPopout">↗ New Tab</button>
+        <button class="cab-btn" id="modalRestart">🔄 Restart</button>
+        <button class="cab-btn close" id="modalClose">✕ Exit</button>
+      </div>
+    </div>
+    <div class="iframe-wrap">
+      <iframe id="arcadeFrame" src="about:blank" title="Playable game" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- Prompt & Comments Drawer -->
+<div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+<div class="drawer" id="sideDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" tabindex="-1" inert>
+  <div class="drawer-banner">
+    <img id="drawerImg" src="" alt="Game Preview">
+    <div class="crt-scanlines"></div>
+  </div>
+  <h2 id="drawerTitle">Contender Specs & Prompt</h2>
+  <p class="sub" id="drawerSub">Model architecture, exact generation prompt, and verified source links.</p>
+  <button class="btn-play" id="drawerPlayBtn" style="width:100%; margin-bottom:14px; font-size:12px; padding:10px;">▶ PLAY IN CABINET</button>
+
+  <!-- Source & Links Box -->
+  <div class="source-box">
+    <div class="source-box-title">VERIFIED SOURCE & REFERENCES</div>
+    <div class="source-box-links" id="drawerSourceLinks"></div>
+  </div>
+
+  <h3 style="font-size:14px; margin-bottom:8px; color:var(--gold);">Exact One-Shot Prompt</h3>
+  <div class="prompt-box" id="drawerPromptText">Loading prompt...</div>
+  <button class="copy-btn" id="drawerCopyBtn">📋 Copy Prompt to Clipboard</button>
+
+  <h3 style="font-size:14px; margin-bottom:8px; color:#fff;">Editorial Vibe Review & Mechanics</h3>
+  <div style="font-size:13px; color:#c9d1d9; line-height:1.6; margin-bottom:20px;" id="drawerVibeReview"></div>
+
+  <h3 style="font-size:14px; margin-bottom:8px; color:#fff;">Your Local Notes (<span id="drawerCommentCount">0</span>)</h3>
+  <div class="comment-list" id="drawerCommentList"></div>
+
+  <div class="comment-input-wrap">
+    <textarea class="comment-textarea" id="newCommentText" placeholder="Save a private note about this implementation..."></textarea>
+    <button class="submit-comment-btn" id="submitCommentBtn">Save Local Note</button>
+  </div>
+</div>
+
+
+<!-- Submission Studio Modal -->
+<div class="modal-overlay" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle" aria-hidden="true" tabindex="-1">
+  <div class="submit-modal">
+    <div class="submit-modal-header">
+      <div class="submit-modal-title" id="submitModalTitle">➕ SUBMISSION STUDIO</div>
+      <div class="cabinet-controls">
+        <button class="cab-btn close" id="closeSubmitModalBtn">✕ Close</button>
+      </div>
+    </div>
+    <div class="submit-modal-body">
+      <div style="background:#161f2c; border:1px solid var(--card-border); border-radius:8px; padding:12px 14px; font-size:12px; color:var(--text-muted); line-height:1.5;">
+        <strong style="color:#fff;">Strict Criteria:</strong> Must be a <strong>Single-File One-Shot</strong> (zero external dependencies, zero image/audio hotlinks). All sprites & sound effects must be procedurally generated via Canvas/SVG and Web Audio API.
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="subTitle">Game Title *</label>
+          <input class="field-input" id="subTitle" placeholder="e.g. Super Mushroom 64">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subAuthor">Author / Handle *</label>
+          <input class="field-input" id="subAuthor" placeholder="e.g. u/MarioCoder (r/LocalLLaMA)">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="subModel">Canonical Model Name *</label>
+          <input class="field-input" id="subModel" placeholder="e.g. Qwen3.8-Flash-Next, Gemini 3.8 Flash, GPT-6 Astra">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subHarness">Inference Harness *</label>
+          <select class="field-select" id="subHarness">
+            <option value="llama.cpp">llama.cpp (Local GGUF)</option>
+            <option value="Antigravity">Antigravity</option>
+            <option value="vLLM">vLLM</option>
+            <option value="Ollama">Ollama</option>
+            <option value="API">API (Direct API / SDK / Script)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="subEffort">Reasoning / Deliberation Tier *</label>
+          <select class="field-select" id="subEffort">
+            <option value="None">None (Standard Zero-Shot / 0 CoT)</option>
+            <option value="Light">Light (~1k–4k CoT Tokens)</option>
+            <option value="Medium">Medium (~8k–16k CoT Tokens)</option>
+            <option value="High">High (~24k–32k CoT Tokens)</option>
+            <option value="Ultra">Ultra (48k–64k+ CoT Tokens)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subHardware">Hardware Compute *</label>
+          <input class="field-input" id="subHardware" placeholder="e.g. RTX 4090 24GB (or 'API' for Cloud)">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="subGenre">Benchmark Discipline *</label>
+          <select class="field-select" id="subGenre">
+            <option value="platformer">🍄 Italian Plumber (Jump Physics & Audio)</option>
+            <option value="raycaster">🔫 Doom / 3D Raycaster (3D DDA & Projection)</option>
+            <option value="maze">👻 Ghost Maze / Dot Chomper (Graph Traversal & AI)</option>
+            <option value="puzzle">🧱 Falling Bricks (Matrix & SRS Logic)</option>
+            <option value="other">🧪 Wild Card / Other (Everything Else)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subLicense">Model License *</label>
+          <select class="field-select" id="subLicense">
+            <option value="open">🔓 Open Weights (Local RTX / Mac / Self-hosted)</option>
+            <option value="proprietary">🔒 Proprietary / Cloud (OpenAI / Anthropic / Google API)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="subQuant">Quantization Format (Open Weights)</label>
+          <input class="field-input" id="subQuant" placeholder="e.g. Q4_K_M, AD-4.27bpw, FP8 ('N/A' for Cloud API)" value="Q4_K_M">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subBadge">Badge / Highlight</label>
+          <input class="field-input" id="subBadge" placeholder="e.g. 500 Reddit Upvotes / One-Shot">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="subSource">Source URL (Reddit / GitHub) *</label>
+          <input class="field-input" id="subSource" placeholder="https://www.reddit.com/r/LocalLLaMA/...">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subDemo">Author's Live Web Demo (Optional)</label>
+          <input class="field-input" id="subDemo" placeholder="https://user.github.io/mario">
+        </div>
+      </div>
+
+      
+
+      <div class="field-group">
+        <label class="field-label" for="subPrompt">Exact Prompt Fed to Model *</label>
+        <textarea class="field-textarea" id="subPrompt" rows="3" placeholder="Enter the exact prompt used to generate the game..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="subCode">Raw Self-Contained HTML Code *</label>
+        <textarea class="field-textarea" id="subCode" rows="6" placeholder="Paste the complete <!DOCTYPE html> ... </html> code here..."></textarea>
+      </div>
+
+      <div class="val-box" id="valBox"></div>
+
+      <div class="json-preview-box" id="jsonPreviewBox"></div>
+
+      <div style="background:#090d13; border:1px solid var(--card-border); border-radius:6px; padding:10px 14px; font-size:11px; color:var(--text-muted);">
+        💡 <strong>CLI Alternative:</strong> You can also run <code style="color:#7ee787;">python3 scripts/submit.py --file my_mario.html ...</code> to auto-render preview screenshots and validate in one step.
+      </div>
+    </div>
+    <div class="submit-modal-footer">
+      <button class="btn-play" style="flex:2;" id="runPreflightBtn">🛡️ Run Preflight Validation</button>
+      <button class="btn-action" style="flex:1;" id="copyJsonBtn" disabled>📋 Copy data.json</button>
+      <a class="btn-action" style="flex:1; text-align:center;" id="openGhPrBtn" href="https://github.com/carteakey/crtbench" target="_blank" rel="noopener noreferrer">🚀 Submit on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite">Prompt copied to clipboard!</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Procedural 8-bit Web Audio SFX Engine (Zero Dependencies, Zero Network)
+  const RetroAudio = (() => {
+    let ctx = null;
+    let enabled = true;
+    try {
+      const saved = localStorage.getItem('crtbench_sfx');
+      if (saved !== null) enabled = saved === 'true';
+    } catch (e) {}
+
+    function getContext() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playTone(freq, type, duration, gain) {
+      if (!enabled) return;
+      try {
+        const c = getContext();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, c.currentTime);
+        g.gain.setValueAtTime(gain || 0.08, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start();
+        osc.stop(c.currentTime + duration);
+      } catch (e) {}
+    }
+
+    return {
+      isEnabled: () => enabled,
+      toggle: () => {
+        enabled = !enabled;
+        try { localStorage.setItem('crtbench_sfx', String(enabled)); } catch (e) {}
+        return enabled;
+      },
+      coin: () => {
+        playTone(987, 'square', 0.08, 0.06);
+        setTimeout(() => playTone(1318, 'square', 0.22, 0.08), 80);
+      },
+      blip: () => {
+        playTone(600, 'triangle', 0.035, 0.05);
+      },
+      switchTab: () => {
+        playTone(480, 'sine', 0.05, 0.04);
+        setTimeout(() => playTone(720, 'sine', 0.06, 0.04), 45);
+      },
+      vote: () => {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          setTimeout(() => playTone(f, 'square', 0.12, 0.05), i * 70);
+        });
+      },
+      crtClick: () => {
+        playTone(200, 'sawtooth', 0.03, 0.04);
+      }
+    };
+  })();
+
+  function getGenreLabel(genre) {
+    switch (genre) {
+      case 'raycaster': return '🔫 Doom / 3D Raycaster';
+      case 'maze': return '👻 Ghost Maze / Dot Chomper';
+      case 'puzzle': return '🧱 Falling Bricks';
+      case 'arcade': return '🚀 Space Arcade';
+      case 'other': return '🧪 Wild Card / Other';
+      default: return '🍄 Italian Plumber';
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+  }
+
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(String(value || ''), window.location.href);
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    } catch (e) { return null; }
+  }
+
+  function safeAssetPath(value, folder, fallback = '') {
+    const path = String(value || '');
+    if (!path.startsWith(`${folder}/`) || path.includes('\\') || path.split('/').some(part => part === '..')) return fallback;
+    return new RegExp(`^${folder}/[A-Za-z0-9._/-]+$`).test(path) ? path : fallback;
+  }
+
+  function appendExternalLink(container, label, value, color) {
+    const href = safeHttpUrl(value);
+    if (!href) return;
+    const link = document.createElement('a');
+    link.className = 'source-btn-link';
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = label;
+    if (color) link.style.color = color;
+    container.appendChild(link);
+  }
+
+  function updateFilterCounts() {
+    const active = getActiveGames();
+    const genreCounts = { all: active.length, platformer: 0, raycaster: 0, maze: 0, puzzle: 0, other: 0 };
+    const licenseCounts = { all: active.length, open: 0, proprietary: 0 };
+
+    active.forEach(g => {
+      const gen = g.genre || 'platformer';
+      genreCounts[gen] = (genreCounts[gen] || 0) + 1;
+
+      const isOpen = g.isOpenSource === true || g.license === 'open';
+      if (isOpen) licenseCounts.open += 1;
+      else licenseCounts.proprietary += 1;
+    });
+
+    if (document.getElementById('countGenreAll')) document.getElementById('countGenreAll').textContent = genreCounts.all;
+    if (document.getElementById('countWallHeader')) document.getElementById('countWallHeader').textContent = genreCounts.all;
+    if (document.getElementById('countRankedHeader')) document.getElementById('countRankedHeader').textContent = genreCounts.all;
+    if (document.getElementById('countGenrePlatformer')) document.getElementById('countGenrePlatformer').textContent = genreCounts.platformer;
+    if (document.getElementById('countGenreRaycaster')) document.getElementById('countGenreRaycaster').textContent = genreCounts.raycaster;
+    if (document.getElementById('countGenreMaze')) document.getElementById('countGenreMaze').textContent = genreCounts.maze;
+    if (document.getElementById('countGenrePuzzle')) document.getElementById('countGenrePuzzle').textContent = genreCounts.puzzle;
+    if (document.getElementById('countGenreOther')) document.getElementById('countGenreOther').textContent = genreCounts.other;
+
+    if (document.getElementById('countLicenseAll')) document.getElementById('countLicenseAll').textContent = licenseCounts.all;
+    if (document.getElementById('countLicenseOpen')) document.getElementById('countLicenseOpen').textContent = licenseCounts.open;
+    if (document.getElementById('countLicenseProp')) document.getElementById('countLicenseProp').textContent = licenseCounts.proprietary;
+
+    // Leaderboard Table Filter Counts
+    if (document.getElementById('countTableGenreAll')) document.getElementById('countTableGenreAll').textContent = genreCounts.all;
+    if (document.getElementById('countTableGenrePlatformer')) document.getElementById('countTableGenrePlatformer').textContent = genreCounts.platformer;
+    if (document.getElementById('countTableGenreRaycaster')) document.getElementById('countTableGenreRaycaster').textContent = genreCounts.raycaster;
+    if (document.getElementById('countTableGenreMaze')) document.getElementById('countTableGenreMaze').textContent = genreCounts.maze;
+    if (document.getElementById('countTableGenrePuzzle')) document.getElementById('countTableGenrePuzzle').textContent = genreCounts.puzzle;
+    if (document.getElementById('countTableGenreOther')) document.getElementById('countTableGenreOther').textContent = genreCounts.other;
+
+    if (document.getElementById('countTableLicenseAll')) document.getElementById('countTableLicenseAll').textContent = licenseCounts.all;
+    if (document.getElementById('countTableLicenseOpen')) document.getElementById('countTableLicenseOpen').textContent = licenseCounts.open;
+    if (document.getElementById('countTableLicenseProp')) document.getElementById('countTableLicenseProp').textContent = licenseCounts.proprietary;
+  }
+
+  // Single source of truth: data.json. There is no stale embedded roster.
+
+  let gamesData = [];
+  let wallGenre = 'all';
+  let wallLicense = 'all';
+  let wallSort = 'elo';
+  let tableGenre = 'all';
+  let tableLicense = 'all';
+  let tableSort = 'elo';
+  let currentView = 'wall';
+  let activeGameId = null;
+
+  // Arena blind state
+  let arenaGameA = null;
+  let arenaGameB = null;
+  let arenaVoted = false;
+  let arenaGenreFilter = 'all';
+
+  // Local, browser-only state keys. Previous pb_* values migrate once on read.
+  const VOTE_STORAGE_KEY = 'crtbench_local_votes_v1';
+  const VOTE_COUNTS_KEY = 'crtbench_local_vote_deltas_v1';
+  const ELO_DELTAS_KEY = 'crtbench_local_elo_deltas_v1';
+  const ELO_MATCHES_KEY = 'crtbench_local_elo_matches_v1';
+  const COMMENTS_STORAGE_KEY = 'crtbench_local_notes_v1';
+  const CRT_STORAGE_KEY = 'crtbench_crt_enabled_v1';
+  const LEGACY_STORAGE_KEYS = {
+    [VOTE_STORAGE_KEY]: ['pb_user_votes'],
+    [VOTE_COUNTS_KEY]: ['pb_vibe_counts_v1'],
+    [ELO_DELTAS_KEY]: ['pb_elo_deltas_v2'],
+    [ELO_MATCHES_KEY]: ['pb_elo_matches_v2'],
+    [COMMENTS_STORAGE_KEY]: ['pb_comments_v2'],
+    [CRT_STORAGE_KEY]: ['pb_crt_enabled']
+  };
+
+  function getStoredValue(key) {
+    try {
+      const value = window.localStorage.getItem(key);
+      if (value !== null) return value;
+      for (const legacyKey of LEGACY_STORAGE_KEYS[key] || []) {
+        const legacyValue = window.localStorage.getItem(legacyKey);
+        if (legacyValue !== null) {
+          window.localStorage.setItem(key, legacyValue);
+          return legacyValue;
+        }
+      }
+    } catch (e) {
+      // Storage can be unavailable in private browsing or local-file contexts.
+    }
+    return null;
+  }
+
+  function setStoredValue(key, value) {
+    try { window.localStorage.setItem(key, value); }
+    catch (e) { /* Keep the arcade usable if storage is unavailable. */ }
+  }
+
+  function removeStoredValue(key) {
+    try {
+      window.localStorage.removeItem(key);
+      for (const legacyKey of LEGACY_STORAGE_KEYS[key] || []) window.localStorage.removeItem(legacyKey);
+    } catch (e) { /* Nothing else to clear when storage is unavailable. */ }
+  }
+
+  function getStoredObject(key) {
+    try {
+      const value = getStoredValue(key);
+      const parsed = value ? JSON.parse(value) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) { return {}; }
+  }
+
+  function setStoredObject(key, value) {
+    setStoredValue(key, JSON.stringify(value));
+  }
+
+  function getUserVotes() { return getStoredObject(VOTE_STORAGE_KEY); }
+
+  function setUserVotes(votes) {
+    setStoredObject(VOTE_STORAGE_KEY, votes);
+  }
+
+  function getVoteDeltas() { return getStoredObject(VOTE_COUNTS_KEY); }
+
+  function setVoteDelta(id, delta) {
+    const deltas = getVoteDeltas();
+    deltas[id] = (Number(deltas[id]) || 0) + delta;
+    setStoredObject(VOTE_COUNTS_KEY, deltas);
+  }
+
+  function getEloDeltas() { return getStoredObject(ELO_DELTAS_KEY); }
+
+  function setEloDelta(id, delta) {
+    const deltas = getEloDeltas();
+    deltas[id] = (Number(deltas[id]) || 0) + delta;
+    setStoredObject(ELO_DELTAS_KEY, deltas);
+  }
+
+  function getEloMatches() { return getStoredObject(ELO_MATCHES_KEY); }
+
+  function recordMatch(id, isWin) {
+    const stats = getEloMatches();
+    if (!stats[id] || typeof stats[id] !== 'object') stats[id] = { matches: 0, wins: 0 };
+    stats[id].matches = (Number(stats[id].matches) || 0) + 1;
+    if (isWin) stats[id].wins = (Number(stats[id].wins) || 0) + 1;
+    setStoredObject(ELO_MATCHES_KEY, stats);
+  }
+
+  function getEffectiveElo(game) {
+    const deltas = getEloDeltas();
+    return Math.round((Number(game.elo) || 1200) + (Number(deltas[game.id]) || 0));
+  }
+
+  function getEffectiveMatches(game) {
+    const stats = getEloMatches()[game.id];
+    return stats ? (Number(stats.matches) || 0) : 0;
+  }
+
+  function getEffectiveWinRate(game) {
+    const stats = getEloMatches()[game.id];
+    if (!stats || !Number(stats.matches)) return '—';
+    return Math.round(((Number(stats.wins) || 0) / Number(stats.matches)) * 100) + '%';
+  }
+
+  function getEloTier(elo, matches) {
+    if (matches === 0) return { name: 'Provisional', cls: 'tier-challenger' };
+    if (elo >= 1260) return { name: 'Master', cls: 'tier-master' };
+    if (elo >= 1220) return { name: 'Diamond', cls: 'tier-diamond' };
+    if (elo >= 1180) return { name: 'Challenger', cls: 'tier-challenger' };
+    return { name: 'Contender', cls: 'tier-contender' };
+  }
+
+  function getEffectiveVotes(game) {
+    const deltas = getVoteDeltas();
+    return (Number(game.baseVotes) || 0) + (Number(deltas[game.id]) || 0);
+  }
+
+  function getStoredComments() { return getStoredObject(COMMENTS_STORAGE_KEY); }
+
+  function saveComment(gameId, text) {
+    const comments = getStoredComments();
+    if (!comments[gameId]) comments[gameId] = [];
+    comments[gameId].unshift({
+      author: 'You (local)',
+      time: 'Just now',
+      text: text
+    });
+    setStoredObject(COMMENTS_STORAGE_KEY, comments);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  let activeAccessibleDialog = null;
+  let returnFocusTarget = null;
+  const dialogFocusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+
+  function openAccessibleDialog(dialog, initialFocusSelector) {
+    if (!activeAccessibleDialog && !returnFocusTarget && document.activeElement !== document.body) {
+      returnFocusTarget = document.activeElement;
+    }
+    if (activeAccessibleDialog && activeAccessibleDialog !== dialog) {
+      activeAccessibleDialog.classList.remove('active');
+      activeAccessibleDialog.setAttribute('aria-hidden', 'true');
+      activeAccessibleDialog.inert = true;
+    }
+    activeAccessibleDialog = dialog;
+    dialog.inert = false;
+    dialog.classList.add('active');
+    dialog.setAttribute('aria-hidden', 'false');
+    const target = dialog.querySelector(initialFocusSelector) || dialog.querySelector(dialogFocusableSelector) || dialog;
+    requestAnimationFrame(() => target.focus({ preventScroll: true }));
+  }
+
+  function closeAccessibleDialog(dialog, restoreFocus = true) {
+    if (!dialog) return;
+    dialog.classList.remove('active');
+    dialog.setAttribute('aria-hidden', 'true');
+    dialog.inert = true;
+    if (activeAccessibleDialog === dialog) activeAccessibleDialog = null;
+
+    if (restoreFocus && !activeAccessibleDialog) {
+      if (returnFocusTarget && returnFocusTarget.isConnected && !returnFocusTarget.closest('[aria-hidden="true"]')) {
+        returnFocusTarget.focus({ preventScroll: true });
+      }
+      returnFocusTarget = null;
+    }
+  }
+
+  function handleDialogKeyboard(e) {
+    const dialog = activeAccessibleDialog;
+    if (!dialog) return;
+    if (e.key === 'Escape') {
+      if (dialog.id === 'arcadeModal') closeArcadeModal();
+      else if (dialog.id === 'sideDrawer') closeDrawer();
+      else if (dialog.id === 'submitModal') closeSubmitModal();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+
+    const focusable = [...dialog.querySelectorAll(dialogFocusableSelector)]
+      .filter(element => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) {
+      e.preventDefault();
+      dialog.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  // Load and Render Games
+  async function init() {
+    try {
+      const res = await fetch('data.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const loadedGames = await res.json();
+      if (!Array.isArray(loadedGames)) throw new Error('data.json must contain a JSON array');
+      gamesData = loadedGames.filter(game => game && typeof game === 'object' && !Array.isArray(game) && typeof game.id === 'string');
+    } catch (e) {
+      console.warn('Unable to load data.json:', e);
+      gamesData = [];
+      const errorNotice = document.getElementById('dataLoadError');
+      errorNotice.textContent = 'CRTBench could not load data.json. If you opened index.html directly (file://), run “python3 -m http.server 8000” in this folder and visit http://localhost:8000/. Votes and ratings remain local to your browser.';
+      errorNotice.style.display = 'block';
+    }
+    updateFilterCounts();
+    renderGrid();
+    renderTable();
+    setupEventListeners();
+    setupArenaMatchup();
+
+    const hash = window.location.hash.replace('#', '');
+    if (['wall', 'arena', 'table'].includes(hash)) {
+      switchView(hash);
+    }
+  }
+
+  function switchView(view) {
+    RetroAudio.switchTab();
+    currentView = view;
+    document.querySelectorAll('.view-nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    const wall = document.getElementById('wallView');
+    const arena = document.getElementById('arenaView');
+    const table = document.getElementById('tableView');
+
+    wall.style.display = view === 'wall' ? 'block' : 'none';
+    arena.style.display = view === 'arena' ? 'block' : 'none';
+    table.style.display = view === 'table' ? 'block' : 'none';
+
+    const activeEl = view === 'wall' ? wall : view === 'arena' ? arena : table;
+    if (activeEl) {
+      activeEl.classList.remove('view-animated');
+      void activeEl.offsetWidth;
+      activeEl.classList.add('view-animated');
+    }
+
+    if (view === 'table') {
+      renderTable();
+    } else if (view === 'wall') {
+      renderGrid();
+    }
+  }
+
+  function getActiveGames() {
+    return gamesData.filter(g => !g.hidden);
+  }
+
+  function getFilteredAndSorted(genre = 'all', license = 'all', sort = 'elo') {
+    let active = getActiveGames();
+    let filtered = active.filter(g => {
+      // 1. Discipline / Game Track filter
+      if (genre !== 'all' && (g.genre || 'platformer') !== genre) return false;
+
+      // 2. Model license filter (open weights vs proprietary / cloud)
+      if (license !== 'all') {
+        const isOpen = g.isOpenSource === true || g.license === 'open';
+        if (license === 'open' && !isOpen) return false;
+        if (license === 'proprietary' && isOpen) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (sort === 'elo') return getEffectiveElo(b) - getEffectiveElo(a);
+      // vibeScore is editorial metadata and is intentionally separate from local votes.
+      if (sort === 'vibe') return (Number(b.vibeScore) || 0) - (Number(a.vibeScore) || 0);
+      if (sort === 'votes') return getEffectiveVotes(b) - getEffectiveVotes(a);
+      if (sort === 'size') return parseInt(b.lines) - parseInt(a.lines);
+      return 0;
+    });
+
+    return filtered;
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('gameGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const userVotes = getUserVotes();
+    const sorted = getFilteredAndSorted(wallGenre, wallLicense, wallSort);
+
+    sorted.forEach((game, idx) => {
+      const card = document.createElement('div');
+      card.className = 'arcade-card';
+
+      const isVoted = !!userVotes[game.id];
+      const votes = getEffectiveVotes(game);
+      const effectiveElo = getEffectiveElo(game);
+      const matches = getEffectiveMatches(game);
+      const tier = getEloTier(effectiveElo, matches);
+
+      let badgeClass = 'card-badge';
+      if (idx === 0) badgeClass += ' badge-gold';
+      else if (game.badge && (game.badge.includes('Reddit') || game.badge.includes('Viral'))) badgeClass += ' badge-viral';
+      else if (game.category === 'NES Purist') badgeClass += ' badge-purist';
+
+      const isOpen = game.isOpenSource === true || game.license === 'open';
+      const gameId = escapeHtml(game.id);
+      const gameTitle = escapeHtml(game.title);
+      const gameModel = escapeHtml(game.model);
+      const harness = String(game.harness || 'Unknown');
+      const safeHarness = escapeHtml(harness);
+      const previewUrl = escapeHtml(safeAssetPath(game.preview, 'previews'));
+      const sourceUrl = safeHttpUrl(game.sourceUrl);
+      const sourceAction = sourceUrl
+        ? `<a class="btn-action" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">🔗 Source</a>`
+        : '<span class="btn-action" aria-label="Source link unavailable">🔗 Source N/A</span>';
+      const licenseBadge = isOpen
+        ? `<span class="card-badge" style="background:#238636; font-size:8px; border:1px solid #2ea043;" title="Open Weights / Local Inference">🔓 Open Weights</span>`
+        : `<span class="card-badge" style="background:#1f6feb; font-size:8px; border:1px solid #388bfd;" title="Proprietary / API">🔒 API</span>`;
+
+      const quantBadge = (isOpen && game.quant && game.quant !== 'N/A')
+        ? `<span class="card-badge" style="background:#161b22; border:1px solid #30363d; font-size:8px; color:#58a6ff;" title="Quantization">${escapeHtml(game.quant)}</span>`
+        : '';
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="card-title-group">
+            <div class="badge-row">
+              <span class="${badgeClass}">#${idx + 1}</span>
+              <span class="card-badge" style="background:#8250df; font-size:8px;">${getGenreLabel(game.genre || 'platformer')}</span>
+              ${licenseBadge}
+              ${quantBadge}
+              <span class="elo-pill ${tier.cls}">⚡ ${effectiveElo} Elo</span>
+            </div>
+            <div class="card-title">${gameTitle}</div>
+            <div class="card-model"><strong>${gameModel}</strong> &bull; <span style="color:var(--accent);">${safeHarness}</span></div>
+            <div style="font-size:11px; color:#8b949e; margin-top:2px;">🧠 ${escapeHtml(game.thinkingEffort)} &bull; 💻 ${escapeHtml(game.hardware)}</div>
+          </div>
+          <button class="upvote-btn ${isVoted ? 'voted' : ''}" data-id="${gameId}" aria-label="Toggle local upvote for ${gameTitle}" title="Saved only in this browser">
+            <span class="upvote-arrow">▲</span>
+            <span class="upvote-count">${votes}</span>
+          </button>
+        </div>
+
+        <div class="card-screen-wrap" data-action="play" data-id="${gameId}" role="button" tabindex="0" aria-label="Play ${gameTitle}">
+          <img class="card-screen-img" src="${previewUrl}" alt="${gameTitle}" loading="lazy">
+          <div class="crt-scanlines"></div>
+          <div class="card-screen-overlay">
+            <span class="screen-play-icon">▶</span>
+            <span class="screen-play-text">PLAY ARCADE</span>
+          </div>
+          <div class="screen-stat-tag">${escapeHtml(harness.split(' ')[0])} &bull; ${escapeHtml(game.lines)} lines</div>
+        </div>
+
+        <div class="card-body">
+          <div class="meta-tags">
+            <span class="meta-tag">⚡ <strong>${effectiveElo}</strong> Elo</span>
+            <span class="meta-tag">🥊 <strong>${matches}</strong> duels</span>
+            <span class="meta-tag">💾 <strong>${escapeHtml(game.size)}</strong></span>
+          </div>
+
+          <div class="card-footer" style="margin-top:10px;">
+            <button class="btn-play" data-action="play" data-id="${gameId}">▶ PLAY</button>
+            <button class="btn-action" data-action="inspect" data-id="${gameId}">📋 Details</button>
+            ${sourceAction}
+          </div>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    const sorted = getFilteredAndSorted(tableGenre, tableLicense, tableSort);
+
+    sorted.forEach((game, idx) => {
+      const effectiveElo = getEffectiveElo(game);
+      const matches = getEffectiveMatches(game);
+      const tier = getEloTier(effectiveElo, matches);
+      const isOpen = game.isOpenSource === true || game.license === 'open';
+      const gameId = escapeHtml(game.id);
+      const gameTitle = escapeHtml(game.title);
+      const safeSourceUrl = safeHttpUrl(game.sourceUrl);
+      const sourceCell = safeSourceUrl
+        ? `<a class="source-btn-link" href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">Link ↗</a>`
+        : '<span class="source-btn-link">N/A</span>';
+      const licensePill = isOpen
+        ? '<span class="card-badge" style="background:#238636; font-size:8px; padding:2px 5px; border:1px solid #2ea043;" title="Open Weights / Local">🔓 Open Weights</span>'
+        : '<span class="card-badge" style="background:#1f6feb; font-size:8px; padding:2px 5px; border:1px solid #388bfd;" title="Proprietary / API">🔒 API</span>';
+      const quantPill = (isOpen && game.quant && game.quant !== 'N/A')
+        ? `<span class="card-badge" style="background:#161b22; border:1px solid #30363d; font-size:8px; padding:2px 5px; color:#58a6ff;" title="Quantization">${escapeHtml(game.quant)}</span>`
+        : '';
+      const row = document.createElement('tr');
+      const rankEmoji = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+      
+      row.innerHTML = `
+        <td style="font-weight:700; font-size:14px;">${rankEmoji}</td>
+        <td>
+          <img class="table-thumb" src="${escapeHtml(safeAssetPath(game.preview, 'previews'))}" alt="${gameTitle}" data-action="play" data-id="${gameId}">
+        </td>
+        <td>
+          <div style="font-weight:700; color:#fff;">${gameTitle}</div>
+          <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(game.category)} &bull; ${escapeHtml(game.author)}</div>
+        </td>
+        <td>
+          <span class="card-badge" style="background:#21262d; border:1px solid var(--card-border); color:#e6edf3; font-size:9px;">${getGenreLabel(game.genre || 'platformer')}</span>
+        </td>
+        <td>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="color:var(--accent); font-family:monospace; font-size:12px; font-weight:600;">${escapeHtml(game.model)}</span>
+            ${licensePill}
+            ${quantPill}
+          </div>
+        </td>
+        <td>
+          <div style="font-size:11px; color:#c9d1d9;">⚙️ ${escapeHtml(game.harness)}</div>
+          <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">💻 ${escapeHtml(game.hardware)}</div>
+        </td>
+        <td>
+          <div style="font-size:11px; color:var(--gold); font-weight:600;">🧠 ${escapeHtml(game.thinkingEffort)}</div>
+        </td>
+        <td style="font-family:'Press Start 2P', monospace; font-size:11px; color:var(--gold);">
+          ⚡ ${effectiveElo}
+        </td>
+        <td>
+          <span class="elo-pill ${tier.cls}">${tier.name}</span>
+        </td>
+        <td style="font-family:monospace;">${matches}</td>
+        <td style="font-size:11px; color:var(--text-muted);">${escapeHtml(game.size)}</td>
+        <td>
+          ${sourceCell}
+        </td>
+        <td>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-play" style="padding:4px 8px; font-size:11px;" data-action="play" data-id="${gameId}">▶ Play</button>
+            <button class="btn-action" style="padding:4px 8px; font-size:11px;" data-action="inspect" data-id="${gameId}">📋</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+
+  // Setup Blind Elo Arena Duel (Fair In-Genre Matchmaking)
+  function setupArenaMatchup() {
+    const active = getActiveGames();
+    if (active.length < 2) return;
+
+    arenaVoted = false;
+    document.getElementById('arenaRevealBox').style.display = 'none';
+
+    let pool = [];
+    if (arenaGenreFilter === 'all') {
+      // Find all disciplines that have at least 2 contenders
+      const counts = {};
+      active.forEach(g => {
+        const gen = g.genre || 'platformer';
+        counts[gen] = (counts[gen] || 0) + 1;
+      });
+      const validGenres = Object.keys(counts).filter(k => counts[k] >= 2);
+      if (validGenres.length === 0) return;
+      const pickedGenre = validGenres[Math.floor(Math.random() * validGenres.length)];
+      pool = active.filter(g => (g.genre || 'platformer') === pickedGenre);
+    } else {
+      pool = active.filter(g => (g.genre || 'platformer') === arenaGenreFilter);
+    }
+
+    if (pool.length < 2) {
+      showToast(`Need at least 2 contenders in ${getGenreLabel(arenaGenreFilter)} to duel!`);
+      return;
+    }
+
+    let idxA = Math.floor(Math.random() * pool.length);
+    let idxB;
+    do {
+      idxB = Math.floor(Math.random() * pool.length);
+    } while (idxB === idxA);
+
+    arenaGameA = pool[idxA];
+    arenaGameB = pool[idxB];
+
+    const genreLabel = getGenreLabel(arenaGameA.genre || 'platformer');
+
+    // BLIND SETUP: Do NOT show Elo or model identities!
+    document.getElementById('cabAName').textContent = `CHALLENGER ALPHA`;
+    document.getElementById('cabAElo').style.display = 'none';
+    document.getElementById('cabAImg').src = safeAssetPath(arenaGameA.preview, 'previews');
+    document.getElementById('cabADetails').innerHTML = `
+      <div style="display:inline-block; margin-bottom:6px;"><span class="card-badge" style="background:#8250df; font-size:10px;">${genreLabel}</span></div>
+      <div style="color:var(--text-muted); font-size:13px; font-style:italic;">Model identity hidden for blind testing. Play to evaluate gameplay feel, collision response, and procedural audio.</div>
+    `;
+
+    document.getElementById('cabBName').textContent = `CHALLENGER BETA`;
+    document.getElementById('cabBElo').style.display = 'none';
+    document.getElementById('cabBImg').src = safeAssetPath(arenaGameB.preview, 'previews');
+    document.getElementById('cabBDetails').innerHTML = `
+      <div style="display:inline-block; margin-bottom:6px;"><span class="card-badge" style="background:#8250df; font-size:10px;">${genreLabel}</span></div>
+      <div style="color:var(--text-muted); font-size:13px; font-style:italic;">Model identity hidden for blind testing. Play to evaluate gameplay feel, collision response, and procedural audio.</div>
+    `;
+
+    // Re-enable vote buttons
+    document.getElementById('voteABtn').disabled = false;
+    document.getElementById('voteTieBtn').disabled = false;
+    document.getElementById('voteBBtn').disabled = false;
+    document.getElementById('voteABtn').style.opacity = '1';
+    document.getElementById('voteTieBtn').style.opacity = '1';
+    document.getElementById('voteBBtn').style.opacity = '1';
+  }
+
+  function handleArenaVote(outcome) {
+    if (!arenaGameA || !arenaGameB || arenaVoted) return;
+    arenaVoted = true;
+
+    const eloA = getEffectiveElo(arenaGameA);
+    const eloB = getEffectiveElo(arenaGameB);
+
+    // Standard Elo formula (K = 32)
+    const expectedA = 1 / (1 + Math.pow(10, (eloB - eloA) / 400));
+    const expectedB = 1 - expectedA;
+
+    let scoreA = 0.5;
+    let scoreB = 0.5;
+    if (outcome === 'A') { scoreA = 1.0; scoreB = 0.0; }
+    else if (outcome === 'B') { scoreA = 0.0; scoreB = 1.0; }
+
+    const deltaA = Math.round(32 * (scoreA - expectedA));
+    const deltaB = Math.round(32 * (scoreB - expectedB));
+
+    setEloDelta(arenaGameA.id, deltaA);
+    setEloDelta(arenaGameB.id, deltaB);
+
+    recordMatch(arenaGameA.id, outcome === 'A');
+    recordMatch(arenaGameB.id, outcome === 'B');
+
+    const newEloA = eloA + deltaA;
+    const newEloB = eloB + deltaB;
+    const signA = deltaA >= 0 ? `+${deltaA}` : `${deltaA}`;
+    const signB = deltaB >= 0 ? `+${deltaB}` : `${deltaB}`;
+    const genreLabel = getGenreLabel(arenaGameA.genre || 'platformer');
+
+    // REVEAL IDENTITIES POST-VOTE
+    document.getElementById('cabAName').textContent = arenaGameA.title;
+    document.getElementById('cabAElo').style.display = 'inline-flex';
+    document.getElementById('cabAElo').textContent = `⚡ ${newEloA} Elo (${signA})`;
+    document.getElementById('cabADetails').innerHTML = `
+      <div style="display:inline-block; margin-bottom:6px;"><span class="card-badge" style="background:#8250df; font-size:10px;">${genreLabel}</span></div>
+      <div style="font-weight:700; color:#fff; font-size:14px; margin-bottom:2px;">${escapeHtml(arenaGameA.model)}</div>
+      <div style="color:var(--gold); font-size:12px; margin-bottom:2px;">🧠 ${escapeHtml(arenaGameA.thinkingEffort)} &bull; ⚙️ ${escapeHtml(arenaGameA.harness)}</div>
+      <div style="color:var(--text-muted); font-size:11px; margin-bottom:6px;">💻 ${escapeHtml(arenaGameA.hardware)} &bull; ${escapeHtml(arenaGameA.size)}</div>
+      ${safeHttpUrl(arenaGameA.sourceUrl) ? `<a class="source-btn-link" href="${escapeHtml(safeHttpUrl(arenaGameA.sourceUrl))}" target="_blank" rel="noopener noreferrer">🔗 Source Post / Code ↗</a>` : ''}
+    `;
+
+    document.getElementById('cabBName').textContent = arenaGameB.title;
+    document.getElementById('cabBElo').style.display = 'inline-flex';
+    document.getElementById('cabBElo').textContent = `⚡ ${newEloB} Elo (${signB})`;
+    document.getElementById('cabBDetails').innerHTML = `
+      <div style="display:inline-block; margin-bottom:6px;"><span class="card-badge" style="background:#8250df; font-size:10px;">${genreLabel}</span></div>
+      <div style="font-weight:700; color:#fff; font-size:14px; margin-bottom:2px;">${escapeHtml(arenaGameB.model)}</div>
+      <div style="color:var(--gold); font-size:12px; margin-bottom:2px;">🧠 ${escapeHtml(arenaGameB.thinkingEffort)} &bull; ⚙️ ${escapeHtml(arenaGameB.harness)}</div>
+      <div style="color:var(--text-muted); font-size:11px; margin-bottom:6px;">💻 ${escapeHtml(arenaGameB.hardware)} &bull; ${escapeHtml(arenaGameB.size)}</div>
+      ${safeHttpUrl(arenaGameB.sourceUrl) ? `<a class="source-btn-link" href="${escapeHtml(safeHttpUrl(arenaGameB.sourceUrl))}" target="_blank" rel="noopener noreferrer">🔗 Source Post / Code ↗</a>` : ''}
+    `;
+
+    RetroAudio.vote();
+    const arenaGrid = document.querySelector('.arena-grid');
+    if (arenaGrid) {
+      arenaGrid.classList.remove('impact');
+      void arenaGrid.offsetWidth;
+      arenaGrid.classList.add('impact');
+    }
+
+    // Reveal result card
+    const revealBox = document.getElementById('arenaRevealBox');
+    revealBox.style.display = 'block';
+    revealBox.classList.remove('reveal-pop');
+    void revealBox.offsetWidth;
+    revealBox.classList.add('reveal-pop');
+    revealBox.innerHTML = `
+      <div style="font-family:'Press Start 2P', monospace; font-size:11px; color:var(--gold); margin-bottom:6px;">🎉 DUEL REVEALED [${genreLabel}]!</div>
+      <div style="font-size:13px; line-height:1.6;">
+        <strong>Challenger A:</strong> ${escapeHtml(arenaGameA.title)} (${escapeHtml(arenaGameA.model)}) &rarr; <strong>${newEloA} Elo (${signA})</strong> &nbsp;&bull;&nbsp; ${safeHttpUrl(arenaGameA.sourceUrl) ? `<a href="${escapeHtml(safeHttpUrl(arenaGameA.sourceUrl))}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Source ↗</a>` : 'Source unavailable'}<br>
+        <strong>Challenger B:</strong> ${escapeHtml(arenaGameB.title)} (${escapeHtml(arenaGameB.model)}) &rarr; <strong>${newEloB} Elo (${signB})</strong> &nbsp;&bull;&nbsp; ${safeHttpUrl(arenaGameB.sourceUrl) ? `<a href="${escapeHtml(safeHttpUrl(arenaGameB.sourceUrl))}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Source ↗</a>` : 'Source unavailable'}
+      </div>
+    `;
+
+    // Dim vote buttons
+    document.getElementById('voteABtn').disabled = true;
+    document.getElementById('voteTieBtn').disabled = true;
+    document.getElementById('voteBBtn').disabled = true;
+    document.getElementById('voteABtn').style.opacity = '0.5';
+    document.getElementById('voteTieBtn').style.opacity = '0.5';
+    document.getElementById('voteBBtn').style.opacity = '0.5';
+
+    showToast(`⚡ Local match logged! ${arenaGameA.title}: ${signA} | ${arenaGameB.title}: ${signB}`);
+
+    updateFilterCounts();
+    renderGrid();
+    renderTable();
+  }
+
+  function setupEventListeners() {
+    // View Switcher Tabs
+    document.querySelectorAll('.view-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view;
+        if (!view) return;
+        window.location.hash = view;
+        switchView(view);
+      });
+    });
+
+    // CRT Atmosphere Toggle
+    const toggleScanlinesBtn = document.getElementById('toggleScanlinesBtn');
+    if (toggleScanlinesBtn) {
+      const crtPref = getStoredValue(CRT_STORAGE_KEY);
+      if (crtPref === 'false') {
+        document.body.classList.add('no-crt');
+        toggleScanlinesBtn.textContent = '📺 CRT: OFF';
+        toggleScanlinesBtn.style.color = '#8b949e';
+        toggleScanlinesBtn.style.borderColor = '#30363d';
+      }
+      toggleScanlinesBtn.addEventListener('click', () => {
+        RetroAudio.crtClick();
+        const isOff = document.body.classList.toggle('no-crt');
+        setStoredValue(CRT_STORAGE_KEY, String(!isOff));
+        toggleScanlinesBtn.textContent = isOff ? '📺 CRT: OFF' : '📺 CRT: ON';
+        toggleScanlinesBtn.style.color = isOff ? '#8b949e' : '#58a6ff';
+        toggleScanlinesBtn.style.borderColor = isOff ? '#30363d' : '#58a6ff';
+      });
+    }
+
+    // Retro SFX Audio Toggle
+    const toggleSfxBtn = document.getElementById('toggleSfxBtn');
+    if (toggleSfxBtn) {
+      const updateSfxBtn = (enabled) => {
+        toggleSfxBtn.textContent = enabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+        toggleSfxBtn.style.color = enabled ? '#f8c300' : '#8b949e';
+        toggleSfxBtn.style.borderColor = enabled ? '#f8c300' : '#30363d';
+      };
+      updateSfxBtn(RetroAudio.isEnabled());
+      toggleSfxBtn.addEventListener('click', () => {
+        const enabled = RetroAudio.toggle();
+        updateSfxBtn(enabled);
+        if (enabled) RetroAudio.blip();
+      });
+    }
+
+    // Arcade Wall: Genre Filter Clicks
+    document.querySelectorAll('#genreFilterGroup .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        RetroAudio.blip();
+        document.querySelectorAll('#genreFilterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        wallGenre = btn.dataset.genre;
+        renderGrid();
+      });
+    });
+
+    // Arcade Wall: Model License Filter Clicks
+    document.querySelectorAll('#licenseFilterGroup .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#licenseFilterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        wallLicense = btn.dataset.license;
+        renderGrid();
+      });
+    });
+
+    // Arcade Wall: Sort changes
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', (e) => {
+        wallSort = e.target.value;
+        renderGrid();
+      });
+    }
+
+    // Leaderboard Table: Genre Filter Clicks
+    document.querySelectorAll('#tableGenreFilterGroup .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tableGenreFilterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tableGenre = btn.dataset.tableGenre;
+        renderTable();
+      });
+    });
+
+    // Leaderboard Table: Model License Filter Clicks
+    document.querySelectorAll('#tableLicenseFilterGroup .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tableLicenseFilterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tableLicense = btn.dataset.tableLicense;
+        renderTable();
+      });
+    });
+
+    // Leaderboard Table: Sort changes
+    const tableSortSelect = document.getElementById('tableSortSelect');
+    if (tableSortSelect) {
+      tableSortSelect.addEventListener('change', (e) => {
+        tableSort = e.target.value;
+        renderTable();
+      });
+    }
+
+    // Arena Discipline Filter Clicks
+    document.querySelectorAll('#arenaGenreButtons .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#arenaGenreButtons .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        arenaGenreFilter = btn.dataset.arenaGenre;
+        setupArenaMatchup();
+      });
+    });
+
+    // Drawer Play in Cabinet Button
+    const drawerPlayBtn = document.getElementById('drawerPlayBtn');
+    if (drawerPlayBtn) {
+      drawerPlayBtn.addEventListener('click', () => {
+        if (activeGameId) {
+          closeDrawer(false);
+          openArcadeModal(activeGameId);
+        }
+      });
+    }
+
+    // Card & Table interactions (Delegated)
+    document.body.addEventListener('click', (e) => {
+      const upvoteBtn = e.target.closest('.upvote-btn');
+      if (upvoteBtn) {
+        handleUpvote(upvoteBtn.dataset.id);
+        return;
+      }
+
+      const playTrigger = e.target.closest('[data-action="play"]');
+      if (playTrigger) {
+        openArcadeModal(playTrigger.dataset.id);
+        return;
+      }
+
+      const inspectBtn = e.target.closest('[data-action="inspect"]');
+      if (inspectBtn) {
+        openDrawer(inspectBtn.dataset.id);
+        return;
+      }
+    });
+
+    document.body.addEventListener('keydown', (e) => {
+      const playTrigger = e.target.closest('.card-screen-wrap[role="button"]');
+      if (playTrigger && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        openArcadeModal(playTrigger.dataset.id);
+      }
+    });
+
+    // Arena Controls
+    document.getElementById('voteABtn').addEventListener('click', () => handleArenaVote('A'));
+    document.getElementById('voteTieBtn').addEventListener('click', () => handleArenaVote('TIE'));
+    document.getElementById('voteBBtn').addEventListener('click', () => handleArenaVote('B'));
+    document.getElementById('nextMatchBtn').addEventListener('click', setupArenaMatchup);
+    document.getElementById('resetEloBtn').addEventListener('click', () => {
+      removeStoredValue(ELO_DELTAS_KEY);
+      removeStoredValue(ELO_MATCHES_KEY);
+      showToast('↺ Your local Elo returned to baseline 1200');
+      renderGrid();
+      renderTable();
+      setupArenaMatchup();
+    });
+
+    document.getElementById('cabAPlayBtn').addEventListener('click', () => {
+      if (arenaGameA) openArcadeModal(arenaGameA.id);
+    });
+    document.getElementById('cabBPlayBtn').addEventListener('click', () => {
+      if (arenaGameB) openArcadeModal(arenaGameB.id);
+    });
+
+    // Submission Studio Controls
+    const openSubmitBtn = document.getElementById('openSubmitModalBtn');
+    const closeSubmitBtn = document.getElementById('closeSubmitModalBtn');
+    const submitModal = document.getElementById('submitModal');
+    if (openSubmitBtn) openSubmitBtn.addEventListener('click', () => openAccessibleDialog(submitModal, '#closeSubmitModalBtn'));
+    if (closeSubmitBtn) closeSubmitBtn.addEventListener('click', closeSubmitModal);
+    if (submitModal) submitModal.addEventListener('click', e => {
+      if (e.target === submitModal) closeSubmitModal();
+    });
+
+    // Preflight Validator
+    let generatedEntryJson = null;
+    const runPreflightBtn = document.getElementById('runPreflightBtn');
+    const valBox = document.getElementById('valBox');
+    const jsonPreviewBox = document.getElementById('jsonPreviewBox');
+    const copyJsonBtn = document.getElementById('copyJsonBtn');
+
+    if (runPreflightBtn) {
+      runPreflightBtn.addEventListener('click', () => {
+        const title = document.getElementById('subTitle').value.trim();
+        const author = document.getElementById('subAuthor').value.trim();
+        const model = document.getElementById('subModel').value.trim();
+        const genre = (document.getElementById('subGenre') ? document.getElementById('subGenre').value : '') || 'platformer';
+        const license = (document.getElementById('subLicense') ? document.getElementById('subLicense').value : 'open');
+        const isOpenSource = license === 'open';
+        let harness = (document.getElementById('subHarness') ? document.getElementById('subHarness').value.trim() : '') || 'llama.cpp';
+        if (harness.toLowerCase().includes('antigravity')) harness = 'Antigravity';
+        else if (harness.toLowerCase().includes('frontier') || harness.toLowerCase().includes('cloud api')) harness = 'API';
+
+        let effort = (document.getElementById('subEffort') ? document.getElementById('subEffort').value : '') || 'None';
+        let rawHardware = (document.getElementById('subHardware') ? document.getElementById('subHardware').value.trim() : '');
+        let hardware = isOpenSource ? (rawHardware || 'Local GPU') : 'API';
+        let rawQuant = (document.getElementById('subQuant') ? document.getElementById('subQuant').value.trim() : '');
+        let quant = isOpenSource ? (rawQuant || 'Q4_K_M') : 'N/A';
+
+        const category = isOpenSource ? 'Open Weights' : 'Proprietary Cloud';
+        const badge = document.getElementById('subBadge').value.trim() || 'Community Submission';
+        const source = document.getElementById('subSource').value.trim();
+        const demo = document.getElementById('subDemo').value.trim();
+        const prompt = document.getElementById('subPrompt').value.trim();
+        const code = document.getElementById('subCode').value;
+
+        if (!title || !author || !model || !source || !prompt || !code || (isOpenSource && !rawHardware)) {
+          valBox.className = 'val-box error';
+          valBox.innerHTML = '❌ <strong>Missing Required Fields:</strong> Please fill in Title, Author, Model, Hardware' + (isOpenSource ? ' (e.g. RTX 4090 24GB)' : '') + ', Source URL, Prompt, and paste the HTML code.';
+          return;
+        }
+
+        // Check external assets
+        const banned = [
+          { pattern: /<script[^>]+src=["'](https?:)?\/\//i, label: 'External JavaScript (<script src="http...">)' },
+          { pattern: /<link[^>]+href=["'](https?:)?\/\//i, label: 'External CSS Stylesheet (<link href="http...">)' },
+          { pattern: /<img[^>]+src=["'](https?:)?\/\//i, label: 'External Image asset (<img src="http...">)' },
+          { pattern: /<audio[^>]+src=["'](https?:)?\/\//i, label: 'External Audio asset (<audio src="http...">)' },
+          { pattern: /<video[^>]+src=["'](https?:)?\/\//i, label: 'External Video asset (<video src="http...">)' }
+        ];
+
+        for (const b of banned) {
+          if (b.pattern.test(code)) {
+            valBox.className = 'val-box error';
+            valBox.innerHTML = `❌ <strong>External Dependency Detected:</strong> ${b.label} found!<br>All submissions must be 100% self-contained single-file HTML/JS.`;
+            copyJsonBtn.disabled = true;
+            jsonPreviewBox.style.display = 'none';
+            return;
+          }
+        }
+
+        const lines = code.split('\n').length;
+        const kb = (new Blob([code]).size / 1024).toFixed(1);
+        const slugId = (model + '_' + title).toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 30);
+
+        const entry = {
+          id: slugId,
+          title: title,
+          author: author,
+          genre: genre,
+          category: category,
+          badge: badge,
+          file: `games/${slugId}.html`,
+          baseVotes: 0,
+          vibeScore: 8.5,
+          size: `${kb} KB`,
+          lines: lines,
+          model: model,
+          harness: harness,
+          thinkingEffort: effort,
+          hardware: hardware,
+          quant: quant,
+          mode: effort,
+          promptStyle: "Verified Zero-Shot",
+          prompt: prompt,
+          sourceName: source.includes('reddit') ? 'r/LocalLLaMA' : 'Community Submission',
+          sourceUrl: source,
+          ...(demo ? { demoUrl: demo } : {}),
+          vibeReview: `${title} generated in a single prompt by ${model} via ${harness} on ${hardware}${isOpenSource ? ` (${quant})` : ''}. Verified 100% self-contained (${kb} KB, ${lines} lines).`,
+          ratings: { nesCrunch: 8.0, physicsFeel: 8.5, ambition: 8.5 },
+          elo: 1200,
+          matches: 0,
+          wins: 0,
+          preview: `previews/${slugId}.png`,
+          hidden: false,
+          isOpenSource: isOpenSource,
+          license: license
+        };
+
+        generatedEntryJson = JSON.stringify(entry, null, 2);
+        valBox.className = 'val-box success';
+        valBox.innerHTML = `✅ <strong>Preflight Passed!</strong> Single-file verified: 0 external dependencies, <strong>${kb} KB</strong>, <strong>${lines} lines</strong>. Ready for CRTBench!`;
+        
+        jsonPreviewBox.style.display = 'block';
+        jsonPreviewBox.textContent = generatedEntryJson;
+        copyJsonBtn.disabled = false;
+        showToast('✓ Validation Passed! Entry JSON ready.');
+      });
+    }
+
+    if (copyJsonBtn) {
+      copyJsonBtn.addEventListener('click', () => {
+        if (!generatedEntryJson) return;
+        navigator.clipboard.writeText(generatedEntryJson).then(() => {
+          showToast('📋 Entry JSON copied! Paste into data.json or your PR.');
+        });
+      });
+    }
+
+    // Modal controls
+    document.getElementById('modalClose').addEventListener('click', closeArcadeModal);
+    document.getElementById('modalRestart').addEventListener('click', () => {
+      const frame = document.getElementById('arcadeFrame');
+      frame.src = frame.src;
+    });
+    document.getElementById('modalPopout').addEventListener('click', () => {
+      if (activeGameId) {
+        const game = gamesData.find(g => g.id === activeGameId);
+        const gamePath = game && safeAssetPath(game.file, 'games');
+        if (gamePath) window.open(gamePath, '_blank', 'noopener,noreferrer');
+      }
+    });
+
+    // Drawer controls
+    document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
+    document.getElementById('drawerCopyBtn').addEventListener('click', () => {
+      const promptText = document.getElementById('drawerPromptText').textContent;
+      navigator.clipboard.writeText(promptText).then(() => {
+        showToast('✓ Prompt copied to clipboard!');
+      });
+    });
+
+    // Comment submission
+    document.getElementById('submitCommentBtn').addEventListener('click', () => {
+      const input = document.getElementById('newCommentText');
+      const text = input.value.trim();
+      if (!text || !activeGameId) return;
+      saveComment(activeGameId, text);
+      input.value = '';
+      showToast('Local note saved on this browser.');
+      loadDrawerComments(activeGameId);
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', handleDialogKeyboard);
+  }
+
+  // Anti-Cheat Upvoting
+  function handleUpvote(gameId) {
+    const userVotes = getUserVotes();
+    const isVoted = !!userVotes[gameId];
+
+    if (isVoted) {
+      delete userVotes[gameId];
+      setVoteDelta(gameId, -1);
+      showToast('Local upvote removed');
+    } else {
+      userVotes[gameId] = true;
+      setVoteDelta(gameId, 1);
+      showToast('▲ Local upvote saved on this browser.');
+    }
+
+    setUserVotes(userVotes);
+    updateFilterCounts();
+    renderGrid();
+    renderTable();
+  }
+
+  // Arcade Modal Player
+  function openArcadeModal(gameId) {
+    const game = gamesData.find(g => g.id === gameId);
+    if (!game) return;
+
+    RetroAudio.coin();
+    activeGameId = gameId;
+    document.getElementById('modalGameTitle').textContent = `${String(game.title || 'CRTBench game')} — ${String(game.author || 'Unknown author')}`;
+    const frame = document.getElementById('arcadeFrame');
+    frame.src = safeAssetPath(game.file, 'games', 'about:blank');
+    openAccessibleDialog(document.getElementById('arcadeModal'), '#modalClose');
+
+    setTimeout(() => {
+      try { frame.contentWindow.focus(); } catch(e){}
+    }, 300);
+  }
+
+  function closeArcadeModal() {
+    closeAccessibleDialog(document.getElementById('arcadeModal'));
+    document.getElementById('arcadeFrame').src = 'about:blank';
+    activeGameId = null;
+  }
+
+  function closeSubmitModal() {
+    closeAccessibleDialog(document.getElementById('submitModal'));
+  }
+
+  // Prompt & Feedback Drawer
+  function openDrawer(gameId) {
+    const game = gamesData.find(g => g.id === gameId);
+    if (!game) return;
+
+    activeGameId = gameId;
+    document.getElementById('drawerImg').src = safeAssetPath(game.preview, 'previews');
+    document.getElementById('drawerTitle').textContent = String(game.title || 'Contender specs');
+    const drawerSub = document.getElementById('drawerSub');
+    drawerSub.replaceChildren();
+    const details = [
+      `⚡ ${getEffectiveElo(game)} Elo`,
+      game.model,
+      game.quant && game.quant !== 'N/A' ? `🏷️ ${game.quant}` : null,
+      `⚙️ ${game.harness}`,
+      `🧠 ${game.thinkingEffort}`,
+      `💻 ${game.hardware}`
+    ].filter(Boolean);
+    details.forEach((detail, index) => {
+      if (index) drawerSub.appendChild(document.createTextNode(' • '));
+      const strong = document.createElement('strong');
+      strong.textContent = String(detail ?? '');
+      drawerSub.appendChild(strong);
+    });
+
+    // Render Source Links
+    const linksDiv = document.getElementById('drawerSourceLinks');
+    linksDiv.replaceChildren();
+    appendExternalLink(linksDiv, '🔗 Source Post / Repository ↗', game.sourceUrl);
+    if (game.demoUrl) appendExternalLink(linksDiv, '🌐 Author’s Live Web Demo ↗', game.demoUrl, 'var(--gold)');
+
+    document.getElementById('drawerPromptText').textContent = String(game.prompt || '');
+    document.getElementById('drawerVibeReview').textContent = String(game.vibeReview || '');
+
+    loadDrawerComments(gameId);
+
+    document.getElementById('drawerOverlay').classList.add('active');
+    document.getElementById('drawerOverlay').setAttribute('aria-hidden', 'false');
+    openAccessibleDialog(document.getElementById('sideDrawer'), '#drawerPlayBtn');
+  }
+
+  function closeDrawer(restoreFocus = true) {
+    document.getElementById('drawerOverlay').classList.remove('active');
+    document.getElementById('drawerOverlay').setAttribute('aria-hidden', 'true');
+    closeAccessibleDialog(document.getElementById('sideDrawer'), restoreFocus);
+  }
+
+  function loadDrawerComments(gameId) {
+    const list = document.getElementById('drawerCommentList');
+    list.replaceChildren();
+
+    const allComments = getStoredComments();
+    const stored = Array.isArray(allComments[gameId]) ? allComments[gameId] : [];
+    document.getElementById('drawerCommentCount').textContent = stored.length;
+
+    if (stored.length === 0) {
+      const emptyState = document.createElement('div');
+      emptyState.style.cssText = 'color:var(--text-muted); font-size:13px; font-style:italic; padding:10px 0;';
+      emptyState.textContent = 'No local notes yet for this implementation. Play the game and save the first note below!';
+      list.appendChild(emptyState);
+      return;
+    }
+
+    stored.forEach(c => {
+      if (!c || typeof c !== 'object') return;
+      const item = document.createElement('div');
+      item.className = 'comment-item';
+      const author = document.createElement('div');
+      author.className = 'comment-author';
+      const authorName = document.createElement('span');
+      authorName.textContent = 'You (local)';
+      const time = document.createElement('span');
+      time.className = 'comment-time';
+      time.textContent = String(c.time || '');
+      author.append(authorName, time);
+      const text = document.createElement('div');
+      text.style.cssText = 'color:#c9d1d9; line-height:1.4;';
+      text.textContent = String(c.text || '');
+      item.append(author, text);
+      list.appendChild(item);
+    });
+  }
+
+  // Start app
+  init();
+})();
+</script>
+
+</body>
+</html>

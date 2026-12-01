@@ -1,0 +1,40 @@
+name: Validate CRTBench Submissions
+
+on:
+  pull_request:
+    paths:
+      - 'games/**'
+      - 'data.json'
+      - 'previews/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'index.html'
+      - '.github/workflows/validate.yml'
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run tooling tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Validate dataset & code
+        run: |
+          chmod +x scripts/validate.py
+          python3 scripts/validate.py
