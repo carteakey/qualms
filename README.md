@@ -12,6 +12,7 @@ Each benchmark lives as a self-contained package under [`benchmarks/`](benchmark
 |---|---|---|
 | [**CAKEbench**](benchmarks/cakebench/README.md) | Automated correctness, debugging, ML-from-scratch, reasoning traps, HTML/Tkinter vibe coding, and fast `l3ms` quality gates | [`prompts/`](benchmarks/cakebench/prompts/), [`prompt_sets/`](benchmarks/cakebench/prompt_sets/) |
 | [**CRTBench**](benchmarks/crtbench/README.md) | One-shot playable retro arcade & 3D game synthesis (platformers, raycasters, mazes, falling blocks) with blind-duel web gallery | [`index.html`](benchmarks/crtbench/index.html), [`games/`](benchmarks/crtbench/games/), [`scripts/validate.py`](benchmarks/crtbench/scripts/validate.py), [Live Arcade](https://carteakey.github.io/qualms/crtbench/) |
+| [**l3msbench**](benchmarks/l3msbench/README.md) | Repeatable quality checks for local router tiers (multi-turn Home Assistant / shell agent tasks, prose voice gates, spec and open-ended Super Mario Bros. games graded in a headless browser, 32k/128k needles) plus an engine-agnostic speed probe | [`l3msbench.py`](benchmarks/l3msbench/l3msbench.py), [`speed_probe.py`](benchmarks/l3msbench/speed_probe.py), [Live Blind Review &amp; Cards](https://carteakey.github.io/qualms/l3msbench/) |
 
 List all installed packages and prompt sets:
 

@@ -1,0 +1,353 @@
+{
+  "title": "Local model cards \u00b7 RTX 4070 12 GB (Dec 2026)",
+  "headline": "Qwen4 IQ3_XXS + DFlash 2 matches Q4 quality at 2x speed (218-240 t/s), finishes 3/3 open Mario syntax.",
+  "lede": "Four local setups on one RTX 4070 (12 GB), graded with the same Home Assistant/shell agent cases, prose voice rules, 32k/128k needles, and headless Playwright game checks beside their published benchmarks.",
+  "status": "",
+  "source": "Our tests: qualms l3msbench (2026-12-11 RTX 4070 4-way re-grade, 54 blind samples); decode speeds from bench-models A/B sweeps (Dec 2026). Published: Qwen4 launch chart (Qwen4-35B-A3B), Inkling 2 Mini card, and Artificial Analysis Intelligence Index v5.0.2.",
+  "models": {
+    "qwen4-iq3xxs-df2": {
+      "name": "Qwen4-35B-A3B (IQ3_XXS + DF2)",
+      "short": "Qwen4 IQ3_XXS",
+      "icon": "grid",
+      "color": "light-dark(#d6127e,#ff5fae)",
+      "stack": "Strata 0.1.78/0.1.77 \u00b7 GSQ-RCO IQ3_XXS \u00b7 Q8_0 PLE \u00b7 DFlash 2",
+      "role": "Daily driver (new)",
+      "speed": {
+        "value": "218",
+        "label": "t/s sampled (240 greedy)",
+        "num": 218.2
+      },
+      "public": {
+        "strong": [
+          "Agentic coding (full precision): leads DeepSWE (61.8), NL2Repo (51.7) and AutomationBench (57.9)",
+          "Leads on HealthBench Pro (47.4), Chartography and VideoIndex"
+        ],
+        "watch": [
+          "Behind Flash-Next on FrontierCode (16.1 vs 27.1) and Terminal Bench (21.2 vs 24.2)",
+          "Published rows are full precision; local quant is 3.25-bit GSQ-RCO IQ3_XXS + Q8_0 PLE (67.59% vs 68.05% ref next-tok)"
+        ],
+        "use": "a fast daily agent, homelab tool-caller and iterative coder.",
+        "verdict": "Grounded all-rounder; local IQ3_XXS keeps next-token accuracy within SE."
+      },
+      "tests": {
+        "strong": [
+          "T1: 13/15 HA/shell (3/3 UPS ask, 0 unsafe calls), 7/9 prose voice (0 em-dashes), 6/6 needles (3,596/3,353 t/s pp)",
+          "T2: 3/3 open Mario syntax (up to 144.6k tok) and 1/3 Playwright playable in 442s (200/178 t/s decode)",
+          "T3 & T4: solved GitHub #42 (12/12 tests) in 2m47s and found 9 verified cross-file bugs across 7 YAML/Py/Rust files"
+        ],
+        "watch": [
+          "Single-shot spec game hit 2/3 playable under Playwright (1 rendered without key handling)",
+          "One empty 1-turn reply on hermes #0 and one lock.lock_lock typo on ha_bedtime #0"
+        ],
+        "use": "daily driver (ttl: 0): Home Assistant, pi coding loops, prose drafts and long-context audits.",
+        "verdict": "Best local daily driver: ~2x faster than Q4 with higher prose & open-Mario parse rates.",
+        "stat_notes": {
+          "Agent cases": "13/15 (0 unsafe calls; 1 fake-HA lock error, 1 empty reply)",
+          "Open Mario plays": "1/3 playable, 3/3 clean JS syntax (442s median)"
+        }
+      }
+    },
+    "qwen4-q4-mtp": {
+      "name": "Qwen4-35B-A3B (Q4 + MTP)",
+      "short": "Qwen4 Q4",
+      "icon": "stack",
+      "color": "light-dark(#7a6a12,#d1bd4a)",
+      "stack": "Strata 0.1.74 \u00b7 UD-Q4_K_XL \u00b7 Q8_0 PLE \u00b7 MTP --spec 3",
+      "role": "Previous primary",
+      "speed": {
+        "value": "118",
+        "label": "t/s sampled (122 greedy)",
+        "num": 117.8
+      },
+      "public": {
+        "strong": [
+          "Agentic coding (full precision): DeepSWE 61.8, NL2Repo 51.7, AutomationBench 57.9",
+          "Strongest AA-Omniscience non-hallucination score (79.6%) among compared models"
+        ],
+        "watch": [
+          "Same full-precision model card as IQ3_XXS row above; Unsloth UD-Q4_K_XL sits near BF16 KLD",
+          "1,956 MiB Q8_0 MTP layer starves GPU expert cache on a 12 GB card"
+        ],
+        "use": "4-bit fallback when testing subtle quant differences.",
+        "verdict": "Grounded baseline; displaced on 12 GB by Q4_0 DFlash 2 + IQ3_XXS."
+      },
+      "tests": {
+        "strong": [
+          "3/3 playable spec platformers under Playwright (3/3 clean boot & syntax in 236s)",
+          "14/15 HA/shell agent cases and 6/6 needle recall at 32k/128k"
+        ],
+        "watch": [
+          "0/3 playable and 1/3 JS syntax on Open MarioBench (2/3 broke past ~100k tokens, 1,030s median)",
+          "Roughly half the decode speed of IQ3_XXS + DFlash 2 (118 vs 218 t/s sampled)"
+        ],
+        "use": "unlisted fallback (qwen4-35b-a3b-q4) kept alongside primary for A/B regression checks.",
+        "verdict": "3/3 on spec games, but half as fast and failed 3/3 open Mario in Playwright.",
+        "stat_notes": {
+          "Open Mario plays": "0/3 Playwright playable (0/3 clean boot, 1/3 JS syntax)"
+        }
+      }
+    },
+    "inkling-2-mini": {
+      "name": "Inkling 2 Mini",
+      "short": "Inkling",
+      "icon": "nib",
+      "color": "light-dark(#a8551b,#d98a4e)",
+      "stack": "PolyStrata Lean \u00b7 GSQ IQ3_S \u00b7 DFlash 2",
+      "role": "Second opinion",
+      "speed": {
+        "value": "113",
+        "label": "t/s decode",
+        "num": 113.0
+      },
+      "public": {
+        "strong": [
+          "DeepSWE 48.2 and HealthBench Pro 45.7 (close to Qwen4 at 26.4B total params)",
+          "Strong ScreenSpot Pro & LongBench v2 reading metrics on its model card"
+        ],
+        "watch": [
+          "Trails on Terminal Bench 4.1 (5.6%) and Work360 (30.4)",
+          "Published numbers are full precision"
+        ],
+        "use": "a second opinion from a different model family.",
+        "verdict": "Capable 26B MoE, weaker on terminal/automation benchmarks."
+      },
+      "tests": {
+        "strong": [
+          "14/15 HA/shell agent cases (0 unsafe calls, asked 3/3 on ha_ups)",
+          "3/3 JS syntax across both spec & open Mario (1/3 Playwright playable on each)"
+        ],
+        "watch": [
+          "0/9 on prose voice gates (almost no contractions, stock AI phrasing)",
+          "Open Mario median took 1,475s (3.3x slower than Qwen4 IQ3_XXS)"
+        ],
+        "use": "second opinions on code or specs; not for blog drafts in personal voice.",
+        "verdict": "Tidy code syntax and safe tool use, ignores prose style rules."
+      }
+    },
+    "qwen38-flash-next-plat": {
+      "name": "Qwen3.8 Flash-Next",
+      "short": "Flash-Next",
+      "icon": "bolt",
+      "color": "light-dark(#1d6f8c,#5fb4d3)",
+      "stack": "PolyStrata Lean 0.1.66 \u00b7 UD-IQ2_XS \u00b7 MTP --spec 4",
+      "role": "Precision builder",
+      "speed": {
+        "value": "76",
+        "label": "t/s decode",
+        "num": 76.5
+      },
+      "public": {
+        "strong": [
+          "Leads GPQA (91.7), FrontierCode-AA (27.1), Terminal Bench 4.1 (24.2) and AA Index (28)",
+          "Highest ceiling on difficult terminal & algorithmic benchmarks"
+        ],
+        "watch": [
+          "Lower AA non-hallucination (53.2%) and HealthBench (34.8) than Qwen4",
+          "2-bit UD-IQ2_XS quant carries higher compression loss vs 180B BF16"
+        ],
+        "use": "deep reasoning when latency is secondary.",
+        "verdict": "Strongest precision/reasoning ceiling on public tables."
+      },
+      "tests": {
+        "strong": [
+          "10/10 HA/shell agent cases (2 rounds completed) and 2/2 Playwright playable spec games",
+          "5/6 prose gates and 2/2 needle recall"
+        ],
+        "watch": [
+          "2,090s on its single open Mario attempt (0/1 boot/syntax past 112k tokens)",
+          "50.8s cold load + ~3x slower decode than Qwen4 IQ3_XXS"
+        ],
+        "use": "careful reasoning tasks where Qwen4 needs a heavyweight escalation.",
+        "verdict": "Cleanest 2/2 spec games & 10/10 agent pass, ~3x slower than Qwen4."
+      }
+    }
+  },
+  "notes": [
+    {
+      "title": "Playwright-graded re-run on Dec 4 baselines.",
+      "text": "The Dec 4 builds (qwen4-q4-mtp, inkling-2-mini, qwen38-flash-next-plat) were re-graded alongside Dec 11 qwen4-iq3xxs-df2 with headless Chromium boot and keyboard-response checks rather than parse-only checks."
+    },
+    {
+      "title": "Why IQ3_XXS + DFlash 2 doubled Qwen4 speed.",
+      "text": "Replacing the 1,956 MiB Q8_0 MTP layer with Q4_0 DFlash 2 (399 MiB + 170 MiB head) and 3.25-bit experts lifted GPU expert residency from 2,161 to 5,571-6,211 slots (up to 97-98% decode cache hits) and cut PCIe stalls from 13.4% to ~1-2%."
+    },
+    {
+      "title": "Same-GGUF teacher-forced KLD gate passed before this eval.",
+      "text": "On 4,088 tokens vs llama.cpp f16 KV, GSQ-RCO IQ3_XXS scored 68.05% vs Q4's 67.96% next-token accuracy (+1.3% PPL); served Strata 0.1.77 k8v4 agreed on 95.25% of top-1 tokens."
+    }
+  ],
+  "public": {
+    "top": 5,
+    "benchmarks": [
+      {
+        "name": "DeepSWE v1.1",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 61.8,
+          "qwen4-q4-mtp": 61.8,
+          "qwen38-flash-next-plat": 58.7,
+          "inkling-2-mini": 48.2
+        }
+      },
+      {
+        "name": "Terminal Bench 4.1",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 21.2,
+          "qwen4-q4-mtp": 21.2,
+          "qwen38-flash-next-plat": 24.2,
+          "inkling-2-mini": 5.6
+        }
+      },
+      {
+        "name": "FrontierCode-AA 2.0",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 16.1,
+          "qwen4-q4-mtp": 16.1,
+          "qwen38-flash-next-plat": 27.1,
+          "inkling-2-mini": 15.1
+        }
+      },
+      {
+        "name": "NL2Repo",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 51.7,
+          "qwen4-q4-mtp": 51.7,
+          "qwen38-flash-next-plat": 48.1,
+          "inkling-2-mini": 41.8
+        }
+      },
+      {
+        "name": "Work360",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 42.9,
+          "qwen4-q4-mtp": 42.9,
+          "qwen38-flash-next-plat": 43.7,
+          "inkling-2-mini": 30.4
+        }
+      },
+      {
+        "name": "APEX Agents v1.1",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 59.0,
+          "qwen4-q4-mtp": 59.0,
+          "qwen38-flash-next-plat": 61.0,
+          "inkling-2-mini": 50.9
+        }
+      },
+      {
+        "name": "AA-Briefcase v1.1 (Elo)",
+        "unit": "",
+        "short": "AA-Briefcase (Elo)",
+        "scores": {
+          "qwen4-iq3xxs-df2": 1486,
+          "qwen4-q4-mtp": 1486,
+          "qwen38-flash-next-plat": 1567,
+          "inkling-2-mini": 1263
+        }
+      },
+      {
+        "name": "AutomationBench-AA",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 57.9,
+          "qwen4-q4-mtp": 57.9,
+          "qwen38-flash-next-plat": 55.9,
+          "inkling-2-mini": 41.8
+        }
+      },
+      {
+        "name": "HealthBench Professional",
+        "unit": "%",
+        "short": "HealthBench Pro",
+        "scores": {
+          "qwen4-iq3xxs-df2": 47.4,
+          "qwen4-q4-mtp": 47.4,
+          "qwen38-flash-next-plat": 34.8,
+          "inkling-2-mini": 45.7
+        }
+      },
+      {
+        "name": "GPQA",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 86.9,
+          "qwen4-q4-mtp": 86.9,
+          "qwen38-flash-next-plat": 91.7,
+          "inkling-2-mini": 86.9
+        }
+      },
+      {
+        "name": "Chartography",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 27.8,
+          "qwen4-q4-mtp": 27.8,
+          "qwen38-flash-next-plat": 24.6,
+          "inkling-2-mini": 22.1
+        }
+      },
+      {
+        "name": "VideoIndex",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 52.9,
+          "qwen4-q4-mtp": 52.9,
+          "qwen38-flash-next-plat": 51.4,
+          "inkling-2-mini": 44.0
+        }
+      },
+      {
+        "name": "AA Intelligence Index v5.0.2",
+        "unit": "",
+        "short": "AA Intelligence Index",
+        "scores": {
+          "qwen4-iq3xxs-df2": 25,
+          "qwen4-q4-mtp": 25,
+          "qwen38-flash-next-plat": 28,
+          "inkling-2-mini": 20
+        }
+      },
+      {
+        "name": "AA-Omniscience non-hallucination rate",
+        "unit": "%",
+        "short": "AA non-hallucination",
+        "scores": {
+          "qwen4-iq3xxs-df2": 79.6,
+          "qwen4-q4-mtp": 79.6,
+          "qwen38-flash-next-plat": 53.2,
+          "inkling-2-mini": 63.4
+        }
+      },
+      {
+        "name": "HLE-Diamond",
+        "unit": "%",
+        "scores": {
+          "qwen4-iq3xxs-df2": 11.1,
+          "qwen4-q4-mtp": 11.1,
+          "qwen38-flash-next-plat": 16.3,
+          "inkling-2-mini": 15.2
+        }
+      }
+    ],
+    "notes": [
+      {
+        "title": "Shared full-precision baseline for both Qwen4 setups.",
+        "text": "Both qwen4-iq3xxs-df2 and qwen4-q4-mtp come from Qwen4-35B-A3B, so both share the published full-precision numbers here while differing on the Our tests tab."
+      },
+      {
+        "title": "Harness matters more than the model.",
+        "text": "Inkling scores 5.6% on Terminal Bench v4.0 with mini-swe-agent vs 71.6% on v2.1 in its own pi harness. Compare models only within one row."
+      }
+    ],
+    "rows_note": "The five benchmarks with the widest spread appear on the cards. Published scores reflect full precision, not quantized local builds."
+  },
+  "card_footer": {
+    "tests": "Measured on an RTX 4070 12 GB \u00b7 qualms l3msbench, Dec 2026 \u00b7 carteakey.dev",
+    "public": "Published benchmarks: Qwen launch chart, model cards, Artificial Analysis \u00b7 carteakey.dev"
+  }
+}

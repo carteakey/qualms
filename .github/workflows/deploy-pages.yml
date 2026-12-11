@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "benchmarks/crtbench/**"
+      - "benchmarks/l3msbench/**"
       - "site/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
@@ -47,7 +48,7 @@ jobs:
       - name: Assemble Pages artifact
         run: |
           rm -rf _pages
-          mkdir -p _pages/crtbench
+          mkdir -p _pages/crtbench _pages/l3msbench
           cp site/index.html _pages/index.html
           touch _pages/.nojekyll
           cp -r benchmarks/crtbench/index.html \
@@ -55,6 +56,9 @@ jobs:
                 benchmarks/crtbench/games \
                 benchmarks/crtbench/previews \
                 _pages/crtbench/
+          cp -r benchmarks/l3msbench/index.html \
+                benchmarks/l3msbench/runs \
+                _pages/l3msbench/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

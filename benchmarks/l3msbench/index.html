@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>l3msbench — Local Model Eval, Blind Reviews &amp; Model Cards</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0d1117; --card: #161b22; --border: #30363d; --fg: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --win: #3fb950; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+    main { max-width: 980px; margin: 3rem auto; padding: 0 1.25rem; }
+    h1 { font-size: 2rem; margin: 0 0 0.4rem; }
+    h2 { font-size: 1.2rem; margin: 2.25rem 0 0.75rem; }
+    p.lead { color: var(--muted); margin: 0 0 1.75rem; max-width: 72ch; }
+    .crumb { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+    .crumb a { color: var(--accent); text-decoration: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { display: block; padding: 1.15rem 1.25rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: inherit; transition: border-color 120ms ease; }
+    .card:hover { border-color: var(--accent); }
+    .card h3 { margin: 0 0 0.35rem; font-size: 1.05rem; color: var(--accent); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; background: #12171e; }
+    tr:last-child td { border-bottom: none; }
+    .win { color: var(--win); font-weight: 600; }
+    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+    .pillar { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; font-size: 0.9rem; }
+    .pillar b { display: block; margin-bottom: 0.25rem; color: var(--fg); }
+    .pillar span { color: var(--muted); }
+    footer { margin-top: 2.5rem; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="crumb"><a href="../">qualms</a> / l3msbench</div>
+    <h1>l3msbench</h1>
+    <p class="lead">Four-stage local workbench benchmark on an RTX 4070 (12 GB): multi-turn Home Assistant &amp; shell agents, voice-gated prose, headless Playwright games with 54-sample blind human review, live coding tasks, and 64k-128k cross-file audits.</p>
+
+    <div class="grid">
+      <a class="card" href="./runs/2026-12-11-rtx4070/review.html">
+        <h3>54-Sample Blind Review ↗</h3>
+        <p>Pick between anonymized prose drafts and Playwright-graded browser platformers across 4 local setups, then reveal the models.</p>
+      </a>
+      <a class="card" href="./runs/2026-12-11-rtx4070/model-cards.html">
+        <h3>4-Way Model Cards ↗</h3>
+        <p>Two-view comparison cards: measured RTX 4070 tests alongside published Artificial Analysis &amp; vendor benchmarks.</p>
+      </a>
+      <a class="card" href="https://github.com/carteakey/qualms/blob/main/benchmarks/l3msbench/runs/2026-12-11-rtx4070/REPORT.md">
+        <h3>Full T1-T4 Report ↗</h3>
+        <p>Complete breakdown of `l3msbench` quality scores, the 2m47s live `pi` coding task (`l3ms#42`), and the 9-bug 128k audit.</p>
+      </a>
+    </div>
+
+    <h2>Latest Run: 2026-12-11 RTX 4070 12 GB (4-Way Re-Grade)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>qwen4-iq3xxs-df2 (New)</th>
+            <th>qwen4-q4-mtp (Old Q4)</th>
+            <th>inkling-2-mini</th>
+            <th>qwen38-flash-next-plat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Served speed (decode / pp)</td><td class="win">218 t/s (240 greedy) · 3,443 pp</td><td>118 t/s (122 greedy) · 3,024 pp</td><td>113 t/s · 2,477 pp</td><td>76 t/s · 1,849 pp</td></tr>
+          <tr><td>HA + shell agents (k/n)</td><td>13/15 (3/3 ask, 0 unsafe)</td><td>14/15 (3/3 ask, 0 unsafe)</td><td>14/15 (3/3 ask, 0 unsafe)</td><td class="win">10/10 (2/2 ask, 0 unsafe)</td></tr>
+          <tr><td>Prose voice gates</td><td class="win">7/9 · 17.2/1k · 10.1s</td><td>6/9 · 15.9/1k · 10.5s</td><td>0/9 · 0.0/1k · 16.9s</td><td>5/6 · 15.4/1k · 46.8s</td></tr>
+          <tr><td>game_spec (Playwright)</td><td>2/3 playable (3/3 syntax) · 168.7s</td><td class="win">3/3 playable (3/3 syntax) · 235.7s</td><td>1/3 playable (3/3 syntax) · 490.5s</td><td class="win">2/2 playable (2/2 syntax) · 885.5s</td></tr>
+          <tr><td>game_open MarioBench</td><td class="win">1/3 playable · 2/3 boot · 3/3 syntax · 442s</td><td>0/3 playable · 0/3 boot · 1/3 syntax · 1,030s</td><td>1/3 playable · 1/3 boot · 3/3 syntax · 1,475s</td><td>0/1 playable · 0/1 boot · 0/1 syntax · 2,090s</td></tr>
+          <tr><td>Needle 32k / 128k</td><td class="win">3/3 · 3/3 (3,596 / 3,353 pp)</td><td>3/3 · 3/3 (2,840 / 2,909 pp)</td><td>3/3 · 3/3</td><td>1/1 · 1/1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Four-Stage Workbench Protocol</h2>
+    <div class="pillars">
+      <div class="pillar"><b>T1 · Agents, Prose &amp; Needles</b><span>Multi-turn fake HA/shell safety, voice gates + blind prose, 32k/128k recall.</span></div>
+      <div class="pillar"><b>T2 · Playwright Games &amp; Cards</b><span>One-shot spec &amp; open Mario graded in Chromium + 54-sample blind review.</span></div>
+      <div class="pillar"><b>T3 · Live Coding Agent</b><span>Worker implements a real repo issue + unit tests in an isolated worktree.</span></div>
+      <div class="pillar"><b>T4 · Cross-File Audit</b><span>64k-128k context read across YAML/Python/Rust hunting real verified bugs.</span></div>
+    </div>
+
+    <footer>
+      <a href="https://github.com/carteakey/qualms/tree/main/benchmarks/l3msbench">benchmarks/l3msbench on GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>

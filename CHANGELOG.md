@@ -3,6 +3,13 @@
 All notable changes to quaLLM are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **l3msbench** package (`benchmarks/l3msbench/`), moved over from l3ms: `l3msbench.py` runs n-sample, resumable quality evals against any OpenAI-compatible router (fake Home Assistant and shell agent tasks graded on final state and safety, prose style gates, a spec platformer and an open-ended Super Mario Bros. clone played in headless Chromium with 17-feature SMB coverage, 32k/128k needles) and writes `summary.md`, `summary.json` and a blind `review.html`; `speed_probe.py` measures steady greedy and sampled decode, prefill, draft acceptance and a 4k needle on llama-style servers.
+- **Model cards** (`benchmarks/l3msbench/cards.py`, `templates/model-cards.html`): a two-view comparison page, our tests and published benchmarks (top 5 by spread plus a full table), with decode, prefill and qualms pass rate or AA Intelligence Index on each card; `grade` builds it. Workflow in the `model-cards` agent skill.
+- **2026-12-11 RTX 4070 4-way benchmark run** (`benchmarks/l3msbench/runs/2026-12-11-rtx4070/`, published to GitHub Pages under `/l3msbench/`): Playwright-graded head-to-head (`qwen4-iq3xxs-df2`, `qwen4-q4-mtp`, `inkling-2-mini`, `qwen38-flash-next-plat`), 54-sample interactive blind `review.html`, 2-view `model-cards.html`, playable games + screenshots, and `REPORT.md` covering T1-T4 (`l3ms_eval`, MarioBench, live `pi` coding on `l3ms#42`, and 64k-128k cross-file audit).
+
 ## [0.2.0] — 2026-02-18
 
 ### Added

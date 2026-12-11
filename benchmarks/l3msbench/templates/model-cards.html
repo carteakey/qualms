@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+/*__FONTS__*/
+/* VOICE work: a comparison read by the person who runs these models every day
+   IDEA cards from carteakey.dev's notebook: paper, grain, one ultramarine accent
+   PICTURE three model cards side by side, then one row-per-test chart with a mark per model
+   COLOUR paper #fbfaf6 / night #141414, ink, ultramarine #2323e6 for structure, one colour per model
+   TYPE Fraunces for the headline, Iosevka Aile for everything else
+   LAYOUT laptop: title band, three equal cards, chart band, notes; phone: cards stack in the same order */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#141414);--ink:light-dark(#111827,#e4e4e7);--soft:light-dark(#575c66,#a1a1aa);--rule:light-dark(#e4e1d8,#2c2c2e);--card:light-dark(rgba(255,254,249,.62),#1c1c1e);--sea:light-dark(rgba(226,218,196,.32),#191919);--accent:light-dark(#2323e6,#6d6dff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Iosevka Aile',ui-sans-serif,system-ui,sans-serif;overflow-x:clip;position:relative}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,transparent 45%,rgba(120,72,24,.09) 100%)}
+:root[data-theme=dark] body::after{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.4) 100%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.2;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+:root[data-theme=dark] body::before{mix-blend-mode:screen;opacity:.08}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sea);border-bottom:4px solid var(--accent)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:22ch}
+.lede{max-width:68ch;margin:0;font-size:17px}
+.status{margin:14px 0 0;color:var(--soft);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:20px;margin-top:-1px}
+.cards{grid-auto-rows:auto;row-gap:0}
+.card{background:var(--card);border:1.5px solid var(--ink);border-top:10px solid var(--c);display:grid;grid-template-rows:subgrid;grid-row:span 8;align-content:start}
+.card>.blk{min-width:0}
+.role-wrap{padding:0 0 2px}
+.card header{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:18px 18px 12px}
+.card h2{font-weight:800;font-size:22px;line-height:1.1;margin:0}
+.card .stack-line{font-size:13px;color:var(--soft);margin-top:4px}
+.verdict{margin:0 18px 12px;font-size:17px;line-height:1.35;font-weight:600}
+.cfoot{display:none;margin:0;padding:10px 18px;font-size:13px;color:var(--soft);border-top:1px solid var(--rule)}
+html.export .cfoot{display:block}
+.role{display:inline-block;margin:0 18px;padding:3px 10px;font-weight:600;font-size:14px;color:light-dark(#fff,#0d1c24);background:var(--c);width:max-content}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;padding:14px 18px 6px}
+.figs div{display:flex;flex-direction:column;gap:2px}
+.figs b{display:flex;align-items:flex-end;height:clamp(24px,2.3vw,32px);font-weight:800;font-size:clamp(24px,2.3vw,32px);line-height:1;color:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.figs b.na{color:var(--soft);font-size:clamp(17px,1.6vw,20px)}
+.figs span{font-size:13px;color:var(--soft);line-height:1.3}
+.stats{margin:8px 18px 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.stats li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.stats li b{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats li .p{color:var(--soft);font-weight:400}
+.card h3{font-size:14px;font-weight:800;margin:16px 18px 4px}
+.card ul.t{margin:0 18px;padding-left:18px;font-size:15px}
+.card ul.t li{margin:3px 0}
+.usewrap{display:flex;margin-top:12px}
+.usewrap .use{flex:1}
+.use{margin:0;padding:14px 18px;border-top:1.5px solid var(--ink);font-size:15px;background:color-mix(in srgb,var(--c) 9%,transparent)}
+.use b{font-weight:800}
+h2.sec{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 20px;max-width:70ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 14px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px}
+.metric{padding:12px 0;border-top:2px solid var(--ink)}
+.metric h4{margin:0 0 6px;font-size:15px;font-weight:800}
+.metric h4 small{font-weight:400;color:var(--soft);font-size:13px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;margin:3px 0}
+.bar .track{height:14px;background:var(--rule);position:relative}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.bar .v{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar.na .v{color:var(--soft);font-weight:400}
+.notes p+p{margin:0}.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px}
+.notes p{margin:0;font-size:15px}
+.notes b{font-weight:800}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin-top:22px}
+.tabs button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 18px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button+button{border-left:0}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.stats li.best b::after{content:" ★";color:var(--c)}
+pre,.scroll{overflow-x:auto}
+table.full{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+table.full th,table.full td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.full th:first-child,table.full td:first-child{text-align:left;white-space:normal;min-width:9em}
+table.full td.top{font-weight:800}
+details{margin-top:24px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+footer{color:var(--soft);font-size:13px;border-top:1px solid var(--rule)}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .7s ease-out}}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.card{max-width:640px}.rows,.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.bar{grid-template-columns:5.8em minmax(0,1fr) 4.8em;font-size:13px}}
+</style>
+</head>
+<body>
+<!-- l3msbench model cards: generated by `l3msbench.py cards`, data in the script below. -->
+<section class="band top"><div class="wrap">
+  <h1 id="headline"></h1>
+  <p class="lede" id="lede"></p>
+  <p class="status" id="status"></p>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" id="tab-tests" data-v="tests">Our tests</button>
+    <button role="tab" id="tab-public" data-v="public">Published benchmarks</button>
+  </div>
+</div></section>
+<section class="band"><div class="wrap cards" id="cards"></div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 class="sec" id="rows-title">Test by test</h2>
+  <p class="sub" id="rows-sub"></p>
+  <div class="rows" id="rows"></div>
+  <div class="scroll" id="full" hidden><table class="full" id="full-table"></table></div>
+</div></section>
+<section class="band" style="padding-top:0" id="notes-band"><div class="wrap">
+  <h2 class="sec">Read these numbers with care</h2>
+  <p class="sub">What each figure can and can't tell you.</p>
+  <div class="notes" id="notes"></div>
+</div></section>
+<footer class="band" style="padding-block:20px"><div class="wrap" id="source"></div></footer>
+<script>
+{
+const D=/*__DATA__*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const frame='<rect x="1" y="1" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2"/>';
+const ICON={
+ grid:c=>'<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">'+frame+[...Array(16)].map((_,k)=>{const x=7+(k%4)*11,y=7+Math.floor(k/4)*11,on=[1,6,11].includes(k);return `<rect x="${x}" y="${y}" width="8" height="8" fill="${on?c:'none'}" stroke="${on?c:'currentColor'}" stroke-width="1.4" opacity="${on?1:.45}"/>`}).join('')+'</svg>',
+ nib:c=>'<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">'+frame+`<path d="M28 8 L40 26 L28 44 L16 26 Z" fill="${c}"/><path d="M28 8 L28 44" stroke="var(--bg)" stroke-width="2"/><circle cx="28" cy="27" r="3.4" fill="var(--bg)"/><path d="M28 47 c-3 0-4.5-2-4.5-3.6 0-2 4.5-6.4 4.5-6.4s4.5 4.4 4.5 6.4c0 1.6-1.5 3.6-4.5 3.6z" fill="${c}" opacity=".7"/></svg>`,
+ bolt:c=>'<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">'+frame+`<circle cx="28" cy="28" r="19" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M31 10 L18 31 H27 L24 46 L38 23 H29 Z" fill="${c}"/></svg>`,
+ loop:c=>'<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">'+frame+`<path d="M14 28a14 14 0 1 1 6 11.5" fill="none" stroke="${c}" stroke-width="4"/><path d="M12 36 l8 4 1-9z" fill="${c}"/></svg>`,
+ stack:c=>'<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">'+frame+[0,1,2].map(k=>`<rect x="12" y="${13+k*11}" width="32" height="8" fill="${k==1?c:'none'}" stroke="${c}" stroke-width="2"/>`).join('')+'</svg>',
+ letter:(c,m)=>'<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">'+frame+`<circle cx="28" cy="28" r="18" fill="${c}"/><text x="28" y="35" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Iosevka Aile,sans-serif">${esc((m.short||m.name||'?')[0])}</text></svg>`
+};
+const $=id=>document.getElementById(id);
+$('headline').textContent=D.headline;
+$('lede').textContent=D.lede||'';
+$('status').textContent=D.status||'';
+$('source').textContent=D.source||'';
+const M=D.models,P=D.public;
+if(!P)$('tabs').remove();
+$('cards').style.setProperty('--n',Math.min(M.length,3));
+const card=(m,stats,v)=>{const V=m.views[v];const c=esc(m.color);const ic=(ICON[m.icon]||ICON.letter)(c,m);
+ const list=(t,xs)=>(xs||[]).length?`<h3>${t}</h3><ul class="t">${xs.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:'';
+ const foot=(D.card_footer||{})[v];
+ return `<article class="card" style="--c:${c}">
+ <header><div style="color:var(--ink)">${ic}</div><div><h2>${String(m.name).split(' ').map(w=>`<span style="white-space:nowrap">${esc(w)}</span>`).join(' ')}</h2><div class="stack-line">${String(m.stack||'').split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}</div></div></header>
+ <div class="blk">${V.verdict?`<p class="verdict">${esc(V.verdict)}</p>`:''}</div>
+ <div class="blk">${(V.figures||[]).length?`<div class="figs">${V.figures.map(f=>`<div><b class="${f.value==null||f.value==='partial'?'na':''}">${esc(f.value??'pending')}</b><span>${esc(f.label)}</span></div>`).join('')}</div>`:''}</div>
+ <div class="blk"><ul class="stats">${stats.map(s=>`<li${s[3]?' class="best"':''}><span>${esc(s[0])}${s[2]?` <span class="p">· ${esc(s[2])}</span>`:''}</span><b>${esc(s[1])}</b></li>`).join('')}</ul></div>
+ <div class="blk">${list('Strong at',V.strong)}</div>
+ <div class="blk">${list('Watch for',V.watch)}</div>
+ <div class="blk usewrap">${V.use?`<p class="use"><b>Use it for</b> ${esc(V.use)}</p>`:''}</div>
+ <div class="blk">${foot?`<p class="cfoot">${esc(foot)}</p>`:''}</div>
+</article>`};
+const rowsHtml=rows=>rows.map(r=>`<div class="metric"><h4>${esc(r.label)} <small>${esc(r.unit)}</small></h4>${M.map(m=>{const x=r.values[m.id];return x?`<div class="bar" style="--c:${esc(m.color)}"><span>${esc(m.short)}</span><span class="track"><span class="fill" style="width:${Math.max(1,Math.min(100,x[0]/r.max*100)).toFixed(1)}%"></span></span><span class="v">${esc(x[1])}</span></div>`:`<div class="bar na"><span>${esc(m.short)}</span><span class="track"></span><span class="v">${esc(r.missing||'pending')}</span></div>`}).join('')}</div>`).join('');
+const notesHtml=ns=>ns.map(n=>`<p><b>${esc(n.title)}</b> ${esc(n.text)}</p>`).join('');
+function render(v){
+  const pub=v==='public'&&P;
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',String(b.dataset.v===(pub?'public':'tests')));
+  $('cards').innerHTML=M.map(m=>card(m,pub?(P.stats[m.id]||[]):m.stats,pub?'public':'tests')).join('');
+  $('rows-title').textContent=pub?`All ${P.table.length} published benchmarks`:'Side by side';
+  $('rows-sub').textContent=pub?(P.rows_note||''):(D.rows_note||'Longer is better unless the row says otherwise. Grey rows have no result yet.');
+  $('rows').hidden=!!pub;$('rows').innerHTML=pub?'':rowsHtml(D.rows);
+  const ns=pub?(P.notes||[]):(D.notes||[]);
+  $('notes-band').hidden=!ns.length;$('notes').innerHTML=notesHtml(ns);
+  $('full').hidden=!pub;
+  if(pub){$('full-table').innerHTML=`<thead><tr><th>Benchmark</th>${M.map(m=>`<th>${esc(m.short)}</th>`).join('')}</tr></thead><tbody>${P.table.map(t=>`<tr><td>${esc(t.name)}</td>${M.map(m=>{const x=t.scores[m.id];return `<td class="${t.best===m.id?'top':''}">${x==null?'n/a':esc(x)}</td>`}).join('')}</tr>`).join('')}</tbody>`}
+}
+const route=()=>render(location.hash==='#public'?'public':'tests');
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{location.hash=b.dataset.v==='public'?'public':'tests'});
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
