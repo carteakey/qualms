@@ -1,0 +1,6 @@
+name: "VoxelBench — 3D World Synthesis"
+description: "One-shot detailed 3D environment generation prompts (Three.js, voxel geometry) with a reference implementation and headless smoke-test harness"
+eval_type: human
+language: html
+prompts:
+  - prompts/voxel_medieval_castle.txt

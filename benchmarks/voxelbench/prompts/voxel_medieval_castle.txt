@@ -1,0 +1,1 @@
+Create a fully rendered, highly detailed medieval castle environment using Three.js, built entirely from voxel-style geometry.

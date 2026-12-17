@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>VoxelBench — 3D World Synthesis</title>
+<style>
+  body { font-family: ui-monospace, Menlo, monospace; background: #10131f; color: #e8e2d0;
+         max-width: 900px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+  h1 { color: #f2c14e; }
+  a { color: #7fb2ff; }
+  .card { border: 1px solid #2a2f45; border-radius: 10px; padding: 16px 20px; margin: 16px 0; background: #151a2b; }
+  .prompt { background: #0b0e1a; border-left: 3px solid #f2c14e; padding: 10px 14px; font-style: italic; }
+  img { max-width: 100%; border-radius: 8px; border: 1px solid #2a2f45; }
+</style>
+</head>
+<body>
+  <h1>🏰 VoxelBench</h1>
+  <p>One-shot 3D world-synthesis benchmark (qualms).</p>
+
+  <div class="card">
+    <h2>The prompt</h2>
+    <div class="prompt">Create a fully rendered, highly detailed medieval castle environment using Three.js, built entirely from voxel-style geometry.</div>
+  </div>
+
+  <div class="card">
+    <h2>Reference implementation</h2>
+    <p><a href="reference/index.html">▶ Launch the reference castle</a> (orbit: drag · zoom: scroll · space: auto-orbit)</p>
+    <img src="previews/reference.png" alt="Reference render" />
+  </div>
+
+  <div class="card">
+    <h2>Runs</h2>
+    <p>Model submissions land in <code>runs/&lt;model&gt;/</code>. Smoke-test with <code>scripts/smoke_test.sh</code>; score against the rubric in <a href="README.md">README.md</a>.</p>
+    <ul id="runs"></ul>
+  </div>
+</body>
+</html>

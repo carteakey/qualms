@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Voxel Medieval Castle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0e1a; }
+  #hud {
+    position: fixed; top: 14px; left: 14px; z-index: 10;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #e8e2d0; background: rgba(12, 14, 26, 0.72);
+    border: 1px solid rgba(232, 226, 208, 0.18);
+    border-radius: 10px; padding: 10px 14px; font-size: 12px;
+    line-height: 1.5; backdrop-filter: blur(6px); user-select: none;
+  }
+  #hud h1 { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.06em; color: #f2c14e; }
+  #hud .dim { opacity: 0.65; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <h1>VOXEL MEDIEVAL CASTLE</h1>
+  <div>drag&nbsp;·&nbsp;orbit &nbsp;&nbsp; scroll&nbsp;·&nbsp;zoom &nbsp;&nbsp; right-drag&nbsp;·&nbsp;pan</div>
+  <div class="dim">space&nbsp;·&nbsp;toggle auto-orbit</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   Palette
+   ============================================================ */
+const C = {
+  grass:   0x5a8f3c, grassDry: 0x7d9a45,
+  dirt:    0x6b4d2e, stoneDeep: 0x4a4a52,
+  stone:   0x9a9aa2, stoneDark: 0x7c7c86, stoneLight: 0xb4b4bc,
+  roofRed: 0x8f3b2d, roofRedDark: 0x6f2c22,
+  wood:    0x6e4a26, woodDark: 0x4c3118,
+  water:   0x2f6fa8, waterDeep: 0x1d4e7e,
+  sand:    0xc9b26e, path:  0x8a6f47,
+  leaves:  0x2f6e34, leavesLight: 0x3f8a42,
+  trunk:   0x51361f,
+  banner:  0xb3222a, bannerGold: 0xd9a441,
+  window:  0x2b2f3d, door: 0x3a2a17,
+  torch:   0xffa63d,
+  rock:    0x8d8d94,
+  awningR: 0xc0503c, awningB: 0x3c6ec0, awningG: 0x3f9a52,
+};
+
+/* ============================================================
+   Voxel registry
+   ============================================================ */
+const voxels = new Map();               // "x,y,z" -> hex color
+const key = (x, y, z) => `${x},${y},${z}`;
+const setV = (x, y, z, c) => voxels.set(key(x, y, z), c);
+const delV = (x, y, z) => voxels.delete(key(x, y, z));
+
+function box(x0, x1, y0, y1, z0, z1, c) {
+  for (let x = x0; x <= x1; x++)
+    for (let y = y0; y <= y1; y++)
+      for (let z = z0; z <= z1; z++) setV(x, y, z, c);
+}
+// hollow box (walls only, no floor/ceiling unless requested)
+function walls(x0, x1, y0, y1, z0, z1, c, floor = false) {
+  for (let x = x0; x <= x1; x++)
+    for (let z = z0; z <= z1; z++) {
+      const edge = (x === x0 || x === x1 || z === z0 || z === z1);
+      if (edge) box(x, x, y0, y1, z, z, c);
+      else if (floor) setV(x, y0, z, c);
+    }
+}
+
+/* deterministic pseudo-random */
+function hash2(x, z) {
+  let h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+function noise2(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z);
+  const xf = x - xi, zf = z - zi;
+  const s = (t) => t * t * (3 - 2 * t);
+  const u = s(xf), v = s(zf);
+  const a = hash2(xi, zi), b = hash2(xi + 1, zi);
+  const c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/* ============================================================
+   Scene / camera / renderer
+   ============================================================ */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b5d9);
+scene.fog = new THREE.Fog(0x87b5d9, 90, 220);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 600);
+camera.position.set(58, 42, 66);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 8, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 18;
+controls.maxDistance = 180;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.55;
+
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { controls.autoRotate = !controls.autoRotate; e.preventDefault(); }
+});
+
+/* ============================================================
+   Lighting — golden-hour sun + sky bounce + torch flicker
+   ============================================================ */
+const hemi = new THREE.HemisphereLight(0xbfd6ff, 0x5c4a33, 0.55);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xffe0b0, 2.1);
+sun.position.set(70, 95, 40);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -70; sun.shadow.camera.right = 70;
+sun.shadow.camera.top = 70; sun.shadow.camera.bottom = -70;
+sun.shadow.camera.near = 10; sun.shadow.camera.far = 260;
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+
+/* ============================================================
+   Terrain — floating island with hills, moat ring, courtyard flat
+   ============================================================ */
+const HALF = 48;                 // terrain half-size
+const terrainTop = [];           // height per column for spawning things
+
+for (let x = -HALF; x <= HALF; x++) {
+  for (let z = -HALF; z <= HALF; z++) {
+    const d = Math.hypot(x, z);
+    const ring = Math.max(Math.abs(x), Math.abs(z));
+
+    let h;
+    if (ring <= 24) {
+      h = 0;                                    // castle plateau + apron
+    } else {
+      const far = Math.min((d - 24) / 24, 1);   // hills rise toward the rim
+      h = Math.round(noise2(x * 0.09, z * 0.09) * 7 * far + noise2(x * 0.3, z * 0.3) * 1.5 * far);
+    }
+
+    const inMoat = ring >= 18 && ring <= 21;    // moat band around the walls
+    if (inMoat) h = -2;
+
+    terrainTop[`${x},${z}`] = h;
+
+    // island underside: thick at center, tapering to a rim
+    const bottom = Math.round(-1 - 7 * (1 - Math.min(d / HALF, 1) ** 2));
+    for (let y = bottom; y <= h; y++) {
+      let c;
+      if (y === h) {
+        c = inMoat ? C.sand : (h >= 4 ? C.stoneDeep : (noise2(x * 0.5, z * 0.5) > 0.6 ? C.grassDry : C.grass));
+      } else if (y >= h - 2) {
+        c = inMoat ? C.sand : C.dirt;
+      } else {
+        c = hash2(x * 3, z * 7 + y) > 0.75 ? C.stoneDeep : C.stoneDark;
+      }
+      setV(x, y, z, c);
+    }
+
+    // water fills the moat
+    if (inMoat) setV(x, -1, z, Math.abs(x) + Math.abs(z) % 2 ? C.water : C.waterDeep);
+  }
+}
+
+/* ============================================================
+   Curtain wall — ring with walkway, crenellations, machicolations
+   ============================================================ */
+const WALL_OUT = 17, WALL_IN = 15, WALL_TOP = 9;
+
+for (let x = -WALL_OUT; x <= WALL_OUT; x++) {
+  for (let z = -WALL_OUT; z <= WALL_OUT; z++) {
+    const ring = Math.max(Math.abs(x), Math.abs(z));
+    if (ring < WALL_IN || ring > WALL_OUT) continue;
+
+    // gate opening on the south face (z = +WALL_OUT), 5 wide, 6 tall
+    const isGate = z === WALL_OUT && Math.abs(x) <= 2;
+    for (let y = 1; y <= WALL_TOP; y++) {
+      if (isGate && y <= 6) continue;
+      const c = (y % 3 === 0) ? C.stoneDark : C.stone;
+      setV(x, y, z, c);
+    }
+    // walkway cap
+    setV(x, WALL_TOP + 1, z, C.stoneLight);
+    // crenellations on the outer face
+    if (ring === WALL_OUT && !(isGate) && (x + z) % 2 === 0) setV(x, WALL_TOP + 2, z, C.stone);
+  }
+}
+
+/* ============================================================
+   Corner towers — square bases, crenellated tops, conical roofs, flags
+   ============================================================ */
+const flagGroups = [];
+function addFlag(x, y, z) {
+  box(x, x, y, y + 4, z, z, C.woodDark);                    // pole
+  const g = new THREE.Group();
+  const cloth = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 1.2, 0.18),
+    new THREE.MeshStandardMaterial({ color: C.banner, roughness: 0.85 })
+  );
+  cloth.position.set(1.3, 0, 0);
+  cloth.castShadow = true;
+  const gold = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 0.22, 0.2),
+    new THREE.MeshStandardMaterial({ color: C.bannerGold, roughness: 0.5, metalness: 0.4 })
+  );
+  gold.position.set(1.3, 0.5, 0);
+  g.add(cloth, gold);
+  g.position.set(x + 0.1, y + 3.6, z + 0.5);
+  scene.add(g);
+  flagGroups.push({ g, phase: Math.random() * Math.PI * 2 });
+}
+
+function tower(cx, cz) {
+  const R = 3, H = 13;
+  for (let dx = -R; dx <= R; dx++)
+    for (let dz = -R; dz <= R; dz++) {
+      const edge = Math.max(Math.abs(dx), Math.abs(dz)) === R;
+      if (!edge) continue;
+      for (let y = 1; y <= H; y++) {
+        // slight outward taper near the top
+        if (y > H - 3 && Math.abs(dx) === R && Math.abs(dz) === R) continue;
+        const c = (y % 4 === 0) ? C.stoneDark : C.stone;
+        setV(cx + dx, y, cz + dz, c);
+      }
+    }
+  // arrow slits (dark inset voxels) on each face
+  for (const y of [5, 9]) {
+    setV(cx, y, cz + R, C.window); setV(cx, y, cz - R, C.window);
+    setV(cx + R, y, cz, C.window); setV(cx - R, y, cz, C.window);
+  }
+  // crenellated cap
+  for (let dx = -R; dx <= R; dx++)
+    for (let dz = -R; dz <= R; dz++) {
+      if (Math.max(Math.abs(dx), Math.abs(dz)) === R && (dx + dz + 2 * R) % 2 === 0)
+        setV(cx + dx, H + 1, cz + dz, C.stone);
+    }
+  // conical roof (stacked shrinking squares)
+  let s = R, y = H + 1;
+  while (s >= 1) {
+    for (let dx = -s; dx <= s; dx++)
+      for (let dz = -s; dz <= s; dz++)
+        if (Math.max(Math.abs(dx), Math.abs(dz)) === s || s === 1)
+          setV(cx + dx, y, cz + dz, (dx + dz) % 2 ? C.roofRed : C.roofRedDark);
+    s -= 2; y += 1;
+  }
+  setV(cx, y, cz, C.bannerGold); // finial
+}
+
+tower(-16, -16); tower(16, -16); tower(-16, 16); tower(16, 16);
+addFlag(-16, 18, 16); addFlag(16, 18, 16);   // front towers
+
+/* ============================================================
+   Gatehouse — flanking turrets, arch, portcullis, drawbridge
+   ============================================================ */
+// flanking turrets
+for (const gx of [-5, 5]) {
+  box(gx - 1, gx + 1, 1, 11, WALL_OUT - 1, WALL_OUT + 1, C.stone);
+  for (let dx = -1; dx <= 1; dx++)
+    if ((dx + gx) % 2 === 0) setV(gx + dx, 12, WALL_OUT + 1, C.stone);
+  setV(gx, 7, WALL_OUT + 1, C.window); // slit
+}
+// arch lintel above the opening
+box(-2, 2, 7, 7, WALL_OUT, WALL_OUT, C.stoneDark);
+
+// portcullis: dark lattice, partially raised
+for (let x = -2; x <= 2; x++)
+  for (let y = 4; y <= 6; y++)
+    if ((x + y) % 2 === 0) setV(x, y, WALL_OUT, 0x23252d);
+
+// drawbridge: wooden planks over the moat
+box(-2, 2, 1, 1, WALL_OUT + 1, WALL_OUT + 4, C.wood);
+for (let x = -2; x <= 2; x += 2) setV(x, 2, WALL_OUT + 4, C.woodDark); // rope posts
+
+/* ============================================================
+   The Keep — central tower block, corner turrets, windows, roof
+   ============================================================ */
+const K = 6; // keep half-size
+walls(-K, K, 1, 15, -K, K, C.stone);
+box(-K + 1, K - 1, 1, 15, -K + 1, K - 1, C.stone); // solid interior (hidden anyway)
+// stone banding + string course
+for (let y = 5; y <= 15; y += 5) {
+  for (let x = -K; x <= K; x++) { setV(x, y, -K, C.stoneDark); setV(x, y, K, C.stoneDark); }
+  for (let z = -K; z <= K; z++) { setV(-K, y, z, C.stoneDark); setV(K, y, z, C.stoneDark); }
+}
+// windows on every face
+for (const y of [4, 8, 12]) {
+  for (const w of [-4, 0, 4]) {
+    setV(w, y, K, C.window); setV(w, y, -K, C.window);
+    setV(-K, y, w, C.window); setV(K, y, w, C.window);
+  }
+}
+// great hall entrance (south) — steps + wooden door
+box(-1, 1, 1, 4, K, K, C.door);
+box(-2, 2, 1, 1, K + 1, K + 1, C.stoneDark);
+// corner turrets with crenellations
+for (const tx of [-K, K]) for (const tz of [-K, K]) {
+  box(tx - 1, tx + 1, 1, 19, tz - 1, tz + 1, C.stoneDark);
+  for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) {
+    if (Math.max(Math.abs(dx), Math.abs(dz)) === 1 && (dx + dz + 2) % 2 === 0)
+      setV(tx + dx, 20, tz + dz, C.stone);
+  }
+  setV(tx, 21, tz, C.roofRed);
+}
+// pyramid roof
+let rs = K, ry = 16;
+while (rs >= 0) {
+  for (let dx = -rs; dx <= rs; dx++)
+    for (let dz = -rs; dz <= rs; dz++)
+      if (Math.max(Math.abs(dx), Math.abs(dz)) === rs || rs === 0)
+        setV(dx, ry, dz, (dx + dz) % 2 ? C.roofRed : C.roofRedDark);
+  rs -= 1; ry += 1;
+}
+setV(0, ry, 0, C.bannerGold);
+addFlag(K, 21, K);
+
+/* ============================================================
+   Courtyard — chapel, barracks, well, market stalls, banners
+   ============================================================ */
+// chapel (NW courtyard): nave + gabled roof + cross
+walls(-11, -6, 1, 5, -12, -7, C.stoneLight);
+box(-11, -6, 1, 1, -12, -7, C.stone);                       // floor
+for (let s = 0; s <= 2; s++)                                  // gable roof
+  box(-12 + s, -5 - s, 6 + s, 6 + s, -12, -7, C.roofRedDark);
+box(-9, -8, 6, 8, -10, -10, C.stoneLight);                    // bell tower
+box(-9, -8, 9, 9, -10, -10, C.bannerGold);                    // cross arms
+setV(-9 + 0, 10, -10, C.bannerGold); setV(-8, 10, -10, C.bannerGold); setV(-9, 11, -10, C.bannerGold);
+setV(-8, 4, -7, C.door);                                      // chapel door
+// chapel windows
+for (const x of [-10, -7]) { setV(x, 4, -12, C.window); setV(x, 4, -7, C.window); }
+
+// barracks (NE courtyard): long low hall with awning roof
+walls(4, 12, 1, 4, -12, -8, C.stoneDark);
+box(4, 12, 1, 1, -12, -8, C.stone);
+box(3, 13, 5, 5, -13, -7, C.roofRed);
+setV(8, 3, -8, C.door);
+
+// well (E courtyard)
+box(9, 10, 1, 2, 8, 9, C.stone);
+setV(9, 1, 9, C.water); setV(10, 1, 9, C.waterDeep);
+setV(9, 3, 8, C.woodDark); setV(10, 3, 9, C.woodDark);
+box(9, 10, 4, 4, 8, 9, C.roofRedDark);
+
+// market stalls with striped awnings (SE courtyard)
+const stalls = [[6, 8, C.awningR], [9, 11, C.awningB], [12, 7, C.awningG]];
+for (const [x0, x1, col] of stalls) {
+  box(x0, x1, 1, 1, 4, 5, C.wood);                 // counter
+  setV(x0, 2, 4, C.woodDark); setV(x1, 2, 5, C.woodDark);
+  setV(x0, 3, 4, C.woodDark); setV(x1, 3, 5, C.woodDark);
+  box(x0 - 1, x1 + 1, 4, 4, 3, 6, col);            // awning
+}
+
+// banner poles along the courtyard walls
+for (const [bx, bz] of [[-14, 0], [14, 0], [0, -14]]) {
+  box(bx, bx, 1, 6, bz, bz, C.woodDark);
+  box(bx, bx, 4, 6, bz, bz, C.banner);
+  setV(bx, 7, bz, C.bannerGold);
+}
+
+/* ============================================================
+   Gate torches + wall torches (animated point lights)
+   ============================================================ */
+const torchLights = [];
+function torch(x, y, z) {
+  setV(x, y, z, C.torch);
+  const l = new THREE.PointLight(0xff9333, 6, 14, 2);
+  l.position.set(x + 0.5, y + 0.6, z + 0.5);
+  scene.add(l);
+  torchLights.push({ l, base: 6, phase: Math.random() * 10 });
+}
+torch(-3, 6, WALL_OUT); torch(3, 6, WALL_OUT);          // gate
+torch(-4, 10, 4); torch(4, 10, -4); torch(-4, 10, -4); torch(4, 10, 4); // wall walk
+torch(-1, 5, K + 1); torch(1, 5, K + 1);                // keep door
+
+/* ============================================================
+   Road from the gate + scattered trees and rocks
+   ============================================================ */
+for (let z = WALL_OUT + 5; z <= HALF - 2; z++) {
+  const h = terrainTop[`0,${z}`] ?? 0;
+  for (let x = -1; x <= 1; x++) setV(x, (terrainTop[`${x},${z}`] ?? h) + 1, z, C.path);
+}
+
+function tree(x, z) {
+  const h = terrainTop[`${x},${z}`];
+  if (h === undefined || h < 0 || h > 7) return;
+  const th = 3 + Math.floor(hash2(x, z) * 3);
+  box(x, x, h + 1, h + th, z, z, C.trunk);
+  const ty = h + th + 1;
+  for (let dx = -1; dx <= 1; dx++)
+    for (let dz = -1; dz <= 1; dz++)
+      for (let dy = 0; dy <= 1; dy++)
+        if (Math.abs(dx) + Math.abs(dz) + dy < 4)
+          setV(x + dx, ty + dy, z + dz, hash2(x + dx, z + dz + dy) > 0.5 ? C.leaves : C.leavesLight);
+  setV(x, ty + 2, z, C.leaves);
+}
+function rock(x, z) {
+  const h = terrainTop[`${x},${z}`];
+  if (h === undefined || h < 0) return;
+  box(x, x + 1, h + 1, h + 1, z, z, C.rock);
+  if (hash2(x * 5, z * 5) > 0.5) setV(x, h + 2, z, C.rock);
+}
+
+for (let x = -HALF + 3; x <= HALF - 3; x += 2) {
+  for (let z = -HALF + 3; z <= HALF - 3; z += 2) {
+    const ring = Math.max(Math.abs(x), Math.abs(z));
+    if (ring < 25) continue;
+    if (Math.abs(x) <= 3 && z > 0) continue;                 // keep the road clear
+    const r = hash2(x * 7, z * 13);
+    if (r > 0.82) tree(x, z);
+    else if (r > 0.76) rock(x, z);
+  }
+}
+
+/* ============================================================
+   Build instanced meshes from the voxel registry
+   ============================================================ */
+function buildInstanced(entries, materialOpts = {}) {
+  const byColor = new Map();
+  for (const [k, c] of entries) {
+    const [x, y, z] = k.split(',').map(Number);
+    if (!byColor.has(c)) byColor.set(c, []);
+    byColor.get(c).push([x, y, z]);
+  }
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  const tint = new THREE.Color();
+  for (const [color, list] of byColor) {
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0.02, ...materialOpts });
+    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < list.length; i++) {
+      const [x, y, z] = list[i];
+      m.setPosition(x, y, z);
+      mesh.setMatrixAt(i, m);
+      const j = 0.92 + hash2(x * 1.7 + y * 0.3, z * 2.3) * 0.16;  // per-voxel tint jitter
+      mesh.setColorAt(i, tint.setScalar(j));
+    }
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    scene.add(mesh);
+  }
+}
+
+// separate lists: water gets transparency, torches get emissive
+const waterEntries = [], torchEntries = [], solidEntries = [];
+for (const [k, c] of voxels) {
+  if (c === C.water || c === C.waterDeep) waterEntries.push([k, c]);
+  else if (c === C.torch) torchEntries.push([k, c]);
+  else solidEntries.push([k, c]);
+}
+buildInstanced(solidEntries);
+buildInstanced(waterEntries, { transparent: true, opacity: 0.72, roughness: 0.25, metalness: 0.1 });
+buildInstanced(torchEntries, { emissive: 0xff7722, emissiveIntensity: 1.6, roughness: 0.6 });
+
+/* ============================================================
+   Animate: torch flicker + flag wave + water shimmer
+   ============================================================ */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  for (const { l, base, phase } of torchLights)
+    l.intensity = base * (0.8 + 0.25 * Math.sin(t * 9 + phase) + 0.1 * Math.sin(t * 23 + phase * 2));
+
+  for (const { g, phase } of flagGroups)
+    g.rotation.y = Math.sin(t * 2.2 + phase) * 0.35;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
