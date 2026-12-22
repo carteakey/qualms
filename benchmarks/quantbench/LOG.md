@@ -14,7 +14,7 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | llama.cpp `e5d71b5`, L4 and G4 | L4 | Pass: 20 min, 117 MB package returned intact | 1.04 |
 | Pipeline smoke test, Qwen3-0.6B | L4 | Failed: scoring BF16 worked, model server could not start | 0.08 |
 | Smoke test again, new port | L4 | Pass: download, score, generate and return for both tiers in 47 s | 0.12 |
-| Muse pilot: BF16, UD-Q4_K_XL, GSQ-IQ3_XXS, GSQ-IQ2_S (score only) | G4 | Started, cap 16 CU | |
+| Muse pilot: BF16, UD-Q4_K_XL, GSQ-IQ3_XXS, GSQ-IQ2_S (score only) | G4 | Waiting for a G4 since 17:20, cap 16 CU. Refused for capacity at least 5 times | 0 so far |
 
 Smoke scores, to show the scoring works and not as a result: Qwen3-0.6B Q4_K_M against BF16 gave KLD 0.053 and 88.9% top-1
 agreement. BF16 against itself gave 0 and 100%.
@@ -35,5 +35,7 @@ agreement. BF16 against itself gave 0 and 100%.
   a single unretried step that also hid its error, so its exact cause is unknown.
 - Port 8080 is already in use on a Colab VM. The model server now uses 18089, and a server that dies is reported at once.
 - Shared libraries and two GPU types instead of three cut the llama.cpp package from 490 MB to 117 MB.
+- G4 capacity is not guaranteed on Pro. Refused requests cost nothing.
+- Rendering uses this machine's CPU, so it waits until no benchmark holds the GPU slot.
 - Measured rates: T4 1.32 CU/h, L4 2.73 CU/h (2.33 in November).
 - At roughly 20 t/s per slot, a 25 minute limit would have cut Muse BF16 off at about 30,000 tokens. It is now 45 minutes.
