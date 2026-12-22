@@ -1,6 +1,6 @@
 # qualms redesign
 
-Status: agreed 2026-12-22. Steps 1 and 2 are in progress. qualms is qualitative first; checks and standard benchmarks support it.
+Status: agreed 2026-12-22. Steps 1 and 2 are in review (#13). qualms is qualitative first; checks and standard benchmarks support it.
 
 Goal: one framework for benchmarking models, instead of six packages that grew separately.
 
@@ -47,8 +47,8 @@ renders), Models (cards), Runs (raw tables). The published `/crtbench/` and `/l3
 
 Each step is its own pull request and leaves the published site working.
 
-1. Result format, with converters for l3msbench, CRTBench and quantbench data. Checked by counting samples before and after.
-2. Compare page on that format, first used for the Muse pilot.
+1. [x] Result format, with converters for l3msbench, CRTBench and quantbench data. Checked by counting samples before and after.
+2. [x] Compare page on that format, first used for the Muse pilot.
 3. Move prompts into `tasks/`, removing duplicates but keeping each published prompt's hash.
 4. Merge the runners behind the `qualms` command; move the graders over with their tests.
 5. New site shell and gallery; old addresses redirect.

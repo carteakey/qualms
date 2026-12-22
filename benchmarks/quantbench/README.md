@@ -3,6 +3,8 @@
 Status: **stage 1 in progress** (2026-12-22). Specs, jobs, prompts, results and the comparison page live here.
 The Colab logins and VM runner live in [l3ms](https://github.com/carteakey/l3ms) (`maintenance/colab/`), which also uses them for fine-tuning.
 
+Every run, its cost and what it taught us: [LOG.md](LOG.md).
+
 Question: how much do the quants we serve lose against the original model, on the kind of work we look at
 (3D scenes, games, Blender models), and which quant of each model is worth serving?
 
