@@ -14,7 +14,10 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | llama.cpp `e5d71b5`, L4 and G4 | L4 | Pass: 20 min, 117 MB package returned intact | 1.04 |
 | Pipeline smoke test, Qwen3-0.6B | L4 | Failed: scoring BF16 worked, model server could not start | 0.08 |
 | Smoke test again, new port | L4 | Pass: download, score, generate and return for both tiers in 47 s | 0.12 |
-| Muse pilot: BF16, UD-Q4_K_XL, GSQ-IQ3_XXS, GSQ-IQ2_S (score only) | G4 | Waiting for a G4 since 17:06, cap 16 CU. Refused for capacity at least 5 times | 0 so far |
+| Muse pilot: BF16, UD-Q4_K_XL, GSQ-IQ3_XXS, GSQ-IQ2_S (score only) | G4 | Waiting for a G4 since 17:06, cap 16 CU. Refused for capacity at least 7 times. Retrying until about 23:30 | 0 so far |
+
+Local renderer test (no Colab): a Blender cube and a Three.js cube both rendered correctly. A script that tried to reach the
+internet and the home folder could do neither, and a page's request to a local network address was blocked.
 
 Smoke scores, to show the scoring works and not as a result: Qwen3-0.6B Q4_K_M against BF16 gave KLD 0.053 and 88.9% top-1
 agreement. BF16 against itself gave 0 and 100%.

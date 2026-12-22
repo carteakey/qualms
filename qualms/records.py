@@ -83,7 +83,7 @@ def from_quantbench(out: Path, prompts: Path, url: str, meta: Json) -> Json:
     samples: list[Json] = []
     for r in (r for r in rows if r["stage"] == "gen"):
         stem = f"gen/{r['tier']}/{r['prompt']}-{r['sample']}"
-        page, render = out / f"{stem}.html", out / f"{stem}.png"
+        page, rendered = out / f"{stem}.html", out / f"{stem}.render.json"
         prompt = (prompts / spec["prompts"][r["prompt"]]).read_bytes()
         kind = "web" if page.is_file() else "image"
         samples.append({
@@ -95,14 +95,14 @@ def from_quantbench(out: Path, prompts: Path, url: str, meta: Json) -> Json:
             "prompt_sha": hashlib.sha256(prompt).hexdigest()[:12],
             "kind": kind,
             "output": f"{url}/{stem}.html" if kind == "web" else None,
-            "shots": [f"{url}/{stem}.png"] if render.is_file() else [],
+            "shots": _shots(out, stem, url),
             "text": None,
             "tokens": r.get("tokens"),
             "sec": r.get("sec"),
             "tps": r.get("tps"),
             "finish": r.get("finish"),
             "error": r.get("error"),
-            "checks": {"closed": bool(r.get("closed"))},
+            "checks": {"closed": bool(r.get("closed")), **({"renders": _load(rendered)["ok"]} if rendered.is_file() else {})},
         })
     keys = ("tier", "arm", "ppl", "kld_mean", "kld_p99", "top1_agree")
     fidelity = [{k: r.get(k) for k in keys} for r in rows if r["stage"] in ("ref", "kld") and not r["rc"]]

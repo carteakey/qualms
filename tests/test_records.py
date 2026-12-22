@@ -25,6 +25,8 @@ def _job(tmp: Path) -> Path:
     ]
     (out / "rows.jsonl").write_text("\n".join(map(json.dumps, rows)) + "\n")
     (out / "gen" / "BF16" / "voxel_castle-0.html").write_text("<html></html>")
+    (out / "gen" / "BF16" / "voxel_castle-0-0.png").touch()
+    (out / "gen" / "BF16" / "voxel_castle-0.render.json").write_text('{"ok": false}')
     return out
 
 
@@ -33,6 +35,8 @@ def test_quantbench_keeps_failures_and_drops_failed_scores(tmp_path: Path) -> No
     assert problems(run) == []
     assert [s["error"] for s in run["samples"]] == [None, "boom"]
     assert run["samples"][0]["output"] == "x/gen/BF16/voxel_castle-0.html"
+    assert run["samples"][0]["shots"] == ["x/gen/BF16/voxel_castle-0-0.png"]
+    assert run["samples"][0]["checks"] == {"closed": True, "renders": False}
     assert run["samples"][0]["prompt_sha"] == run["samples"][1]["prompt_sha"]
     assert [f["tier"] for f in run["fidelity"]] == ["BF16"]
     assert run["models"]["BF16"]["revision"] == "abc"
