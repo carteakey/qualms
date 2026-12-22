@@ -1,4 +1,6 @@
-# qualms redesign (proposal)
+# qualms redesign
+
+Status: agreed 2026-12-22. Steps 1 and 2 are in progress. qualms is qualitative first; checks and standard benchmarks support it.
 
 Goal: one framework for benchmarking models, instead of six packages that grew separately.
 
@@ -35,6 +37,8 @@ archive/                  old runs and configs, kept as they are
 
 **One result record** per sample: model, quant, file revision, engine and commit, machine, sampling, seed, prompt hash,
 output, reasoning, tokens, speed, finish reason, grade. A run without its engine, machine and prompt hash is not publishable.
+
+The CRTBench name stays for the arcade part of the gallery. Each task names whoever its idea came from.
 
 **One site:** Compare (blind pair, then reveal, with scores and intervals), Gallery (the current arcade plus scenes and
 renders), Models (cards), Runs (raw tables). The published `/crtbench/` and `/l3msbench/` addresses keep working.

@@ -4,6 +4,22 @@
 
 Works against any OpenAI-compatible API: a local [`l3ms`](https://github.com/carteakey/l3ms) / `llama-swap` router (`:8080`), `llama-server`, vLLM, Colab, or hosted APIs.
 
+## What qualms is for
+
+Leaderboards already cover how many tasks a model passes. qualms looks at what they tend to miss: whether the game is fun,
+the page looks designed, the prose sounds like a person, and the scene has ideas in it. Judgement comes first, with checks
+and standard benchmarks as support.
+
+Opinions are only useful if they are fair, so:
+
+- names stay hidden until after the vote, and each vote can say what decided it
+- every sample is shown, including the failures, with no best-of picks
+- prompt, settings, quant, engine and machine are published with each result
+- one person's taste is reported as that, with the number of votes beside it
+
+Ideas borrowed from others are listed in [CREDITS.md](CREDITS.md). The plan for merging the packages below into one framework
+is in [docs/REDESIGN.md](docs/REDESIGN.md).
+
 ## Benchmark Packages
 
 Each benchmark lives as a self-contained package under [`benchmarks/`](benchmarks/):

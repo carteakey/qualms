@@ -7,6 +7,8 @@ on:
       - "benchmarks/crtbench/**"
       - "benchmarks/l3msbench/**"
       - "site/**"
+      - "qualms/records.py"
+      - "qualms/site.py"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -47,18 +49,8 @@ jobs:
 
       - name: Assemble Pages artifact
         run: |
-          rm -rf _pages
-          mkdir -p _pages/crtbench _pages/l3msbench
-          cp site/index.html _pages/index.html
-          touch _pages/.nojekyll
-          cp -r benchmarks/crtbench/index.html \
-                benchmarks/crtbench/data.json \
-                benchmarks/crtbench/games \
-                benchmarks/crtbench/previews \
-                _pages/crtbench/
-          cp -r benchmarks/l3msbench/index.html \
-                benchmarks/l3msbench/runs \
-                _pages/l3msbench/
+          pip install --quiet requests pyyaml matplotlib
+          python3 -m qualms.site _pages
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

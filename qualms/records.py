@@ -1,0 +1,125 @@
+"""The shared run format: one JSON file per published run, read by the site.
+
+run     {schema, id, title, date, machine, note, models: {id: {name, stack}}, samples: [...], fidelity: [...]}
+sample  {id, model, task, suite, n, prompt_sha, kind: web|image|text, output, shots, text, tokens, sec, tps, finish, checks}
+
+`output` and `shots` are paths on the published site. Every sample a run produced is listed, failures included.
+"""
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+SCHEMA = 1
+SUITES = {
+    "game_spec": "build",
+    "game_open": "build",
+    "voxel_castle": "build",
+    "cyberpunk_train": "build",
+    "mario_detailed": "build",
+    "blender_lighthouse": "build",
+}
+Json = dict[str, Any]
+
+
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _shots(run: Path, prefix: str, url: str) -> list[str]:
+    folder = (run / prefix).parent
+    return [f"{url}/{p.relative_to(run)}" for p in sorted(folder.glob(Path(prefix).name + "-*.png"))]
+
+
+def from_l3msbench(raw: Path, published: Path, url: str, meta: Json) -> Json:
+    """Convert an l3msbench run. `raw` holds the per-sample JSON, `published` the games and screenshots."""
+    samples: list[Json] = []
+    for path in sorted(raw.glob("*/*/*.json")):
+        model, task_dir = path.parts[-3], path.parts[-2]
+        if task_dir not in ("game_spec", "game_open", "prose"):
+            continue
+        d = _load(path)
+        stats, web = d.get("stats") or {}, task_dir != "prose"
+        html = d.get("html")
+        runtime = d.get("runtime") or {}
+        samples.append({
+            "id": f"{model}/{path.stem}",
+            "model": model,
+            "task": d["case"],
+            "suite": "build" if web else "writing",
+            "n": int(path.stem.rsplit("-", 1)[1]),
+            "prompt_sha": d.get("prompt_sha"),
+            "kind": "web" if web else "text",
+            "output": f"{url}/{html}" if html and (published / html).is_file() else None,
+            "shots": _shots(published, d["shots"], url) if d.get("shots") else [],
+            "text": None if web else d.get("text"),
+            "tokens": stats.get("completion_tokens"),
+            "sec": stats.get("elapsed_s"),
+            "tps": stats.get("tg"),
+            "finish": stats.get("finish_reason"),
+            "error": d.get("error"),
+            "checks": {k: v for k, v in runtime.items() if isinstance(v, bool)},
+        })
+    return {"schema": SCHEMA, **meta, "samples": samples, "fidelity": []}
+
+
+def from_quantbench(out: Path, prompts: Path, url: str, meta: Json) -> Json:
+    """Convert a quantbench job's output folder. `prompts` is the folder its spec paths are relative to."""
+    spec, host = _load(out / "spec.json"), _load(out / "host.json")
+    lines = (out / "rows.jsonl").read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in lines if line]
+    files = {r["tier"]: r for r in rows if r["stage"] == "fetch"}
+    models = {
+        t["label"]: {
+            "name": f"{spec['model']} {t['label']}",
+            "stack": f"llama.cpp {host['llama_cpp'][:7]}, f16 KV, {host['gpu'].split(',')[0]}",
+            "repo": t["repo"],
+            "revision": files.get(t["label"], {}).get("revision"),
+            "gb": files.get(t["label"], {}).get("gb"),
+        }
+        for t in spec["tiers"]
+    }
+    samples: list[Json] = []
+    for r in (r for r in rows if r["stage"] == "gen"):
+        stem = f"gen/{r['tier']}/{r['prompt']}-{r['sample']}"
+        page, render = out / f"{stem}.html", out / f"{stem}.png"
+        prompt = (prompts / spec["prompts"][r["prompt"]]).read_bytes()
+        kind = "web" if page.is_file() else "image"
+        samples.append({
+            "id": f"{r['tier']}/{r['prompt']}-{r['sample']}",
+            "model": r["tier"],
+            "task": r["prompt"],
+            "suite": SUITES.get(r["prompt"], "build"),
+            "n": r["sample"],
+            "prompt_sha": hashlib.sha256(prompt).hexdigest()[:12],
+            "kind": kind,
+            "output": f"{url}/{stem}.html" if kind == "web" else None,
+            "shots": [f"{url}/{stem}.png"] if render.is_file() else [],
+            "text": None,
+            "tokens": r.get("tokens"),
+            "sec": r.get("sec"),
+            "tps": r.get("tps"),
+            "finish": r.get("finish"),
+            "error": r.get("error"),
+            "checks": {"closed": bool(r.get("closed"))},
+        })
+    keys = ("tier", "arm", "ppl", "kld_mean", "kld_p99", "top1_agree")
+    fidelity = [{k: r.get(k) for k in keys} for r in rows if r["stage"] in ("ref", "kld") and not r["rc"]]
+    return {"schema": SCHEMA, "machine": host["gpu"], **meta, "models": models, "samples": samples, "fidelity": fidelity}
+
+
+def problems(run: Json, site: Path | None = None) -> list[str]:
+    """What stops a run from being published. With `site`, also check that its files exist there."""
+    bad = [f"missing {k}" for k in ("id", "title", "date", "machine", "models") if not run.get(k)]
+    seen: set[str] = set()
+    for s in run["samples"]:
+        if s["id"] in seen:
+            bad.append(f"duplicate sample {s['id']}")
+        seen.add(s["id"])
+        if s["model"] not in run["models"]:
+            bad.append(f"{s['id']}: unknown model")
+        for path in [s["output"], *s["shots"]] if site else []:
+            if path and not (site / path).is_file():
+                bad.append(f"{s['id']}: missing file {path}")
+    return bad
