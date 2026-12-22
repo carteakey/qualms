@@ -18,6 +18,7 @@ S = json.load(open(sys.argv[1]))
 os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")   # before huggingface_hub is imported
 OUT = pathlib.Path("/content/out"); BIN = pathlib.Path("/content/bin"); BASE = "/content/ref.kld"
 EXTRA = S.get("extra_args", [])
+PORT = "18089"; URL = f"http://127.0.0.1:{PORT}"      # Colab itself listens on 8080
 
 
 def say(*a): print(f"[{(time.time() - T0) / 60:5.1f}m]", *a, flush=True)
@@ -65,7 +66,7 @@ def ask(t, name, prompt, i, stop_at):
          "stream_options": {"include_usage": True}, **S["sampling"]}
     d = {"tier": t["label"], "prompt": name, "sample": i, "reasoning": "", "content": "", "finish": None}; t1 = time.time()
     try:
-        r = urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8080/v1/chat/completions", json.dumps(b).encode(), {"Content-Type": "application/json"}), timeout=300)
+        r = urllib.request.urlopen(urllib.request.Request(URL + "/v1/chat/completions", json.dumps(b).encode(), {"Content-Type": "application/json"}), timeout=300)
         for l in r:
             if time.time() > stop_at: d["finish"] = "wall_limit"; break
             if not l.startswith(b"data: ") or b"[DONE]" in l: continue
@@ -91,13 +92,14 @@ def generate(t, m):
     n = S["slots"]; t1 = time.time()
     srv = subprocess.Popen([str(BIN / "llama-server"), "-m", m, "-c", str(S["slot_ctx"] * n), "-np", str(n), "-ngl", "99", "-fa", "on", "--jinja", "--no-warmup",
                             "-ctk", "f16", "-ctv", "f16", "-b", "2048", "-ub", "2048",
-                            "--host", "127.0.0.1", "--port", "8080", *EXTRA], stdout=open(OUT / f"server-{t['label']}.log", "w"), stderr=subprocess.STDOUT)
+                            "--host", "127.0.0.1", "--port", PORT, *EXTRA], stdout=open(OUT / f"server-{t['label']}.log", "w"), stderr=subprocess.STDOUT)
     stop, box = threading.Event(), [0]; threading.Thread(target=vram_peak, args=(stop, box), daemon=True).start()
     try:
         while True:
-            try: urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=3); break
+            if srv.poll() is not None: raise RuntimeError("server did not start: " + (OUT / f"server-{t['label']}.log").read_text(errors="replace")[-1500:])
+            try: urllib.request.urlopen(URL + "/health", timeout=3); break
             except Exception:
-                if srv.poll() is not None or time.time() - t1 > 600: raise RuntimeError("server did not start: " + (OUT / f"server-{t['label']}.log").read_text(errors="replace")[-1500:])
+                if time.time() - t1 > 600: raise RuntimeError("server not ready after 10 minutes")
                 time.sleep(2)
         load = round(time.time() - t1); stop_at = min(time.time() + S["gen_min"] * 60, T0 + (S["deadline_min"] + 10) * 60)
         jobs = [(k, pathlib.Path(f).read_text(), i) for i in range(t["n"]) for k, f in S["prompts"].items()]
