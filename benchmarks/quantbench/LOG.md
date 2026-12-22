@@ -11,8 +11,9 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | llama.cpp `f5b4584` | L4 | Stopped on purpose: no NemoChonk support in that commit | 0.36 |
 | llama.cpp `e5d71b5`, 3 GPU types | L4 | Compiled in 29 min, but the 490 MB package was lost on the way back | 1.37 |
 | Transfer test, 100 MB each way | T4 | Pass: hashes match | ~0.1 |
-| llama.cpp `e5d71b5`, L4 and G4 | L4 | Running | |
-| Pipeline smoke test, Qwen3-0.6B | L4 | Queued after the build | |
+| llama.cpp `e5d71b5`, L4 and G4 | L4 | Pass: 20 min, 117 MB package returned intact | 1.04 |
+| Pipeline smoke test, Qwen3-0.6B | L4 | Failed: scoring BF16 worked, model server could not start | 0.08 |
+| Smoke test again, new port | L4 | Running | |
 
 **Decisions**
 
@@ -28,5 +29,7 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 - An L4 was refused while a T4 was active. Cause not confirmed; run one VM at a time.
 - Connections drop during long jobs. Packing and transfer need retries as much as the job does: the lost build came from
   a single unretried step that also hid its error, so its exact cause is unknown.
+- Port 8080 is already in use on a Colab VM. The model server now uses 18089, and a server that dies is reported at once.
+- Shared libraries and two GPU types instead of three cut the llama.cpp package from 490 MB to 117 MB.
 - Measured rates: T4 1.32 CU/h, L4 2.73 CU/h (2.33 in November).
 - At roughly 20 t/s per slot, a 25 minute limit would have cut Muse BF16 off at about 30,000 tokens. It is now 45 minutes.
