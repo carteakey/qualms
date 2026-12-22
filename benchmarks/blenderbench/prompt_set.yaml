@@ -1,0 +1,6 @@
+name: "BlenderBench — Scripted 3D Modelling"
+description: "One-shot Blender Python scripts that model, light and render a scene headless"
+eval_type: human
+language: python
+prompts:
+  - prompts/lighthouse.txt
