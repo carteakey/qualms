@@ -5,6 +5,14 @@ The Colab logins and VM runner live in [l3ms](https://github.com/carteakey/l3ms)
 
 Every run, its cost and what it taught us: [LOG.md](LOG.md).
 
+After a run comes back:
+
+```bash
+benchmarks/quantbench/render.py results/<run>/out        # pictures; needs playwright, Blender and bwrap
+python -m qualms.publish results/<run>/out <run-id> "<title>" <YYYY-MM-DD>
+python -m qualms.site                                    # builds _pages to look at locally
+```
+
 Question: how much do the quants we serve lose against the original model, on the kind of work we look at
 (3D scenes, games, Blender models), and which quant of each model is worth serving?
 

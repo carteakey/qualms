@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from qualms.publish import publish
 from qualms.records import from_quantbench, problems
 from qualms.site import build
 
@@ -59,3 +60,19 @@ def test_site_refuses_to_replace_an_unrelated_folder(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         build(tmp_path)
     assert (tmp_path / "keep.txt").is_file()
+
+
+def test_publish_copies_builds_and_refuses_to_overwrite(tmp_path: Path) -> None:
+    out, site = _job(tmp_path), tmp_path / "site"
+    spec = json.loads((out / "spec.json").read_text())
+    spec["prompts"]["voxel_castle"] = "voxelbench/prompts/voxel_medieval_castle.txt"
+    (out / "spec.json").write_text(json.dumps(spec))
+    with pytest.raises(SystemExit, match="missing title"):
+        publish(out, site, "r", "", "2026-12-22")
+    assert not (site / "runs/r").exists()
+    publish(out, site, "r", "R", "2026-12-22")
+    assert (site / "runs/r/gen/BF16/voxel_castle-0.html").is_file()
+    assert json.loads((site / "data/r.json").read_text())["title"] == "R"
+    assert not list(site.rglob("*.render.json"))
+    with pytest.raises(SystemExit):
+        publish(out, site, "r", "R", "2026-12-22")
