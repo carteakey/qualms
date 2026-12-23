@@ -3,12 +3,12 @@
  "corpus": "corpus.txt",
  "ctx": 1024,
  "chunks": 8,
- "prompts": {
-  "voxel_castle": "build/voxel_castle.txt",
-  "cyberpunk_train": "build/cyberpunk_train.txt",
-  "mario_detailed": "build/mario_detailed.txt",
-  "blender_lighthouse": "build/blender_lighthouse.txt"
- },
+ "prompts": [
+  "voxel_castle",
+  "cyberpunk_train",
+  "mario_detailed",
+  "blender_lighthouse"
+ ],
  "sampling": {
   "temperature": 1.0,
   "top_p": 0.95,
@@ -78,7 +78,7 @@
     "G4",
     "A100"
    ],
-   "max_cu": 3,
+   "max_cu": 6,
    "tiers": [
     {
      "label": "GSQ-IQ3_XXS",
@@ -101,6 +101,54 @@
      "label": "UD-Q4_K_XL",
      "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
      "file": "^Muse-Glimmer-1\\.5-30B-UD-Q4_K_XL\\.gguf$",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "iq3-text",
+   "gpus": [
+    "T4"
+   ],
+   "max_cu": 2,
+   "prompts": [
+    "vegetarian_wolf",
+    "monty_fall",
+    "sally_sisters",
+    "lipogram_no_e",
+    "modular_arithmetic_7_2026",
+    "python_closure_binding",
+    "freezer_spoon_physics",
+    "prose_specdec",
+    "prose_ttl",
+    "prose_backup",
+    "coin_change_dp",
+    "coin_change_dp_recovery",
+    "coin_change_greedy",
+    "knapsack_dp",
+    "knapsack_dp_recovery",
+    "knapsack_greedy",
+    "rod_cutting",
+    "stack_boxes",
+    "weighted_interval_scheduling",
+    "plu_debugging",
+    "decision_tree",
+    "lock_free_ring_buffer"
+   ],
+   "settings": {
+    "sampling": {
+     "temperature": 1.0,
+     "top_p": 0.95,
+     "max_tokens": 16384
+    },
+    "slots": 4,
+    "slot_ctx": 20480
+   },
+   "tiers": [
+    {
+     "label": "GSQ-IQ3_XXS",
+     "repo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+     "file": "^Muse.*-IQ3_XXS\\.gguf$",
      "n": 1
     }
    ]

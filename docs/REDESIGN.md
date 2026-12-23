@@ -52,6 +52,6 @@ Each step is its own pull request and leaves the published site working.
 3. [x] Move prompts into `tasks/`, removing duplicates but keeping each published prompt's hash. Nine identical copies were
    dropped. The Home Assistant, shell and needle cases stay in l3msbench's code until step 4.
 4. Merge the runners behind the `qualms` command; move the graders over with their tests. Started: the Colab side is one resumable
-   campaign runner ([`campaign.py`](../benchmarks/quantbench/campaign.py)). Writing, code, agent and recall tasks still need to run through it.
+   campaign runner ([`campaign.py`](../benchmarks/quantbench/campaign.py)). It runs build, code, reasoning and writing tasks. Agent and recall tasks still need to run through it.
 5. New site shell and gallery; old addresses redirect.
 6. Move `runs/`, `model_configs/` and `run_eval.py` into `archive/`. Nothing is deleted.

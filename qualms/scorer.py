@@ -1,12 +1,18 @@
 """Auto-scorer: run extracted output.py and check stdout against expected strings."""
 
 import logging
+import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 log = logging.getLogger(__name__)
+
+
+def found(expected: str, stdout: str) -> bool:
+    """Plain text, or a pattern after "re:"."""
+    return bool(re.search(expected[3:], stdout)) if expected.startswith("re:") else expected in stdout
 
 
 def score_output(
@@ -70,8 +76,8 @@ def score_output(
     if not expected_output:
         return 100, "ran clean (no assertions)"
 
-    hits = [e for e in expected_output if e in stdout]
-    misses = [e for e in expected_output if e not in stdout]
+    hits = [e for e in expected_output if found(e, stdout)]
+    misses = [e for e in expected_output if not found(e, stdout)]
     score = round(100 * len(hits) / len(expected_output))
 
     if score == 100:

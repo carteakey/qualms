@@ -7,8 +7,8 @@ Inventory taken 2026-12-22. Titles and credits live in [`tasks/catalog.yaml`](..
 | Suite | Count | Judged by | Published on the Compare page |
 |---|---|---|---|
 | build | 17 tasks | Eye and blind votes; browser checks for two | `game_spec`, `game_open` |
-| code | 12 tasks | 9 check an answer, 2 only check that it runs, 1 by hand | none |
-| reasoning | 7 tasks | By hand; answer key in [STRESS_TESTS.md](STRESS_TESTS.md) | none |
+| code | 12 tasks | 9 check an answer, 2 are only marked as running, 1 by hand | none |
+| reasoning | 7 tasks | 2 checked automatically, the rest by hand; answer key in [STRESS_TESTS.md](STRESS_TESTS.md) | none |
 | writing | 3 tasks | Automatic voice rules, then blind votes | all three |
 | agent | 5 cases | Final state of a simulated home or server | none |
 | recall | 1 task, at 32k and 128k tokens | Exact match | none |
@@ -29,7 +29,7 @@ The Muse pilot uses `voxel_castle`, `cyberpunk_train`, `mario_detailed` and `ble
 ### Code
 
 - **Checks an answer:** `coin_change_greedy`, `coin_change_dp`, `coin_change_dp_recovery`, `knapsack_greedy`, `knapsack_dp`,
-  `knapsack_dp_recovery`, `rod_cutting` (only looks for "10" in the output), `stack_boxes`, `plu_debugging`
+  `knapsack_dp_recovery`, `rod_cutting`, `stack_boxes`, `plu_debugging`
 - **Only checks that it runs:** `weighted_interval_scheduling`, `decision_tree`
 - **By hand:** `lock_free_ring_buffer` (C++)
 
@@ -48,7 +48,6 @@ The Muse pilot uses `voxel_castle`, `cyberpunk_train`, `mario_detailed` and `ble
 - Recall uses repeated filler, which is much easier than a real document.
 - Nothing uses image input, although several local models accept it.
 - Nothing looks for the way quants tend to fail: loops, lost detail and drift late in a long answer.
-- Two code graders give full marks to any program that runs.
 
 ## What to add
 
@@ -83,7 +82,8 @@ Proposals, not commitments. Order is by how much each would tell us about daily 
 
 ## Tidy up first
 
-1. Give `weighted_interval_scheduling` and `decision_tree` a real answer check, and make the `rod_cutting` check stricter.
+1. Give `weighted_interval_scheduling` and `decision_tree` a real answer check. On Colab they are now marked `runs`, not `correct`; the old
+   `qualms` command still gives them full marks. [x] Stricter `rod_cutting` check.
 2. Move the agent and recall cases into `tasks/` (redesign step 4).
 3. Run `mario_detailed` and `game_open` by default and leave `super_mario` optional. Keep one train prompt in the default set. Nothing is deleted.
 4. Find the missing credits.

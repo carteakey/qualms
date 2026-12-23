@@ -12,4 +12,4 @@ user_prompt: |
 # Correct answer: cutting rod of length 4 into two pieces of length 2 gives
 # price 5+5=10, which is optimal. Maximum profit = 10.
 expected_output:
-  - "10"
+  - "re:(?<![\\d.])10(?:\\.0+)?(?![\\d.]*\\d)"

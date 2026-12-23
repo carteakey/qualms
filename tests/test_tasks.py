@@ -4,7 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from qualms.tasks import TASKS, catalog
+from qualms.scorer import found
+from qualms.tasks import TASKS, catalog, check_text, load
 
 
 def test_catalog_matches_the_files() -> None:
@@ -23,3 +24,16 @@ def test_published_prompt_hashes_still_match() -> None:
                 assert hashlib.sha256(text).hexdigest()[:12] == s["prompt_sha"], s["id"]
                 checked += 1
     assert checked
+
+
+def test_every_task_loads_and_its_checks_compile():
+    for name, entry in catalog().items():
+        task = load(name)
+        assert task["prompt"].strip() and task["suite"] == entry["suite"]
+        assert check_text(entry, "") in ({}, {"answer": False}, {"rule": False})
+    assert load("prose_ttl")["system"].startswith("You write blog prose")
+
+
+def test_rod_cutting_wants_the_number_itself():
+    pattern = load("rod_cutting")["expected"][0]
+    assert [found(pattern, x) for x in ("Maximum profit: 10", "10.0\n", "100", "10.5", "210")] == [True, True, False, False, False]

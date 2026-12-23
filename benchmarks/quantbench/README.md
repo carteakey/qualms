@@ -125,9 +125,20 @@ cd ../.. && python -m qualms.publish results/campaigns/muse-pilot/out <run-id> "
 - **Refused:** it tries the next GPU, then the next job, then waits and starts over. Refusals cost nothing.
 - **Interrupted:** builds that came back are kept, and only the missing ones run again. Stop and rerun it at any time.
 - **Failing:** a job is given up after three failed or partial attempts. A lost connection doesn't count as one.
-- **Budget:** no job starts once the campaign's CU are spent, and each job has its own cap. Every attempt is in
+- **Budget:** no job starts once the campaign's CU are spent, and each job has its own cap for all its attempts together. Every attempt is in
   `results/campaigns/<name>/ledger.jsonl`, with its log beside its results.
 - **Scores:** a token-level score needs the original and the quants in one session, so those stay in one job.
+
+A job can run any task in [`tasks/`](../../tasks/) by its id (`"prompts"`):
+
+| Suite | What happens to the answer |
+|---|---|
+| build | Saved as a page or Blender script, rendered at home in the sandbox |
+| code | Python is run with its test on the Colab VM, which is thrown away, without network. `correct` needs an expected answer; otherwise it is only marked `runs` |
+| reasoning, writing | Published as text. A few have automatic checks (`must`, `must_not` in the catalog); a person judges the rest |
+
+[`jobs/tune.py`](jobs/tune.py) compares server settings on a GPU. Only settings that leave the model's choices alone belong there.
+A tier with a `"draft"` file uses that drafter: it suggests tokens, and the model still decides every one.
 
 llama.cpp is built once per version and GPU type, then listed under `packages` in the campaign:
 

@@ -8,11 +8,12 @@ KLD, so every tier uses the same one) -> build prompts through llama-server -> d
 produced, so a stopped job still returns finished work. No tier starts after `deadline_min`.
 
 spec: {"model", "corpus", "ctx", "chunks", "extra_args": [], "deadline_min", "sampling": {},
-       "slot_ctx", "slots", "gen_min", "prompts": {"name": "file"},
+       "slot_ctx", "slots", "gen_min", "prompts": {task id: {"suite", "prompt", "system", "harness", "expected"}} (from qualms.tasks.load),
+       "draft_args": [] (used by tiers with a "draft": [repo, file]),
        "score": false to skip the token-level score, "gen_ub": server micro-batch (default 2048), "min_vram_gib",
        "tiers": [{"label", "repo", "file" (regex on the full repo path), "todo": [[prompt name, sample number], ...]}]}
 """
-import concurrent.futures as cf, json, os, pathlib, re, shutil, subprocess, sys, threading, time, urllib.request
+import concurrent.futures as cf, json, os, pathlib, re, shutil, subprocess, sys, tempfile, threading, time, urllib.request
 
 T0 = time.time()
 S = json.load(open(sys.argv[1]))
@@ -45,7 +46,20 @@ def fetch(t):
     t1 = time.time()
     paths = [hf_hub_download(t["repo"], f, revision=info.sha, local_dir=f"/content/w/{t['label']}") for f, _ in fs]
     row(tier=t["label"], stage="fetch", repo=t["repo"], revision=info.sha, files=[f for f, _ in fs], gb=round(gb, 2), sec=round(time.time() - t1))
+    if t.get("draft"): t["draft_path"] = hf_hub_download(*t["draft"], local_dir=f"/content/w/{t['label']}")
     return paths[0]
+
+
+def run_code(code, task):
+    """Run a model's Python with its test. This VM is thrown away afterwards; the code gets no network."""
+    with tempfile.TemporaryDirectory() as d:
+        pathlib.Path(d, "a.py").write_text(code + "\n\n" + task.get("harness", ""))
+        try: r = subprocess.run(["unshare", "-n", sys.executable, "a.py"], cwd=d, capture_output=True, text=True, errors="replace", timeout=60, env={"PATH": "/usr/bin:/bin", "HOME": d, "MPLBACKEND": "Agg"})
+        except subprocess.TimeoutExpired: return {"runs": False}, "stopped after 60 s"
+    checks = {"runs": r.returncode == 0}
+    if task.get("expected"):                             # no expected output: running is all we can claim
+        checks["correct"] = checks["runs"] and all(bool(re.search(e[3:], r.stdout)) if e.startswith("re:") else e in r.stdout for e in task["expected"])
+    return checks, (r.stdout + r.stderr)[-2000:]
 
 
 def score(t, m, arm, ref=False):
@@ -62,8 +76,9 @@ def score(t, m, arm, ref=False):
     if rc: say(x[-1500:]); raise RuntimeError(f"{arm} failed")
 
 
-def ask(t, name, prompt, i, stop_at):
-    b = {"messages": [{"role": "user", "content": prompt}], "stream": True, "seed": i + 1,
+def ask(t, name, i, stop_at):
+    task = S["prompts"][name]
+    b = {"messages": [{"role": r, "content": task[k]} for r, k in (("system", "system"), ("user", "prompt")) if task.get(k)], "stream": True, "seed": i + 1,
          "stream_options": {"include_usage": True}, **S["sampling"]}
     d = {"tier": t["label"], "prompt": name, "sample": i, "reasoning": "", "content": "", "finish": None}; t1 = time.time()
     try:
@@ -79,21 +94,28 @@ def ask(t, name, prompt, i, stop_at):
                 d["finish"] = c.get("finish_reason") or d["finish"]
     except Exception as e: d["error"] = repr(e)
     d["sec"] = round(time.time() - t1, 1)
-    p = OUT / "gen" / t["label"]; p.mkdir(parents=True, exist_ok=True); (p / f"{name}-{i}.json").write_text(json.dumps(d))
+    p = OUT / "gen" / t["label"]; p.mkdir(parents=True, exist_ok=True); extra = {}
     k = re.findall(r"```\w*[ \t]*\n(.*?)```", d["content"], re.S)
     page = max(k, key=len) if k else d["content"]
     ext = "py" if re.search(r"^\s*import bpy|^\s*import .*\bbpy\b", page, re.M) else "html"
-    if page.strip(): (p / f"{name}-{i}.{ext}").write_text(page)
+    if task["suite"] == "build":
+        if page.strip(): (p / f"{name}-{i}.{ext}").write_text(page)
+        extra["closed"] = "</html>" in page.lower() if ext == "html" else bool(k)
+    elif task["suite"] == "code" and d["finish"] == "stop":
+        py = re.findall(r"```(?:python|py)[ \t]*\n(.*?)```", d["content"], re.S)
+        if py: extra["checks"], d["test_log"] = run_code(max(py, key=len), task)
+    (p / f"{name}-{i}.json").write_text(json.dumps(d))
     row(tier=t["label"], stage="gen", prompt=name, sample=i, finish=d["finish"], error=d.get("error"), sec=d["sec"],
         tokens=(d.get("usage") or {}).get("completion_tokens"), tps=round((d.get("timings") or {}).get("predicted_per_second") or 0, 1),
-        closed="</html>" in page.lower() if ext == "html" else bool(k))
+        drafted=bool(t.get("draft_path")), **extra)
 
 
 def generate(t, m):
     n = S["slots"]; t1 = time.time()
     srv = subprocess.Popen([str(BIN / "llama-server"), "-m", m, "-c", str(S["slot_ctx"] * n), "-np", str(n), "-ngl", "99", "-fa", "on", "--jinja", "--no-warmup",
                             "-ctk", "f16", "-ctv", "f16", "-b", "2048", "-ub", str(S.get("gen_ub", 2048)),
-                            "--host", "127.0.0.1", "--port", PORT, *EXTRA], stdout=open(OUT / f"server-{t['label']}.log", "w"), stderr=subprocess.STDOUT)
+                            "--host", "127.0.0.1", "--port", PORT, *EXTRA, *S.get("server_args", []),
+                            *(["-md", t["draft_path"], "-ngld", "99", *S.get("draft_args", [])] if t.get("draft_path") else [])], stdout=open(OUT / f"server-{t['label']}.log", "w"), stderr=subprocess.STDOUT)
     stop, box = threading.Event(), [0]; threading.Thread(target=vram_peak, args=(stop, box), daemon=True).start()
     try:
         while True:
@@ -103,7 +125,7 @@ def generate(t, m):
                 if time.time() - t1 > 600: raise RuntimeError("server not ready after 10 minutes")
                 time.sleep(2)
         load = round(time.time() - t1); stop_at = min(time.time() + S["gen_min"] * 60, T0 + (S["deadline_min"] + 10) * 60)
-        jobs = [(k, pathlib.Path(S["prompts"][k]).read_text(), i) for k, i in t["todo"]]
+        jobs = t["todo"]
         with cf.ThreadPoolExecutor(n) as ex: list(ex.map(lambda j: ask(t, *j, stop_at), jobs))
     finally:
         srv.terminate()
@@ -119,7 +141,8 @@ host = {"gpu": sh("nvidia-smi --query-gpu=name,memory.total,driver_version,compu
         "llama_cpp": (BIN / "COMMIT").read_text().strip()}
 (OUT / "host.json").write_text(json.dumps(host, indent=1)); (OUT / "spec.json").write_text(json.dumps(S, indent=1)); say(host)
 (OUT / "prompts").mkdir(exist_ok=True)
-for k, f in S["prompts"].items(): shutil.copy(f, OUT / "prompts" / f"{k}.txt")     # results carry the exact prompts
+for k, p in S["prompts"].items():                                      # results carry the exact prompts
+    (OUT / "prompts" / f"{k}.txt").write_text("\n\n".join(p[x] for x in ("system", "prompt") if p.get(x)))
 vram = int(host["gpu"].split(",")[1].split()[0]) / 1024          # an A100 comes with 40 or 80 GB
 if vram < S.get("min_vram_gib", 0): say(f"needs {S['min_vram_gib']} GiB of VRAM, this GPU has {vram:.0f}"); sys.exit(1)
 bad = 0; pool = cf.ThreadPoolExecutor(1); early = {}   # fetches the next tier while the GPU is busy
