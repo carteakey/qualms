@@ -20,6 +20,8 @@ Opinions are only useful if they are fair, so:
 Ideas borrowed from others are listed in [CREDITS.md](CREDITS.md). The plan for merging the packages below into one framework
 is in [docs/REDESIGN.md](docs/REDESIGN.md).
 
+The full list of tests, their weak spots and what we want to add is in [docs/SUITE.md](docs/SUITE.md).
+
 ## Tasks
 
 All prompts live in [`tasks/`](tasks/), grouped by what they test: `build`, `code`, `reasoning` and `writing`. Titles and
