@@ -68,7 +68,7 @@ def test_stops_at_the_budget_and_gives_up_after_three_failures(camp):
     camp.plan([yes(9.9, samples=0, rc=1)])
     assert camp.run(time.time() + 60, 0) == 0
     assert camp.left() == [] and len(camp.pending()) == 3
-    (camp.dir / "ledger.jsonl").write_text('{"unit": "original", "cu": 0}\n' * 3)
+    (camp.dir / "ledger.jsonl").write_text('{"unit": "original", "cu": 0, "rc": 1}\n' * 3 + '{"unit": "iq3-builds", "cu": 0, "rc": 4}\n' * 3)
     assert [u["id"] for u in camp.pending()] == ["iq3-builds", "q4-builds"]
 
 

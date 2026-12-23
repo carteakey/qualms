@@ -27,7 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RESULTS = pathlib.Path(os.environ.get("QB_RESULTS", ROOT / "results"))
 RUNNER = pathlib.Path(os.environ.get("QB_RUNNER", pathlib.Path(os.environ.get("L3MS_ROOT", "~/repos/l3ms")).expanduser() / "maintenance/colab/run-job.sh"))
-NO_CAPACITY, MAX_ATTEMPTS, MIN_CU = 3, 3, 0.3
+NO_CAPACITY, LOST_CONTACT, MAX_ATTEMPTS, MIN_CU = 3, 4, 3, 0.3
 SETTINGS = ("model", "corpus", "ctx", "chunks", "sampling", "slots", "slot_ctx", "gen_min", "gen_ub", "deadline_min", "extra_args")
 
 
@@ -55,7 +55,7 @@ class Campaign:
         score = u.get("score", False) and not scored >= {t["label"] for t in tiers}
         return (tiers if score else [t for t in tiers if t["todo"]]), score
 
-    def failed(self, uid): return sum(1 for r in self.ledger() if r["unit"] == uid) >= MAX_ATTEMPTS
+    def failed(self, uid): return sum(r["unit"] == uid and r["rc"] != LOST_CONTACT for r in self.ledger()) >= MAX_ATTEMPTS
     def pending(self): return [u for u in self.units.values() if self.todo(u)[0] and not self.failed(u["id"])]
 
     def package(self, gpu):

@@ -1,6 +1,6 @@
 # quantbench: full precision vs quants
 
-Status: **the campaign runner is built and tested against a fake Colab; the Muse pilot is its first real campaign** (2026-12-22).
+Status: **the campaign runner works on Colab; the Muse pilot is its first full campaign** (2026-12-22).
 Prompts are in [`tasks/`](../../tasks/), results go to the [Compare page](../../site/compare/).
 The Colab logins and VM runner live in [l3ms](https://github.com/carteakey/l3ms) (`maintenance/colab/`), which also uses them for fine-tuning.
 
@@ -124,7 +124,7 @@ cd ../.. && python -m qualms.publish results/campaigns/muse-pilot/out <run-id> "
 
 - **Refused:** it tries the next GPU, then the next job, then waits and starts over. Refusals cost nothing.
 - **Interrupted:** builds that came back are kept, and only the missing ones run again. Stop and rerun it at any time.
-- **Failing:** a job is given up after three failed or partial attempts.
+- **Failing:** a job is given up after three failed or partial attempts. A lost connection doesn't count as one.
 - **Budget:** no job starts once the campaign's CU are spent, and each job has its own cap. Every attempt is in
   `results/campaigns/<name>/ledger.jsonl`, with its log beside its results.
 - **Scores:** a token-level score needs the original and the quants in one session, so those stay in one job.

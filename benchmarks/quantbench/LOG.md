@@ -19,7 +19,9 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | Framework test: Muse GSQ-IQ3_XXS, four builds | L4 | Refused 5 times between 21:27 and 21:48. Moved to the `muse-pilot` campaign | 0 |
 | Can we get any GPU? | T4 | Pass: granted in 3 s, 15 GB of VRAM, 2 vCPU, 12 GB of RAM | <0.1 |
 | Can a machine without a GPU build llama.cpp? | CPU, high RAM | Granted in 4 s: 8 vCPU, 50 GB of RAM, no CUDA compiler, so the build installs it | <0.1 |
-| llama.cpp `e5d71b5`, T4 and A100 | CPU, high RAM | Started 22:08, 0.26 CU/h, cap 1 CU | |
+| llama.cpp `e5d71b5`, T4 and A100 | CPU, high RAM | Failed after 4 min: an NVIDIA header package was missing | 0.02 |
+| Same build, packages fixed | CPU, high RAM | Pass: 33 min at 0.26 CU/h, 119 MB package | 0.14 |
+| `smoke` campaign, Qwen3-0.6B | T4 | Pass on the second attempt. The first lost its connection and was retried by itself | 0.03 |
 
 Local renderer test (no Colab): a Blender cube and a Three.js cube both rendered correctly. A script that tried to reach the
 internet and the home folder could do neither, and a page's request to a local network address was blocked.
@@ -45,6 +47,8 @@ agreement. BF16 against itself gave 0 and 100%.
 - An L4 was refused while a T4 was active. Cause not confirmed; run one VM at a time.
 - Connections drop during long jobs. Packing and transfer need retries as much as the job does: the lost build came from
   a single unretried step that also hid its error, so its exact cause is unknown.
+- A CPU machine builds llama.cpp for about a seventh of the L4's cost, but needs CUDA's compiler, headers and a stand-in for the
+  driver library installed first.
 - Port 8080 is already in use on a Colab VM. The model server now uses 18089, and a server that dies is reported at once.
 - Shared libraries and two GPU types instead of three cut the llama.cpp package from 490 MB to 117 MB.
 - G4 capacity is not guaranteed on Pro. Refused requests cost nothing.

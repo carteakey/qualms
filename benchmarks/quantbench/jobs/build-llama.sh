@@ -11,8 +11,9 @@ if ! command -v nvcc >/dev/null; then                           # CPU machines h
   . /etc/os-release; repo="https://developer.download.nvidia.com/compute/cuda/repos/ubuntu${VERSION_ID//./}/x86_64"
   curl -fsSL "$repo/3bf863cc.pub" | gpg --dearmor -o /usr/share/keyrings/cuda.gpg
   echo "deb [signed-by=/usr/share/keyrings/cuda.gpg] $repo /" > /etc/apt/sources.list.d/cuda.list
-  { apt-get update && apt-get install -y --no-install-recommends cuda-nvcc-13-0 cuda-cudart-dev-13-0 libcublas-dev-13-0; } > /content/out/apt.log 2>&1 || { tail -20 /content/out/apt.log; exit 1; }
+  { apt-get update && apt-get install -y --no-install-recommends cuda-nvcc-13-0 cuda-cudart-dev-13-0 libcublas-dev-13-0 cuda-nvml-dev-13-0 cuda-driver-dev-13-0; } > /content/out/apt.log 2>&1 || { tail -20 /content/out/apt.log; exit 1; }
   [ -e /usr/local/cuda ] || ln -s /usr/local/cuda-13.0 /usr/local/cuda
+  ln -sf "$(find /usr/local/cuda-13.0/ -path '*stubs/libcuda.so' | head -1)" /usr/local/cuda/lib64/libcuda.so.1    # the real one comes with the GPU driver
   echo /usr/local/cuda/lib64 > /etc/ld.so.conf.d/cuda-build.conf; ldconfig
 fi
 nvcc --version | tail -1
@@ -26,5 +27,5 @@ mkdir /content/pkg; cp -a build/bin/llama-perplexity build/bin/llama-server buil
 cd /content/pkg; strip --strip-unneeded llama-* *.so* 2>/dev/null || true; echo "$commit" > COMMIT
 mv /content/llama.cpp /content/llama.cpp.built                  # prove the package does not need the build tree
 if ldd llama-server llama-perplexity | grep "not found"; then exit 1; fi
-./llama-server --list-devices
+./llama-server --list-devices || true                            # lists nothing on a CPU machine
 tar -czf /content/out/llama-bin.tgz ./*; ls -la /content/out
