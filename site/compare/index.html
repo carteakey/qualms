@@ -10,7 +10,10 @@ main{max-width:1600px;margin:0 auto;padding:1.25rem clamp(1rem,2.5vw,2rem) 3rem}
 header{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:end;margin-bottom:1rem}header .brand{margin-right:auto}
 label{font-size:.9rem;display:grid;gap:.2rem}select{max-width:min(24rem,88vw)}
 h1{font-size:clamp(1.5rem,3vw,2.4rem);min-height:1.2em;margin:1.25rem 0 1rem}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.many .pair{grid-template-columns:repeat(auto-fill,minmax(min(27rem,100%),1fr))}
+.many .view{height:19rem}.many .side{--c:var(--sheet)}.many .side.ranked{--c:var(--ink)}.many .side.ranked :is(.bar b,.info){color:var(--sheet)}.many .info:empty{display:none}
+.modes{display:flex}.modes button:first-child{border-radius:.5rem 0 0 .5rem}.modes button:last-child{border-radius:0 .5rem .5rem 0;border-left:0}.modes [aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+[hidden]{display:none!important}
 .side{border:3px solid var(--ink);border-radius:.75rem;overflow:hidden;background:var(--c);min-width:0}
 .side.a{--c:var(--a)}.side.b{--c:var(--b)}
 .bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.5rem .75rem}.bar b{font:2rem/1 var(--display);margin-right:auto}
@@ -35,23 +38,21 @@ details{margin-top:1.5rem}summary{cursor:pointer;font-weight:700;font-size:1.15r
 </head>
 <body><main>
 <header><a class="brand" href="../"><svg class="mark" viewBox="0 0 120 92" aria-hidden="true"><circle class="line qa" cx="28" cy="32" r="22"/><circle class="line qb" cx="92" cy="32" r="22"/><path class="line" d="M50 10v76M70 10v76"/><path class="lid" d="M18 32h20M82 32h20"/><circle class="pupil" cx="32" cy="32" r="8"/><circle class="pupil" cx="88" cy="32" r="8"/></svg>qualms</a>
-<label>Run<select id="run"></select></label><label>Task<select id="task"></select></label><button id="next">New pair</button></header>
+<div class="modes"><button id="two" aria-pressed="true">Two at a time</button><button id="many" aria-pressed="false">All versions</button></div><label>Run<select id="run"></select></label><label>Task<select id="task"></select></label><button id="next">New pair</button></header>
 <h1 id="msg" role="status">Loading…</h1>
 <details id="prompt" hidden><summary>Show the prompt</summary><p id="unsure">This run didn’t record its prompt. This is the task’s current text.</p><pre></pre></details>
-<div class="pair">
-<section class="side a" aria-label="Sample A"><div class="bar"><b>A</b><button data-shot="0">Screenshot</button><button data-play="0">Run it</button><button data-full="0">Full screen</button></div><div class="view"></div><div class="info"></div></section>
-<section class="side b" aria-label="Sample B"><div class="bar"><b>B</b><button data-shot="1">Screenshot</button><button data-play="1">Run it</button><button data-full="1">Full screen</button></div><div class="view"></div><div class="info"></div></section>
-</div>
+<div class="pair" id="sides"></div>
 <div class="vote why" id="why"><span>What decided it?</span></div>
+<div class="vote" id="order" hidden><button id="rank">Save ranking</button><button id="again">Start over</button></div>
 <div class="cast"><button data-vote="a">A is better</button><button data-vote="tie">About the same</button><button data-vote="bad">Both fail</button><button data-vote="b">B is better</button></div>
-<details><summary>My votes</summary><p>Votes stay in this browser. Win rate counts a tie as half and leaves out "both fail".</p>
+<details><summary>My votes</summary><p>Votes stay in this browser. Win rate counts a tie as half and leaves out "both fail". A ranking counts as one vote for each pair it settles.</p>
 <div class="scroll"><table><thead><tr><th>Version</th><th>Win rate</th><th>Votes</th><th>Won on</th></tr></thead><tbody id="tally"></tbody></table></div>
 <p><button id="save">Download votes</button> <button id="clear">Clear votes for this run</button></p></details>
 <details id="fid"><summary>How close each version stays to the original</summary><p>Same text, next-word predictions compared with the first version listed. This measures drift from the original, not how good a build is.</p>
 <div class="scroll"><table><thead><tr><th>Version</th><th>Same top word</th><th>KL divergence (lower is closer)</th></tr></thead><tbody></tbody></table></div></details>
 </main>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],views=$$('.view'),infos=$$('.info');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let many=false,order=[];const NTH=['1st','2nd','3rd'],nth=n=>NTH[n]||n+1+'th',letter=i=>String.fromCharCode(65+i);
 const WHY=['Works','Looks','Feel','Detail','Ideas','Writing'],KEY='qualms-votes-v1';
 let run,pair,voted,showing=[0,0],votes=JSON.parse(localStorage.getItem(KEY)||'[]');
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
@@ -60,38 +61,51 @@ let tasks={};const taskName=t=>tasks[t]?.title||t.replaceAll('_',' ');
 // Generated pages run without access to this site. They get an in-memory localStorage so saving a high score does not crash them.
 const SHIM="<script>(()=>{for(const k of['localStorage','sessionStorage']){const m=new Map;Object.defineProperty(window,k,{value:{getItem:x=>m.has(''+x)?m.get(''+x):null,setItem:(x,v)=>{m.set(''+x,''+v)},removeItem:x=>{m.delete(''+x)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})}})()<\/script>";
 async function play(i){const s=pair[i],r=await fetch('../'+s.output);if(!r.ok||s!==pair[i])return;const h=await r.text(),f=el('iframe');if(s!==pair[i])return;
- f.sandbox='allow-scripts allow-pointer-lock';f.title='Sample '+'AB'[i];const at=h.match(/<head[^>]*>/i);f.srcdoc=at?h.replace(at[0],()=>at[0]+SHIM):h.replace(/^\s*(<!doctype[^>]*>)?/i,m=>m+SHIM);
- views[i].replaceChildren(f);f.onload=()=>f.focus()}
-function shot(i){const s=pair[i],v=views[i];if(s.kind==='text'){const p=el('div',s.text||'(empty reply)');p.className='prose';v.replaceChildren(p);return}
+ if(many)pair.forEach((_,j)=>{if(j!==i&&$$('.view')[j].querySelector('iframe'))shot(j)}); // one at a time: several 3D scenes at once can freeze a browser
+ f.sandbox='allow-scripts allow-pointer-lock';f.title='Sample '+letter(i);const at=h.match(/<head[^>]*>/i);f.srcdoc=at?h.replace(at[0],()=>at[0]+SHIM):h.replace(/^\s*(<!doctype[^>]*>)?/i,m=>m+SHIM);
+ $$('.view')[i].replaceChildren(f);f.onload=()=>f.focus()}
+function shot(i){const s=pair[i],v=$$('.view')[i];if(s.kind==='text'){const p=el('div',s.text||'(empty reply)');p.className='prose';v.replaceChildren(p);return}
  if(!s.shots.length){const p=el('div',s.output?'No screenshot. Use “Run it”.':'Nothing to show: no usable output.');p.className='empty';v.replaceChildren(p);return}
- const m=el('img');m.src='../'+s.shots[showing[i]%s.shots.length];m.alt=`Sample ${'AB'[i]}, screenshot ${showing[i]%s.shots.length+1} of ${s.shots.length}`;v.replaceChildren(m)}
+ const m=el('img');m.src='../'+s.shots[showing[i]%s.shots.length];m.alt=`Sample ${letter(i)}, screenshot ${showing[i]%s.shots.length+1} of ${s.shots.length}`;v.replaceChildren(m)}
 // Full screen starts the build if it is not running yet. A running one keeps going. Phones without the API get a full-page view.
 function full(i){const s=$$('.side')[i];if(document.fullscreenElement){document.exitFullscreen();return}
  if(s.requestFullscreen)s.requestFullscreen().catch(e=>{$('#msg').textContent='Full screen was refused: '+e.message});else{const on=s.classList.toggle('full');fullLabels();if(!on)return}
- if(pair[i].output&&!views[i].querySelector('iframe'))play(i);else views[i].querySelector('iframe')?.focus()}
+ if(pair[i].output&&!$$('.view')[i].querySelector('iframe'))play(i);else $$('.view')[i].querySelector('iframe')?.focus()}
+function sides(){$('#sides').replaceChildren(...pair.map((_,i)=>{const s=el('section'),bar=el('div'),v=el('div'),n=el('div');s.className='side '+(many?'':'ab'[i]);s.setAttribute('aria-label','Sample '+letter(i));bar.className='bar';v.className='view';n.className='info';bar.append(el('b',letter(i)));
+ for(const [k,x] of [...(many?[['rank','Rank']]:[]),['shot','Screenshot'],['play','Run it'],['full','Full screen']]){const b=el('button',x);b.dataset[k]=i;bar.append(b)}s.append(bar,v,n);return s}))}
+function ranks(){$$('.side').forEach((s,i)=>{const at=order.indexOf(i);s.classList.toggle('ranked',at>=0);const b=$(`[data-rank="${i}"]`);b.textContent=at<0?'Rank':nth(at);b.disabled=voted});$('#rank').disabled=$('#again').disabled=voted||!order.length}
 function fullLabels(){$$('.side').forEach((s,i)=>{$(`[data-full="${i}"]`).textContent=s===document.fullscreenElement||s.classList.contains('full')?'Exit full screen':'Full screen'})}
 document.addEventListener('fullscreenchange',fullLabels);
 function deal(){const t=$('#task').value,by={};for(const s of run.samples)if(!t||s.task===t)(by[s.task]??={},by[s.task][s.model]??=[]).push(s);
  const ok=Object.values(by).filter(m=>Object.keys(m).length>1&&Object.values(m).flat().some(s=>s.kind==='text'||s.output||s.shots.length));if(!ok.length){$('#msg').textContent='This run has only one version for that task.';return}
  const pick=a=>a[Math.floor(Math.random()*a.length)],m=pick(ok),k=Object.keys(m),x=k.splice(Math.floor(Math.random()*k.length),1)[0],y=pick(k);
- pair=[pick(m[x]),pick(m[y])];voted=false;document.body.classList.remove('open');showing=[2,2];infos.forEach(n=>n.replaceChildren());$$('#why input').forEach(c=>c.checked=false);$$('[data-vote]').forEach(b=>b.disabled=false);
- $('#msg').textContent=taskName(pair[0].task)+': which one would you keep?';
+ const mix=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+ pair=many?mix(Object.values(m).flat()):[pick(m[x]),pick(m[y])];voted=false;order=[];sides();document.body.classList.remove('open');showing=pair.map(()=>2);$$('#why input').forEach(c=>c.checked=false);$$('[data-vote]').forEach(b=>b.disabled=false);
+ $('#msg').textContent=taskName(pair[0].task)+(many?': put them in order, best first':': which one would you keep?');
+ $('.cast').hidden=many;$('#order').hidden=!many;if(many)ranks();
  const ask=tasks[pair[0].task]?.prompt;$('#prompt').hidden=!ask;$('#prompt pre').textContent=ask||'';$('#unsure').hidden=pair.every(s=>s.prompt_sha);
- const live=pair.some(s=>s.output&&!s.shots.length); // one side has no picture: run both, so that does not give it away
- [0,1].forEach(i=>{live&&pair[i].output?play(i):shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=live||pair[i].shots.length<1;$(`[data-full="${i}"]`).hidden=!pair[i].output&&!pair[i].shots.length&&pair[i].kind!=='text'})}
+ const live=!many&&pair.some(s=>s.output&&!s.shots.length); // one side has no picture: run both, so that does not give it away
+ pair.forEach((_,i)=>{live&&pair[i].output?play(i):shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=live||pair[i].shots.length<1;$(`[data-full="${i}"]`).hidden=!pair[i].output&&!pair[i].shots.length&&pair[i].kind!=='text'})}
 function reveal(){document.body.classList.add('open');pair.forEach((s,i)=>{const m=run.models[s.model],n=[s.tokens&&s.tokens.toLocaleString()+' tokens',s.sec&&Math.round(s.sec)+' s',s.tps&&Math.round(s.tps)+' t/s',s.finish&&s.finish!=='stop'&&'ended: '+s.finish,...Object.entries(s.checks).filter(c=>!c[1]).map(c=>'failed check: '+c[0].replaceAll('_',' '))].filter(Boolean);
- infos[i].replaceChildren(el('strong',m.name),el('div',m.stack),el('div',n.join(' · ')))})}
+ $$('.info')[i].replaceChildren(el('strong',m.name),el('div',m.stack),el('div',n.join(' · ')))})}
 function tally(){const t={};for(const id in run.models)t[id]={w:0,n:0,why:{}};
  for(const v of votes)if(v.run===run.id&&v.vote!=='bad'&&t[v.a_model]&&t[v.b_model])for(const s of'ab'){const r=t[v[s+'_model']];r.n++;r.w+=v.vote==='tie'?.5:+(v.vote===s);if(v.vote===s)v.why.forEach(w=>r.why[w]=(r.why[w]||0)+1)}
  $('#tally').replaceChildren(...Object.entries(t).sort((x,y)=>y[1].w/(y[1].n||1)-x[1].w/(x[1].n||1)).map(([id,r])=>{const tr=el('tr');tr.append(el('td',run.models[id].name),el('td',r.n?Math.round(100*r.w/r.n)+'%':'–'),el('td',r.n),el('td',Object.entries(r.why).sort((a,b)=>b[1]-a[1]).map(([w,c])=>`${w} ${c}`).join(', ')));return tr}))}
 function fidelity(){const f=run.fidelity.filter(x=>x.kld_mean!=null);$('#fid').hidden=!f.length;
  $('#fid tbody').replaceChildren(...f.map(x=>{const tr=el('tr');tr.append(el('td',run.models[x.tier].name),el('td',x.top1_agree.toFixed(1)+'%'),el('td',Math.abs(x.kld_mean).toFixed(3)));return tr}))}
+function cast(a,b,vote,why,extra){votes.push({run:run.id,task:a.task,a:a.id,b:b.id,a_model:a.model,b_model:b.model,vote,why,at:new Date().toISOString(),...extra})}
+// A ranking becomes one vote per pair: each ranked build beats those ranked after it and those left out. Same version twice settles nothing.
+function saveRanking(){const id=Date.now(),why=$$('#why input:checked').map(c=>c.value),rest=pair.map((_,i)=>i).filter(i=>!order.includes(i));voted=true;
+ order.forEach((w,at)=>[...order.slice(at+1),...rest].forEach(l=>{if(pair[w].model!==pair[l].model)cast(pair[w],pair[l],'a',at?[]:why,{ranking:id})}));
+ store();reveal();ranks();$('#msg').textContent=`Your favorite is ${letter(order[0])}. Names are below each build.`}
+function mode(on){many=on;document.body.classList.toggle('many',on);$('#two').setAttribute('aria-pressed',!on);$('#many').setAttribute('aria-pressed',on);$('#next').textContent=on?'New task':'New pair'}
 function store(){localStorage.setItem(KEY,JSON.stringify(votes));tally()}
-document.addEventListener('click',e=>{const d=e.target.dataset;if(d.play)play(+d.play);if(d.full&&pair)full(+d.full);if(d.shot){showing[+d.shot]++;shot(+d.shot)}
- if(d.vote&&pair&&!voted){voted=true;votes.push({run:run.id,task:pair[0].task,a:pair[0].id,b:pair[1].id,a_model:pair[0].model,b_model:pair[1].model,vote:d.vote,why:$$('#why input:checked').map(c=>c.value),at:new Date().toISOString()});store();reveal();$$('[data-vote]').forEach(b=>b.disabled=true);$('#msg').textContent={a:'You kept A.',b:'You kept B.',tie:'About the same.',bad:'Both fail.'}[d.vote]+' Names are below each build.'}});
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.play)play(+d.play);if(d.full&&pair)full(+d.full);if(d.rank&&!voted){const i=+d.rank;order=order.includes(i)?order.filter(x=>x!==i):[...order,i];ranks()}if(d.shot){showing[+d.shot]++;shot(+d.shot)}
+ if(d.vote&&pair&&!voted){voted=true;cast(pair[0],pair[1],d.vote,$$('#why input:checked').map(c=>c.value));store();reveal();$$('[data-vote]').forEach(b=>b.disabled=true);$('#msg').textContent={a:'You kept A.',b:'You kept B.',tie:'About the same.',bad:'Both fail.'}[d.vote]+' Names are below each build.'}});
+$('#rank').onclick=saveRanking;$('#again').onclick=()=>{order=[];ranks()};$('#two').onclick=()=>{mode(false);deal()};$('#many').onclick=()=>{mode(true);deal()};
 $('#next').onclick=deal;$('#task').onchange=deal;$('#run').onchange=()=>open_($('#run').value);
 $('#clear').onclick=()=>{if(confirm('Clear your votes for this run?')){votes=votes.filter(v=>v.run!==run.id);store()}};
 $('#save').onclick=()=>{const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify(votes,null,1)],{type:'application/json'}));a.href=u;a.download='qualms-votes.json';a.click();URL.revokeObjectURL(u)};
 async function open_(id){run=await(await fetch(`../data/${id}.json`)).json();$('#run').value=id;const all=el('option','All tasks');all.value='';$('#task').replaceChildren(all,...[...new Set(run.samples.map(s=>s.task))].map(t=>{const o=el('option',taskName(t));o.value=t;return o}));tally();fidelity();$('#prompt').hidden=true;deal()}
-Promise.all(['index','tasks'].map(f=>fetch(`../data/${f}.json`).then(r=>r.json()))).then(([x,t])=>{tasks=t;$('#run').replaceChildren(...x.map(r=>{const o=el('option',r.title);o.value=r.id;return o}));const want=new URLSearchParams(location.search).get('run');return open_(x.some(r=>r.id===want)?want:x[0].id)}).catch(e=>{$('#msg').textContent='Could not load the runs: '+e.message})
+Promise.all(['index','tasks'].map(f=>fetch(`../data/${f}.json`).then(r=>r.json()))).then(([x,t])=>{tasks=t;$('#run').replaceChildren(...x.map(r=>{const o=el('option',r.title);o.value=r.id;return o}));const q=new URLSearchParams(location.search),want=q.get('run');mode(q.get('view')==='all');return open_(x.some(r=>r.id===want)?want:x[0].id)}).catch(e=>{$('#msg').textContent='Could not load the runs: '+e.message})
 </script></body></html>
