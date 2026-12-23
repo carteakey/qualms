@@ -85,6 +85,8 @@ setting ran once. The first `iq3-text` job runs without it; any later attempt us
 
 **Next**
 
+0. `iq2-builds` (approved 2026-12-23): the four builds with GSQ IQ2_S on a T4, 4 at a time with the drafter, cap 3 CU. G4, A100 and L4 were
+   refused more than 80 times in a row between 04:43 and 11:25, and IQ2_S against IQ3_XXS gives the first pair to compare.
 1. Campaign until 14:30 on 2026-12-23: L4, G4 or A100 for builds and the full-size run, a T4 for the 22 short tasks (cap 2 CU).
 2. Publish on the Compare page once a second Muse version is there to compare with.
 

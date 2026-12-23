@@ -44,7 +44,8 @@ def camp(tmp_path, monkeypatch):
     found.loader.exec_module(mod)
     spec = json.loads((QB / "campaigns" / "muse-pilot.json").read_text())
     spec |= {"packages": dict.fromkeys(("T4", "L4", "G4", "A100"), str(tmp_path / "bin.tgz")), "budget_cu": 10, "spent_before": 0}
-    spec["units"] = spec["units"][:3]
+    units = {u["id"]: u for u in spec["units"]}
+    spec["units"] = [units[k] for k in ("original", "iq3-builds", "q4-builds")]
     for u, gpus in zip(spec["units"], (["G4", "A100"], ["T4", "L4"], ["L4", "G4"]), strict=True):
         u["gpus"] = gpus
     (tmp_path / "test.json").write_text(json.dumps(spec))
