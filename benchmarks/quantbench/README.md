@@ -66,7 +66,7 @@ builds per model. Later rounds are quants only.
 | Run | Machine |
 |---|---|
 | Originals (Muse BF16, Qwen4 BF16) and all of NemoChonk | G4: they do not fit in 24 GB |
-| Quants that fit in 24 GB | 4070 when free (no CU), otherwise L4 or G4, whichever gives more tokens per CU |
+| Quants that fit in 24 GB | L4 or G4, whichever gives more tokens per CU. The 4070 only as a fallback |
 
 By memory bandwidth the G4 should give about 1.4x more tokens per CU than the L4 (about 1,600 vs 300 GB/s, 10 vs 2.7 CU/h),
 but small quants may not use all of it. Measure it: run Muse IQ3_XXS on both and record tokens per CU.
@@ -93,7 +93,7 @@ Three samples show large differences only. A small gap in build quality is an im
    - [ ] Muse BF16 on a G4: record the real CU/h, RAM and disk. Queued, no G4 free so far.
 2. **Muse tiers** in the same session, one sample per prompt.
 3. **Qwen4**, then **Inkling**, then **NemoChonk**, with the settings the pilot supports.
-4. **Three samples** for the tiers worth a closer look, plus the served profiles on the 4070.
+4. **Three samples** for the tiers worth a closer look. The served profiles on the 4070 are optional and come last.
 5. **Compare page** on the qualms site (covers part of #9). [x] Blind pairs, reveal, vote tally and a token-level table.
    [ ] Intervals, and picking two tiers by hand.
 
@@ -110,7 +110,7 @@ Run one VM at a time. If no G4 is available, Muse fits an 80 GB A100 and Qwen4 n
 
 ## How to run
 
-Colab is the main place to run; the 4070 is for trying things out. Work is split into a **campaign**: a file in
+Everything runs on Colab. The 4070 is a fallback, because the served models already need it. Only rendering happens at home. Work is split into a **campaign**: a file in
 [`campaigns/`](campaigns/) that lists small jobs, the GPUs each may use, and a CU budget.
 
 ```bash
@@ -125,9 +125,20 @@ cd ../.. && python -m qualms.publish results/campaigns/muse-pilot/out <run-id> "
 - **Refused:** it tries the next GPU, then the next job, then waits and starts over. Refusals cost nothing.
 - **Interrupted:** builds that came back are kept, and only the missing ones run again. Stop and rerun it at any time.
 - **Failing:** a job is given up after three failed or partial attempts. A lost connection doesn't count as one.
-- **Budget:** no job starts once the campaign's CU are spent, and each job has its own cap. Every attempt is in
+- **Budget:** no job starts once the campaign's CU are spent, and each job has its own cap for all its attempts together. Every attempt is in
   `results/campaigns/<name>/ledger.jsonl`, with its log beside its results.
 - **Scores:** a token-level score needs the original and the quants in one session, so those stay in one job.
+
+A job can run any task in [`tasks/`](../../tasks/) by its id (`"prompts"`):
+
+| Suite | What happens to the answer |
+|---|---|
+| build | Saved as a page or Blender script, rendered at home in the sandbox |
+| code | Python is run with its test on the Colab VM, which is thrown away, without network. `correct` needs an expected answer; otherwise it is only marked `runs` |
+| reasoning, writing | Published as text. A few have automatic checks (`must`, `must_not` in the catalog); a person judges the rest |
+
+[`jobs/tune.py`](jobs/tune.py) compares server settings on a GPU. Only settings that leave the model's choices alone belong there.
+A tier with a `"draft"` file uses that drafter: it suggests tokens, and the model still decides every one.
 
 llama.cpp is built once per version and GPU type, then listed under `packages` in the campaign:
 

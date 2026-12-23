@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .tasks import catalog
+from .tasks import catalog, check_text
 
 SCHEMA = 1
 Json = dict[str, Any]
@@ -65,13 +65,14 @@ def from_quantbench(out: Path, url: str, meta: Json) -> Json:
     lines = (out / "rows.jsonl").read_text(encoding="utf-8").splitlines()
     rows = [json.loads(line) for line in lines if line]
     tasks = catalog()
+    drafted = {r["tier"] for r in rows if r.get("drafted")}
     files = {r["tier"]: r for r in rows if r["stage"] == "fetch"}
     models = {
         t["label"]: {
             "name": f"{spec['model']} {t['label']}",
             "stack": "llama.cpp {}, f16 KV, {}".format(
                 hosts.get(t["label"], host)["llama_cpp"][:7], hosts.get(t["label"], host)["gpu"].split(",")[0]
-            ),
+            ) + (", with drafter" if t["label"] in drafted else ""),
             "repo": t["repo"],
             "revision": files.get(t["label"], {}).get("revision"),
             "gb": files.get(t["label"], {}).get("gb"),
@@ -83,24 +84,30 @@ def from_quantbench(out: Path, url: str, meta: Json) -> Json:
         stem = f"gen/{r['tier']}/{r['prompt']}-{r['sample']}"
         page, rendered = out / f"{stem}.html", out / f"{stem}.render.json"
         prompt = (out / "prompts" / f"{r['prompt']}.txt").read_bytes()
-        kind = "web" if page.is_file() else "image"
+        suite = tasks[r["prompt"]]["suite"]
+        kind = "text" if suite != "build" else "web" if page.is_file() else "image"
+        text = _load(out / f"{stem}.json")["content"] if kind == "text" else None
+        checks = {"closed": bool(r["closed"])} if "closed" in r else {}
+        checks |= r.get("checks") or {}
+        checks |= check_text(tasks[r["prompt"]], text) if text is not None else {}
+        checks |= {"renders": _load(rendered)["ok"]} if rendered.is_file() else {}
         samples.append({
             "id": f"{r['tier']}/{r['prompt']}-{r['sample']}",
             "model": r["tier"],
             "task": r["prompt"],
-            "suite": tasks[r["prompt"]]["suite"],
+            "suite": suite,
             "n": r["sample"],
             "prompt_sha": hashlib.sha256(prompt).hexdigest()[:12],
             "kind": kind,
             "output": f"{url}/{stem}.html" if kind == "web" else None,
             "shots": _shots(out, stem, url),
-            "text": None,
+            "text": text,
             "tokens": r.get("tokens"),
             "sec": r.get("sec"),
             "tps": r.get("tps"),
             "finish": r.get("finish"),
             "error": r.get("error"),
-            "checks": {"closed": bool(r.get("closed")), **({"renders": _load(rendered)["ok"]} if rendered.is_file() else {})},
+            "checks": checks,
         })
     keys = ("tier", "arm", "ppl", "kld_mean", "kld_p99", "top1_agree")
     fidelity = [{k: r.get(k) for k in keys} for r in rows if r["stage"] in ("ref", "kld") and not r["rc"]]

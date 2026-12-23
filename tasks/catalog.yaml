@@ -1,5 +1,6 @@
 # Titles and credits. A task is a file in tasks/<suite>/; its id is the file name without the ending.
 # Files are never edited once a result uses them: the prompt's hash is part of each result. Add a new task instead.
+# `must` and `must_not` are patterns a text answer is checked against. Without them a person judges it.
 # `credit` names whoever the idea came from. "unknown" means we still need to find out.
 build:
   voxel_castle: {title: Voxel castle, credit: unknown}
@@ -36,11 +37,11 @@ reasoning:
   vegetarian_wolf: {title: Vegetarian wolf, credit: unknown}
   monty_fall: {title: Monty Fall, credit: unknown}
   sally_sisters: {title: Sally's sisters, credit: unknown}
-  lipogram_no_e: {title: No letter E, credit: unknown}
+  lipogram_no_e: {title: No letter E, credit: unknown, must_not: '[eE]'}
   modular_arithmetic_7_2026: {title: 7 to the 2026, credit: unknown}
-  python_closure_binding: {title: Python closures, credit: unknown}
+  python_closure_binding: {title: Python closures, credit: unknown, must: '\[13, ?13, ?13, ?13\]'}
   freezer_spoon_physics: {title: Freezer spoon, credit: unknown}
 writing:
-  prose_specdec: {title: "Prose: speculative decoding", credit: qualms, system: voice_rules}
-  prose_ttl: {title: "Prose: pinned model", credit: qualms, system: voice_rules}
-  prose_backup: {title: "Prose: silent backups", credit: qualms, system: voice_rules}
+  prose_specdec: {title: "Prose: speculative decoding", credit: qualms, system: voice_rules, must_not: '—'}
+  prose_ttl: {title: "Prose: pinned model", credit: qualms, system: voice_rules, must_not: '—'}
+  prose_backup: {title: "Prose: silent backups", credit: qualms, system: voice_rules, must_not: '—'}

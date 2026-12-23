@@ -3,10 +3,10 @@
  "corpus": "corpus.txt",
  "ctx": 1024,
  "chunks": 2,
- "prompts": {
-  "voxel_castle": "build/voxel_castle.txt",
-  "blender_lighthouse": "build/blender_lighthouse.txt"
- },
+ "prompts": [
+  "voxel_castle",
+  "blender_lighthouse"
+ ],
  "sampling": {
   "temperature": 0.7,
   "max_tokens": 1500

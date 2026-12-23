@@ -23,12 +23,15 @@ import tarfile
 import tempfile
 import time
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from qualms.tasks import load
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RESULTS = pathlib.Path(os.environ.get("QB_RESULTS", ROOT / "results"))
 RUNNER = pathlib.Path(os.environ.get("QB_RUNNER", pathlib.Path(os.environ.get("L3MS_ROOT", "~/repos/l3ms")).expanduser() / "maintenance/colab/run-job.sh"))
 NO_CAPACITY, LOST_CONTACT, MAX_ATTEMPTS, MIN_CU = 3, 4, 3, 0.3
-SETTINGS = ("model", "corpus", "ctx", "chunks", "sampling", "slots", "slot_ctx", "gen_min", "gen_ub", "deadline_min", "extra_args")
+SETTINGS = ("model", "corpus", "ctx", "chunks", "sampling", "slots", "slot_ctx", "gen_min", "gen_ub", "deadline_min", "extra_args", "server_args", "draft_args")
 
 
 def lines(path):
@@ -51,11 +54,12 @@ class Campaign:
         rows = self.rows(u["id"])
         have = {(r["tier"], r["prompt"], r["sample"]) for r in rows if r["stage"] == "gen" and r["finish"] in ("stop", "length")}
         scored = {r["tier"] for r in rows if r["stage"] == "kld" and not r["rc"]}
-        tiers = [{**t, "todo": [[p, i] for i in range(t.get("n", 0)) for p in self.spec["prompts"] if (t["label"], p, i) not in have]} for t in u["tiers"]]
+        tiers = [{**t, "todo": [[p, i] for i in range(t.get("n", 0)) for p in u.get("prompts", self.spec["prompts"]) if (t["label"], p, i) not in have]} for t in u["tiers"]]
         score = u.get("score", False) and not scored >= {t["label"] for t in tiers}
         return (tiers if score else [t for t in tiers if t["todo"]]), score
 
-    def failed(self, uid): return sum(r["unit"] == uid and r["rc"] != LOST_CONTACT for r in self.ledger()) >= MAX_ATTEMPTS
+    def left(self, u): return u["max_cu"] - sum(r["cu"] for r in self.ledger() if r["unit"] == u["id"])     # one cap for all attempts
+    def failed(self, uid): return self.left(self.units[uid]) < MIN_CU or sum(r["unit"] == uid and r["rc"] != LOST_CONTACT for r in self.ledger()) >= MAX_ATTEMPTS
     def pending(self): return [u for u in self.units.values() if self.todo(u)[0] and not self.failed(u["id"])]
 
     def package(self, gpu):
@@ -66,12 +70,11 @@ class Campaign:
         tiers, score = self.todo(u)
         spec = {k: self.spec[k] for k in SETTINGS if k in self.spec}
         spec |= self.spec.get("gpu_settings", {}).get(gpu, {}) | u.get("settings", {})
-        spec |= {"score": score, "tiers": tiers, "prompts": {k: f"tasks/{v}" for k, v in self.spec["prompts"].items()}}
+        spec |= {"score": score, "tiers": tiers, "prompts": {k: load(k) for t in tiers for k, _ in t["todo"]}}
         with tempfile.TemporaryDirectory() as tmp, tarfile.open(dest, "w:gz") as tar:
             f = pathlib.Path(tmp, "spec.json"); f.write_text(json.dumps(spec, indent=1))
             tar.add(f, "spec.json"); tar.add(HERE / "jobs/quant_tiers.py", "quant_tiers.py"); tar.add(HERE / spec["corpus"], spec["corpus"])
             tar.add(self.package(gpu), "llama-bin.tgz")
-            for v in self.spec["prompts"].values(): tar.add(ROOT / "tasks" / v, f"tasks/{v}")
         return spec
 
     def attempt(self, u, gpu, cap):
@@ -101,7 +104,7 @@ class Campaign:
             ran, options, refused = False, 0, set()
             for u in todo:
                 for gpu in u["gpus"]:
-                    cap = min(u["max_cu"], self.spec["budget_cu"] - self.spent())
+                    cap = min(self.left(u), self.spec["budget_cu"] - self.spent())
                     if time.time() >= until: print("time is up"); return 0
                     if cap < MIN_CU: print(f"budget spent: {self.spent():.2f} of {self.spec['budget_cu']} CU"); return 0
                     if not self.package(gpu): continue
@@ -119,7 +122,7 @@ class Campaign:
         for k, u in self.units.items():
             tiers, score = self.todo(u); left = sum(len(t["todo"]) for t in tiers)
             state = "done" if not tiers else "gave up" if self.failed(k) else "to do"
-            print(f"{state:8} {k:16} {'/'.join(u['gpus']):10} {left} builds left{', score left' if score else ''}")
+            print(f"{state:8} {k:16} {'/'.join(u['gpus']):10} {left} samples left{', score left' if score else ''}")
         print(f"{self.spent():.2f} of {self.spec['budget_cu']} CU used")
 
     def collect(self):
@@ -133,11 +136,9 @@ class Campaign:
                     if r.get("finish") == "wall_limit" and key in keep: continue     # shown only if no attempt finished
                     keep[key] = r
                     if r["stage"] == "gen": hosts[r["tier"]] = host
-                    for f in a.glob(f"gen/{r['tier']}/{r['prompt']}-{r['sample']}.*") if r["stage"] == "gen" else ():
+                    for f in [*a.glob(f"gen/{r['tier']}/{r['prompt']}-{r['sample']}.*"), a / f"prompts/{r['prompt']}.txt"] if r["stage"] == "gen" else ():
                         d = out / f.relative_to(a); d.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, d)
         if not hosts: sys.exit("nothing finished yet")
-        (out / "prompts").mkdir(exist_ok=True)
-        for k, v in self.spec["prompts"].items(): shutil.copy(ROOT / "tasks" / v, out / "prompts" / f"{k}.txt")
         made = {t["label"]: t for u in self.units.values() for t in u["tiers"] if t["label"] in hosts}
         (out / "rows.jsonl").write_text("".join(json.dumps(r) + "\n" for r in keep.values()), encoding="utf-8")
         (out / "spec.json").write_text(json.dumps({"model": self.spec["model"], "sampling": self.spec["sampling"], "tiers": list(made.values())}, indent=1), encoding="utf-8")
