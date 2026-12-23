@@ -13,9 +13,10 @@ from qualms.site import build
 def _job(tmp: Path) -> Path:
     out = tmp / "out"
     (out / "gen" / "BF16").mkdir(parents=True)
-    (tmp / "castle.txt").write_text("Build a castle")
+    (out / "prompts").mkdir()
+    (out / "prompts" / "voxel_castle.txt").write_text("Build a castle")
     tiers = [{"label": "BF16", "repo": "org/m"}, {"label": "Q4", "repo": "org/m"}]
-    (out / "spec.json").write_text(json.dumps({"model": "M", "prompts": {"voxel_castle": "castle.txt"}, "tiers": tiers}))
+    (out / "spec.json").write_text(json.dumps({"model": "M", "tiers": tiers}))
     (out / "host.json").write_text(json.dumps({"gpu": "NVIDIA L4, 23034 MiB", "llama_cpp": "e5d71b5898c7"}))
     rows = [
         {"tier": "BF16", "stage": "fetch", "revision": "abc", "gb": 1.2},
@@ -32,7 +33,7 @@ def _job(tmp: Path) -> Path:
 
 
 def test_quantbench_keeps_failures_and_drops_failed_scores(tmp_path: Path) -> None:
-    run = from_quantbench(_job(tmp_path), tmp_path, "x", {"id": "r", "title": "R", "date": "2026-12-22"})
+    run = from_quantbench(_job(tmp_path), "x", {"id": "r", "title": "R", "date": "2026-12-22"})
     assert problems(run) == []
     assert [s["error"] for s in run["samples"]] == [None, "boom"]
     assert run["samples"][0]["output"] == "x/gen/BF16/voxel_castle-0.html"
@@ -44,7 +45,7 @@ def test_quantbench_keeps_failures_and_drops_failed_scores(tmp_path: Path) -> No
 
 
 def test_problems_reports_duplicates_and_missing_files(tmp_path: Path) -> None:
-    run = from_quantbench(_job(tmp_path), tmp_path, "x", {"id": "r", "title": "R", "date": "2026-12-22"})
+    run = from_quantbench(_job(tmp_path), "x", {"id": "r", "title": "R", "date": "2026-12-22"})
     run["samples"].append(run["samples"][0])
     found = problems(run, tmp_path)
     assert any("duplicate" in p for p in found) and any("missing file" in p for p in found)
@@ -64,9 +65,6 @@ def test_site_refuses_to_replace_an_unrelated_folder(tmp_path: Path) -> None:
 
 def test_publish_copies_builds_and_refuses_to_overwrite(tmp_path: Path) -> None:
     out, site = _job(tmp_path), tmp_path / "site"
-    spec = json.loads((out / "spec.json").read_text())
-    spec["prompts"]["voxel_castle"] = "voxelbench/prompts/voxel_medieval_castle.txt"
-    (out / "spec.json").write_text(json.dumps(spec))
     with pytest.raises(SystemExit, match="missing title"):
         publish(out, site, "r", "", "2026-12-22")
     assert not (site / "runs/r").exists()

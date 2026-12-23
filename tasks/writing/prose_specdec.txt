@@ -1,0 +1,1 @@
+Write a blog section arguing that, for MoE models on a 12 GB GPU, speculative decoding mattered more than squeezing quants. Use a plausible example with numbers.

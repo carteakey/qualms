@@ -11,15 +11,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .tasks import catalog
+
 SCHEMA = 1
-SUITES = {
-    "game_spec": "build",
-    "game_open": "build",
-    "voxel_castle": "build",
-    "cyberpunk_train": "build",
-    "mario_detailed": "build",
-    "blender_lighthouse": "build",
-}
 Json = dict[str, Any]
 
 
@@ -64,11 +58,12 @@ def from_l3msbench(raw: Path, published: Path, url: str, meta: Json) -> Json:
     return {"schema": SCHEMA, **meta, "samples": samples, "fidelity": []}
 
 
-def from_quantbench(out: Path, prompts: Path, url: str, meta: Json) -> Json:
-    """Convert a quantbench job's output folder. `prompts` is the folder its spec paths are relative to."""
+def from_quantbench(out: Path, url: str, meta: Json) -> Json:
+    """Convert a quantbench job's output folder, which holds a copy of the prompts it used."""
     spec, host = _load(out / "spec.json"), _load(out / "host.json")
     lines = (out / "rows.jsonl").read_text(encoding="utf-8").splitlines()
     rows = [json.loads(line) for line in lines if line]
+    tasks = catalog()
     files = {r["tier"]: r for r in rows if r["stage"] == "fetch"}
     models = {
         t["label"]: {
@@ -84,13 +79,13 @@ def from_quantbench(out: Path, prompts: Path, url: str, meta: Json) -> Json:
     for r in (r for r in rows if r["stage"] == "gen"):
         stem = f"gen/{r['tier']}/{r['prompt']}-{r['sample']}"
         page, rendered = out / f"{stem}.html", out / f"{stem}.render.json"
-        prompt = (prompts / spec["prompts"][r["prompt"]]).read_bytes()
+        prompt = (out / "prompts" / f"{r['prompt']}.txt").read_bytes()
         kind = "web" if page.is_file() else "image"
         samples.append({
             "id": f"{r['tier']}/{r['prompt']}-{r['sample']}",
             "model": r["tier"],
             "task": r["prompt"],
-            "suite": SUITES.get(r["prompt"], "build"),
+            "suite": tasks[r["prompt"]]["suite"],
             "n": r["sample"],
             "prompt_sha": hashlib.sha256(prompt).hexdigest()[:12],
             "kind": kind,

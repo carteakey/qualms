@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from .records import problems
+from .tasks import catalog
 
 ROOT = Path(__file__).resolve().parent.parent
 PARTS = {
@@ -31,6 +32,7 @@ def build(out: Path) -> list[str]:
     index = [{k: r[k] for k in ("id", "title", "date", "machine")} for r in runs]
     index.sort(key=lambda r: r["date"], reverse=True)
     (out / "data" / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    (out / "data" / "tasks.json").write_text(json.dumps(catalog()), encoding="utf-8")
     return [f"{r['id']}: {p}" for r in runs for p in problems(r, out)]
 
 

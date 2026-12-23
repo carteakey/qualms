@@ -1,0 +1,9 @@
+name: "Vibe Coding"
+description: "Visual tkinter apps testing physics simulation, animation, and interactivity"
+eval_type: human
+prompts:
+  - build/bouncing_balls.txt
+  - build/rotating_wireframe_cube.txt
+  - build/double_pendulum.txt
+  - build/particle_fireworks.txt
+  - build/conways_game_of_life.txt

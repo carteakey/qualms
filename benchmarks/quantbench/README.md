@@ -1,6 +1,7 @@
 # quantbench: full precision vs quants
 
-Status: **stage 1 in progress** (2026-12-22). Specs, jobs, prompts, results and the comparison page live here.
+Status: **waiting for a G4 to run the Muse pilot** (2026-12-22). Everything before and after that run is built.
+Prompts are in [`tasks/`](../../tasks/), results go to the [Compare page](../../site/compare/).
 The Colab logins and VM runner live in [l3ms](https://github.com/carteakey/l3ms) (`maintenance/colab/`), which also uses them for fine-tuning.
 
 Every run, its cost and what it taught us: [LOG.md](LOG.md).
@@ -78,7 +79,7 @@ Token-level scores for one model all come from the same GPU as its reference.
 2. **Build prompts, same text and sampling for every tier:** VoxelBench castle, cyberpunk train, CRTBench detailed Mario,
    Blender lighthouse ([`blenderbench`](../blenderbench/README.md)). One sample in the pilot, three for the real comparison.
    Graded locally: opens cleanly, screenshot, input response, then blind picks. The Blender script is model-written code,
-   so it runs in a sandbox without network or access to the home folder.
+   so [`render.py`](render.py) runs it in a sandbox without network or access to the home folder.
 3. **Existing l3msbench tasks** (Home Assistant agent, prose, long-context needles) against the same server, once 1 and 2 work.
 
 Three samples show large differences only. A small gap in build quality is an impression, not a result.
@@ -87,14 +88,14 @@ Three samples show large differences only. A small gap in build quality is an im
 
 1. **Run the model.**
    - [x] Fix the l3ms runner (failed jobs return their results, CU cap, VM shutdown timer), tested on a T4.
-   - [ ] Build llama.cpp for A100, L4 and G4 on an L4.
-   - [ ] Pipeline smoke test on an L4 with a tiny model (`specs/smoke.json`).
-   - [ ] Muse BF16 on a G4: record the real CU/h, RAM and disk.
+   - [x] Build llama.cpp for L4 and G4 on an L4. An A100 needs another build with `CUDA_ARCHS=80`.
+   - [x] Pipeline smoke test on an L4 with a tiny model (`specs/smoke.json`).
+   - [ ] Muse BF16 on a G4: record the real CU/h, RAM and disk. Queued, no G4 free so far.
 2. **Muse tiers** in the same session, one sample per prompt.
 3. **Qwen4**, then **Inkling**, then **NemoChonk**, with the settings the pilot supports.
 4. **Three samples** for the tiers worth a closer look, plus the served profiles on the 4070.
-5. **Compare page** on the qualms site (covers part of #9): pick two tiers, blind side by side, reveal, token-level
-   table with intervals, speed labelled by machine.
+5. **Compare page** on the qualms site (covers part of #9). [x] Blind pairs, reveal, vote tally and a token-level table.
+   [ ] Intervals, and picking two tiers by hand.
 
 ## Budget
 
@@ -104,9 +105,8 @@ Run one VM at a time. If no G4 is available, Muse fits an 80 GB A100 and Qwen4 n
 
 ## Open questions
 
-- Can we get a G4? Two tries in November returned 503.
+- Can we get a G4? Two tries in November and about 30 on 2026-12-22 returned 503. Not confirmed yet whether other hours are better.
 - Does Qwen4 BF16 fit a G4 VM's RAM and disk?
-- Blind picks need a sandboxed local grader for the Blender scripts. Not written yet.
 
 ## How to run
 
@@ -114,7 +114,7 @@ Run one VM at a time. If no G4 is available, Muse fits an 80 GB A100 and Qwen4 n
 # once per llama.cpp version: build on an L4, about 2 CU at most
 tar -C benchmarks/quantbench/jobs -czf /tmp/b.tgz build-llama.sh
 COLAB_MAX_CU=2 ~/repos/l3ms/maintenance/colab/run-job.sh pro L4 /tmp/b.tgz 'bash build-llama.sh <commit>' results/llama-build
-COLAB_MAX_CU=17 benchmarks/quantbench/run-tiers.sh pro G4 muse-glimmer-pilot results/llama-build/out/llama-bin.tgz
+COLAB_MAX_CU=16 benchmarks/quantbench/run-tiers.sh pro G4 muse-glimmer-pilot results/llama-build/out/llama-bin.tgz
 ```
 
 The runner stops at a CU cap, returns partial results after a failure, and the VM has its own shutdown timer.

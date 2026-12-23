@@ -3,4 +3,4 @@ description: "One-shot Blender Python scripts that model, light and render a sce
 eval_type: human
 language: python
 prompts:
-  - prompts/lighthouse.txt
+  - build/blender_lighthouse.txt

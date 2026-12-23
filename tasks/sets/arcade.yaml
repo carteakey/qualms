@@ -1,0 +1,10 @@
+name: "CRTBench — Retro Game Engines"
+description: "Single-file playable retro arcade and 3D game-generation prompts"
+eval_type: human
+language: html
+prompts:
+  - build/super_mario.txt
+  - build/mario_detailed.txt
+  - build/wolfenstein_raycaster.txt
+  - build/tetris_srs.txt
+  - build/gta_procedural_city.txt

@@ -1,0 +1,1 @@
+Write a blog section explaining why I pinned my main local model with ttl 0 in my LLM router and what it cost me in flexibility.

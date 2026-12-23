@@ -1,0 +1,46 @@
+# Titles and credits. A task is a file in tasks/<suite>/; its id is the file name without the ending.
+# Files are never edited once a result uses them: the prompt's hash is part of each result. Add a new task instead.
+# `credit` names whoever the idea came from. "unknown" means we still need to find out.
+build:
+  voxel_castle: {title: Voxel castle, credit: unknown}
+  cyberpunk_train: {title: Cyberpunk train, credit: unknown}
+  cyberpunk_3d_train: {title: Cyberpunk train (CAKEbench wording), credit: unknown}
+  mario_detailed: {title: Detailed Mario, credit: unknown}
+  super_mario: {title: Super Mario, credit: unknown}
+  game_spec: {title: Platformer from a spec, credit: qualms}
+  game_open: {title: Open Mario, credit: qualms}
+  wolfenstein_raycaster: {title: Raycaster, credit: unknown}
+  tetris_srs: {title: Tetris, credit: unknown}
+  gta_procedural_city: {title: Procedural city, credit: unknown}
+  blender_lighthouse: {title: Blender lighthouse, credit: qualms}
+  bouncing_balls: {title: Bouncing balls, credit: unknown}
+  rotating_wireframe_cube: {title: Wireframe cube, credit: unknown}
+  double_pendulum: {title: Double pendulum, credit: unknown}
+  particle_fireworks: {title: Particle fireworks, credit: unknown}
+  conways_game_of_life: {title: Game of Life, credit: unknown}
+  software_3d_rasterizer: {title: Software rasterizer, credit: unknown}
+code:
+  coin_change_dp: {title: Coin change, credit: unknown}
+  coin_change_dp_recovery: {title: "Coin change, recover the coins", credit: unknown}
+  coin_change_greedy: {title: "Coin change, greedy", credit: unknown}
+  knapsack_dp: {title: Knapsack, credit: unknown}
+  knapsack_dp_recovery: {title: "Knapsack, recover the items", credit: unknown}
+  knapsack_greedy: {title: "Knapsack, greedy", credit: unknown}
+  rod_cutting: {title: Rod cutting, credit: unknown}
+  stack_boxes: {title: Stack boxes, credit: unknown}
+  weighted_interval_scheduling: {title: Weighted interval scheduling, credit: unknown}
+  plu_debugging: {title: PLU debugging, credit: unknown}
+  decision_tree: {title: Decision tree from scratch, credit: unknown}
+  lock_free_ring_buffer: {title: Lock-free ring buffer, credit: unknown}
+reasoning:
+  vegetarian_wolf: {title: Vegetarian wolf, credit: unknown}
+  monty_fall: {title: Monty Fall, credit: unknown}
+  sally_sisters: {title: Sally's sisters, credit: unknown}
+  lipogram_no_e: {title: No letter E, credit: unknown}
+  modular_arithmetic_7_2026: {title: 7 to the 2026, credit: unknown}
+  python_closure_binding: {title: Python closures, credit: unknown}
+  freezer_spoon_physics: {title: Freezer spoon, credit: unknown}
+writing:
+  prose_specdec: {title: "Prose: speculative decoding", credit: qualms, system: voice_rules}
+  prose_ttl: {title: "Prose: pinned model", credit: qualms, system: voice_rules}
+  prose_backup: {title: "Prose: silent backups", credit: qualms, system: voice_rules}

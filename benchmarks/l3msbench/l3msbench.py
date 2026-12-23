@@ -27,6 +27,13 @@ Origin: l3ms maintenance/eval/l3ms_eval.py (2026-12-04).
 """
 import argparse, copy, glob, hashlib, html, io, json, os, random, re, statistics, subprocess, sys, tempfile, time
 import urllib.error, urllib.request
+from pathlib import Path
+
+TASKS = Path(__file__).resolve().parents[2] / "tasks"
+
+
+def task(name):
+    return (TASKS / f"{name}.txt").read_text(encoding="utf-8")
 
 ROOT = os.getcwd()   # .env lookup: run from the repo root
 DEFAULT_URL = "http://127.0.0.1:8080"
@@ -306,17 +313,9 @@ def run_agent(url, key, model, case, effort, max_turns=10):
 
 # --------------------------------------------------------------------------- prose
 
-PROSE_SYSTEM = """You write blog prose for a personal homelab and local-AI blog. Voice rules:
-- first person ("I"), conversational, contractions (it's, I've, don't);
-- no em dashes at all; use commas, periods, parentheses or a spaced hyphen instead;
-- no headings, no bullet lists, no closing summary or "in conclusion";
-- 250 to 400 words; concrete numbers beat adjectives."""
+PROSE_SYSTEM = task("writing/voice_rules")
 
-PROSE_PROMPTS = {
-    "prose_specdec": "Write a blog section arguing that, for MoE models on a 12 GB GPU, speculative decoding mattered more than squeezing quants. Use a plausible example with numbers.",
-    "prose_ttl": "Write a blog section explaining why I pinned my main local model with ttl 0 in my LLM router and what it cost me in flexibility.",
-    "prose_backup": "Write a blog section about the time I found out my homelab backups had silently stopped for three weeks, and what I changed afterwards.",
-}
+PROSE_PROMPTS = {k: task(f"writing/{k}") for k in ("prose_specdec", "prose_ttl", "prose_backup")}
 BANNED = ["delve", "tapestry", "testament", "in conclusion", "it's worth noting", "game-changer", "game changer", "seamless",
           "leverage", "landscape", "navigate the", "unlock", "elevate", "moreover", "furthermore", "in today's",
           "let's dive", "dive in", "at the end of the day", "not just", "a crucial"]
@@ -340,25 +339,12 @@ def prose_metrics(text):
 
 # --------------------------------------------------------------------------- games
 
-GAME_SPEC = """Build a complete side-scrolling platformer as ONE self-contained HTML file (inline CSS and JS, Canvas 2D, no external URLs, no images; draw everything in code).
-Requirements, all of them:
-1. A player that runs with ArrowLeft/ArrowRight and jumps with Space or ArrowUp, with gravity and variable jump height.
-2. A level at least 60 tiles wide that scrolls with the player, with solid ground, gaps, platforms and pipes.
-3. At least one walking enemy type that the player defeats by landing on it and that hurts the player from the side.
-4. Item blocks that release a coin when hit from below; a score and coin counter in a HUD.
-5. Three lives, a death on falling into a gap, a game-over screen and restart with Enter.
-6. A goal flag at the end of the level that shows a win screen.
-The game must start immediately (or after Enter/Space) and run at 60 fps with requestAnimationFrame.
-Reply with the full HTML file only."""
+GAME_SPEC = task("build/game_spec")
 
 # Open-ended but anchored: every model aims at the same game, so ambition shows up as how far past
 # the shared baseline it gets (more of the original's mechanics, polish, extra worlds), not as six
 # unrelated games that can't be compared.
-GAME_OPEN = """Build a Super Mario Bros. clone as ONE self-contained HTML file (inline CSS and JS, no external URLs or image files; all sprites, animation, music and sound effects generated in code).
-Start from a faithful World 1-1: its layout, Goombas, Koopa Troopas and shells, ? blocks and bricks, coins, the Super Mushroom and Fire Flower, pipes, the staircase and the flagpole, with the HUD (score, coins, world, timer, lives).
-Then go as far beyond that as you can: more levels, underground sections, more enemies and power-ups, game feel, music, menus, anything that makes it closer to the real game or better.
-It must be playable with the keyboard (arrows + Space to jump, Enter to start) and must actually run without errors.
-Reply with the full HTML file only."""
+GAME_OPEN = task("build/game_open")
 
 
 def extract_html(text):

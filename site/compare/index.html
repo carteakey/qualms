@@ -55,8 +55,7 @@ const WHY=['Works','Looks','Feel','Detail','Ideas','Writing'],KEY='qualms-votes-
 let run,pair,voted,showing=[0,0],votes=JSON.parse(localStorage.getItem(KEY)||'[]');
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 for(const w of WHY){const l=el('label'),c=el('input');c.type='checkbox';c.value=w;l.append(c,w);$('#why').append(l)}
-const tasks={game_spec:'Platformer from a spec',game_open:'Open Mario',mario_detailed:'Detailed Mario',voxel_castle:'Voxel castle',cyberpunk_train:'Cyberpunk train',blender_lighthouse:'Blender lighthouse'};
-const taskName=t=>tasks[t]||t.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+let tasks={};const taskName=t=>tasks[t]?.title||t.replaceAll('_',' ');
 // Generated pages run without access to this site. They get an in-memory localStorage so saving a high score does not crash them.
 const SHIM="<script>(()=>{for(const k of['localStorage','sessionStorage']){const m=new Map;Object.defineProperty(window,k,{value:{getItem:x=>m.has(''+x)?m.get(''+x):null,setItem:(x,v)=>{m.set(''+x,''+v)},removeItem:x=>{m.delete(''+x)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})}})()<\/script>";
 async function play(i){const s=pair[i],r=await fetch('../'+s.output);if(!r.ok||s!==pair[i])return;const h=await r.text(),f=el('iframe');if(s!==pair[i])return;
@@ -85,5 +84,5 @@ $('#next').onclick=deal;$('#task').onchange=deal;$('#run').onchange=()=>open_($(
 $('#clear').onclick=()=>{if(confirm('Clear your votes for this run?')){votes=votes.filter(v=>v.run!==run.id);store()}};
 $('#save').onclick=()=>{const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify(votes,null,1)],{type:'application/json'}));a.href=u;a.download='qualms-votes.json';a.click();URL.revokeObjectURL(u)};
 async function open_(id){run=await(await fetch(`../data/${id}.json`)).json();const all=el('option','All tasks');all.value='';$('#task').replaceChildren(all,...[...new Set(run.samples.map(s=>s.task))].map(t=>{const o=el('option',taskName(t));o.value=t;return o}));tally();fidelity();deal()}
-fetch('../data/index.json').then(r=>r.json()).then(x=>{$('#run').replaceChildren(...x.map(r=>{const o=el('option',r.title);o.value=r.id;return o}));return open_(x[0].id)}).catch(e=>{$('#msg').textContent='Could not load the runs: '+e.message})
+Promise.all(['index','tasks'].map(f=>fetch(`../data/${f}.json`).then(r=>r.json()))).then(([x,t])=>{tasks=t;$('#run').replaceChildren(...x.map(r=>{const o=el('option',r.title);o.value=r.id;return o}));return open_(x[0].id)}).catch(e=>{$('#msg').textContent='Could not load the runs: '+e.message})
 </script></body></html>

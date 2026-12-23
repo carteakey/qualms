@@ -1,6 +1,7 @@
 # Credits
 
-Every test inspired by someone else's idea is credited here and, later, on its task page. If something of yours is missing, open an issue.
+Every test inspired by someone else's idea is credited here. Per-task credits are in [`tasks/catalog.yaml`](tasks/catalog.yaml), where
+`unknown` means we still need to find out. If something of yours is missing, open an issue.
 
 | Test or idea | Credit | Link |
 |---|---|---|
