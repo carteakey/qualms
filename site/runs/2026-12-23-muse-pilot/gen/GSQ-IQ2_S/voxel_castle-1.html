@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxel Medieval Castle — Three.js</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { overflow:hidden; background:#87ceeb; font-family: Georgia, serif; }
+  canvas { display:block; }
+  .panel {
+    position:absolute; top:16px; left:16px; z-index:10;
+    background:rgba(245,230,200,0.94); border:2px solid #8a6a35;
+    border-radius:8px; padding:14px 18px; max-width:340px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+  }
+  .panel h1 { color:#5a3f1a; font-size:26px; letter-spacing:1px; }
+  .panel p { color:#6a5a3a; margin-top:6px; font-size:14px; line-height:1.5; }
+  .count {
+    position:absolute; top:16px; right:16px; z-index:10;
+    background:rgba(245,230,200,0.94); border:2px solid #8a6a35;
+    border-radius:8px; padding:10px 14px; color:#5a3f1a; font-weight:bold;
+  }
+  .controls {
+    position:absolute; bottom:16px; left:50%; transform:translateX(-50%); z-index:10;
+    display:flex; gap:10px; background:rgba(245,230,200,0.94);
+    border:2px solid #8a6a35; border-radius:8px; padding:10px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+  }
+  button {
+    font-family: Georgia, serif; padding:9px 14px; cursor:pointer;
+    background:#8a6a35; color:#f5e6c8; border:1px solid #5a3f1a;
+    border-radius:6px; font-size:14px;
+  }
+  button:hover { background:#a89f6a; }
+  button.active { background:#b03030; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="panel">
+  <h1>🏰 Voxel Medieval Castle</h1>
+  <p>Built entirely from voxels in Three.js. Drag to orbit, scroll to zoom, right-drag to pan. Explore the keep, gatehouse, moat, village and farm.</p>
+</div>
+<div class="count" id="voxelCount">Voxels: —</div>
+<div class="controls">
+  <button id="dayNightBtn">🌙 Night Mode</button>
+  <button id="rotateBtn">⟳ Auto Rotate</button>
+  <button id="resetBtn">Reset View</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Scene / Camera / Renderer ----------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 55, 130);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(30, 22, 32);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 4, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.minDistance = 12;
+controls.maxDistance = 90;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotateSpeed = 1.2;
+
+// ---------- Lights ----------
+const sun = new THREE.DirectionalLight(0xfff2d0, 1.6);
+sun.position.set(35, 45, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
+sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 120;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const hemi = new THREE.HemisphereLight(0x87ceeb, 0x6a5a3a, 0.7);
+scene.add(hemi);
+
+// ---------- Voxel System ----------
+const voxels = new Map(); // "x,y,z" -> color
+function vox(x, y, z, c) { voxels.set(`${x},${y},${z}`, c); }
+function fill(x1, y1, z1, x2, y2, z2, c) {
+  for (let x = x1; x <= x2; x++)
+    for (let y = y1; y <= y2; y++)
+      for (let z = z1; z <= z2; z++) vox(x, y, z, c);
+}
+function stoneColor(x, z) { return (x + z) % 2 === 0 ? '#c9bfa8' : '#a89f8e'; }
+
+function buildFlag(x, y, z, color) {
+  vox(x, y, z, '#4a4a4a'); vox(x, y + 1, z, '#4a4a4a');
+  vox(x, y + 2, z, '#4a4a4a'); vox(x, y + 3, z, '#4a4a4a');
+  vox(x + 1, y + 3, z, color); vox(x + 1, y + 2, z, color);
+  vox(x + 2, y + 3, z, color); vox(x + 2, y + 2, z, color);
+}
+function buildWall(x1, z1, x2, z2, baseY = 2, height = 5) {
+  const steps = Math.max(Math.abs(x2 - x1), Math.abs(z2 - z1));
+  const dx = steps === 0 ? 0 : Math.sign(x2 - x1);
+  const dz = steps === 0 ? 0 : Math.sign(z2 - z1);
+  for (let i = 0; i <= steps; i++) {
+    const x = x1 + dx * i, z = z1 + dz * i;
+    for (let y = baseY; y < baseY + height; y++) vox(x, y, z, stoneColor(x, z));
+    if (i % 2 === 0) vox(x, baseY + height, z, '#b8ac97'); // merlon
+    if (i % 4 === 2) vox(x, baseY + 2, z, '#1a2535');      // window
+  }
+}
+function buildTower(cx, cz, size, height, baseY = 2) {
+  const half = Math.floor(size / 2);
+  for (let x = cx - half; x <= cx + half; x++) {
+    for (let z = cz - half; z <= cz + half; z++) {
+      const perimeter = x === cx - half || x === cx + half || z === cz - half || z === cz + half;
+      if (perimeter) {
+        for (let y = baseY; y < baseY + height; y++) vox(x, y, z, stoneColor(x, z));
+      } else {
+        vox(x, baseY, z, '#7a7468'); // floor
+      }
+    }
+  }
+  for (let x = cx - half; x <= cx + half; x++)
+    for (let z = cz - half; z <= cz + half; z++) {
+      const perimeter = x === cx - half || x === cx + half || z === cz - half || z === cz + half;
+      if (perimeter && (x + z) % 2 === 0) vox(x, baseY + height, z, '#b8ac97');
+    }
+  vox(cx, baseY + 3, cz + half, '#1a2535'); vox(cx, baseY + 6, cz + half, '#1a2535');
+  vox(cx, baseY + 3, cz - half, '#1a2535'); vox(cx + half, baseY + 3, cz, '#1a2535');
+  vox(cx - half, baseY + 3, cz, '#1a2535');
+  vox(cx, baseY, cz + half, '#6b4a2f'); vox(cx, baseY + 1, cz + half, '#6b4a2f'); // door
+  buildFlag(cx, baseY + height + 1, cz, '#b03030');
+}
+function buildKeep() {
+  for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) {
+    const perimeter = x === -5 || x === 5 || z === -5 || z === 5;
+    if (perimeter) { for (let y = 2; y <= 11; y++) vox(x, y, z, stoneColor(x, z)); }
+    else vox(x, 2, z, '#7a7468');
+  }
+  for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) {
+    const perimeter = x === -5 || x === 5 || z === -5 || z === 5;
+    if (perimeter && (x + z) % 2 === 0) vox(x, 12, z, '#b8ac97');
+  }
+  // windows
+  [-3, -1, 1, 3].forEach(x => { vox(x, 5, 5, '#1a2535'); vox(x, 8, 5, '#1a2535');
+    vox(x, 5, -5, '#1a2535'); vox(x, 8, -5, '#1a2535'); });
+  [-3, -1, 1, 3].forEach(z => { vox(5, 5, z, '#1a2535'); vox(5, 8, z, '#1a2535');
+    vox(-5, 5, z, '#1a2535'); vox(-5, 8, z, '#1a2535'); });
+  vox(0, 2, 5, '#6b4a2f'); vox(0, 3, 5, '#6b4a2f'); // door
+  for (let i = 0; i <= 8; i++) vox(-4, 2 + i, -4 + i, '#8a6a45'); // spiral staircase
+  // central turret
+  for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
+    const perimeter = x === -1 || x === 1 || z === -1 || z === 1;
+    if (perimeter) { for (let y = 13; y <= 15; y++) vox(x, y, z, stoneColor(x, z)); }
+    else vox(x, 13, z, '#7a7468');
+  }
+  fill(-1, 16, -1, 1, 16, 1, '#b8ac97');
+  buildFlag(0, 17, 0, '#b03030');
+}
+function buildGate() {
+  for (let x = -4; x <= 4; x++) for (let z = 12; z <= 16; z++) {
+    if (x === -4 || x === 4 || z === 12 || z === 16) {
+      for (let y = 2; y <= 8; y++) {
+        if (z === 16 && Math.abs(x) <= 1 && y < 6) continue; // entrance
+        vox(x, y, z, stoneColor(x, z));
+      }
+    }
+  }
+  for (let x = -4; x <= 4; x++) for (let z = 12; z <= 16; z++) {
+    if ((x === -4 || x === 4 || z === 12 || z === 16) && (x + z) % 2 === 0) vox(x, 9, z, '#b8ac97');
+  }
+  fill(-1, 1, 13, 1, 1, 16, '#7a5a38'); // passage floor
+  for (let x = -1; x <= 1; x++) vox(x, 6, 16, '#b8ac97'); // arch
+  vox(-4, 5, 14, '#1a2535'); vox(4, 5, 14, '#1a2535');
+  vox(-1, 2, 15, '#6b4a2f'); vox(-1, 3, 15, '#6b4a2f');
+  vox(1, 2, 15, '#6b4a2f');  vox(1, 3, 15, '#6b4a2f');
+  buildFlag(0, 10, 14, '#b03030');
+}
+function buildBuilding(cx, cz, w, d, h, wallColor, roofColor, baseY = 2) {
+  const halfW = Math.floor(w / 2), halfD = Math.floor(d / 2);
+  for (let x = cx - halfW; x <= cx + halfW; x++) {
+    for (let z = cz - halfD; z <= cz + halfD; z++) {
+      const perimeter = x === cx - halfW || x === cx + halfW || z === cz - halfD || z === cz + halfD;
+      if (perimeter) { for (let y = baseY; y < baseY + h; y++) vox(x, y, z, wallColor); }
+      else vox(x, baseY, z, '#8a6a44');
+    }
+  }
+  vox(cx, baseY, cz + halfD, '#6b4a2f'); vox(cx, baseY + 1, cz + halfD, '#6b4a2f');
+  vox(cx + halfW, baseY + 1, cz, '#1a2535'); vox(cx - halfW, baseY + 1, cz, '#1a2535');
+  let rw = halfW, rd = halfD, y = baseY + h;
+  while (rw >= 0 && rd >= 0) { fill(cx - rw, y, cz - rd, cx + rw, y, cz + rd, roofColor); rw--; rd--; y++; }
+}
+function buildTent(cx, cz, color) {
+  fill(cx - 2, 2, cz - 2, cx + 2, 2, cz + 2, color);
+  fill(cx - 1, 3, cz - 1, cx + 1, 3, cz + 1, color);
+  vox(cx, 4, cz, color);
+  vox(cx, 2, cz + 2, '#6b4a2f');
+}
+function buildTree(x, z) {
+  vox(x, 1, z, '#6b4a2f'); vox(x, 2, z, '#6b4a2f'); vox(x, 3, z, '#6b4a2f');
+  fill(x - 1, 4, z - 1, x + 1, 4, z + 1, '#2f7a2e');
+  fill(x - 1, 5, z - 1, x + 1, 5, z + 1, '#3a8a35');
+  vox(x, 6, z, '#4a9a3a'); vox(x + 1, 6, z, '#4a9a3a'); vox(x, 6, z + 1, '#4a9a3a');
+}
+function buildPerson(x, y, z, tunic, hat = '#6b4a2f') {
+  vox(x, y, z, '#3a2a1a'); vox(x, y + 1, z, tunic);
+  vox(x, y + 2, z, '#e8c09a'); vox(x, y + 3, z, hat);
+}
+function buildHorse(x, y, z) {
+  vox(x - 1, y, z, '#5a3f28'); vox(x + 1, y, z, '#5a3f28');
+  vox(x - 1, y + 1, z, '#7a5a38'); vox(x, y + 1, z, '#7a5a38'); vox(x + 1, y + 1, z, '#7a5a38');
+  vox(x + 2, y + 1, z, '#6b4a2f'); vox(x + 2, y + 2, z, '#6b4a2f');
+  vox(x - 2, y + 1, z, '#3a2a1a'); vox(x, y + 2, z, '#b03030');
+}
+function buildMountain(cx, cz, baseSize, height) {
+  let size = baseSize, y = 1;
+  for (let level = 0; level < height; level++) {
+    const half = Math.floor(size / 2);
+    const color = level >= height - 2 ? '#e8e8e8' : (level % 2 === 0 ? '#8a8a8a' : '#9a9a9a');
+    fill(cx - half, y, cz - half, cx + half, y, cz + half, color);
+    size -= 2; y++;
+  }
+}
+function buildWell(x, z) {
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++)
+    if (dx !== 0 || dz !== 0) vox(x + dx, 2, z + dz, '#8a857a');
+  vox(x, 2, z, '#3a8fd0');
+  vox(x - 1, 3, z, '#6b4a2f'); vox(x - 1, 4, z, '#6b4a2f');
+  vox(x + 1, 3, z, '#6b4a2f'); vox(x + 1, 4, z, '#6b4a2f');
+  fill(x - 1, 5, z, x + 1, 5, z, '#8a6a45');
+}
+function torch(x, y, z) {
+  vox(x, y, z, '#6b4a2f'); vox(x, y + 1, z, '#ff9a2a'); vox(x, y + 2, z, '#ffd23a');
+}
+
+// ---------- Terrain ----------
+const grassPalette = ['#4a8f3a', '#3a7a33', '#5aa04a', '#6aa84a', '#3f8435'];
+for (let x = -35; x <= 35; x++) for (let z = -35; z <= 35; z++)
+  vox(x, 0, z, grassPalette[Math.floor(Math.random() * grassPalette.length)]);
+
+fill(-1, 0, 20, 1, 0, 35, '#8a6a44');   // south path
+fill(-35, 0, -1, -17, 0, 1, '#8a6a44');  // west path
+fill(17, 0, -1, 35, 0, 1, '#8a6a44');    // east path
+fill(20, 0, -12, 29, 0, 12, '#7a5a38');  // farm soil
+
+for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++)
+  if (dx * dx + dz * dz <= 16) vox(-26 + dx, 0, 22 + dz, '#3a8fd0'); // pond
+
+buildMountain(-33, -33, 13, 9); buildMountain(33, -33, 13, 9);
+buildMountain(-33, 33, 13, 9);  buildMountain(33, 33, 13, 9);
+
+// Castle platform & courtyard
+for (let x = -16; x <= 16; x++) for (let z = -14; z <= 14; z++)
+  vox(x, 1, z, (x + z) % 3 === 0 ? '#8a857a' : stoneColor(x, z));
+for (let x = -13; x <= 13; x++) for (let z = -11; z <= 11; z++)
+  if (!(Math.abs(x) <= 5 && Math.abs(z) <= 5))
+    vox(x, 1, z, (x + z) % 2 === 0 ? '#5aa04a' : '#7a5a38');
+
+// Moat & bridge
+for (let x = -19; x <= 19; x++) for (let z = -17; z <= 17; z++)
+  if (x < -16 || x > 16 || z < -14 || z > 14)
+    vox(x, 0, z, Math.random() < 0.2 ? '#2a7ab0' : '#3a8fd0');
+fill(-2, 1, 17, 2, 1, 20, '#7a5a38');
+fill(-2, 2, 17, -2, 2, 20, '#6b4a2f'); fill(2, 2, 17, 2, 2, 20, '#6b4a2f');
+
+// Walls, towers, keep, gate
+buildWall(-14, -14, 14, -14); buildWall(-14, 14, 14, 14);
+buildWall(16, -12, 16, 12);   buildWall(-16, -12, -16, 12);
+for (let x = -1; x <= 1; x++) for (let y = 2; y <= 5; y++) voxels.delete(`${x},${y},14`);
+buildTower(-14, -12, 5, 9); buildTower(14, -12, 5, 9);
+buildTower(-14, 12, 5, 9);  buildTower(14, 12, 5, 9);
+buildKeep(); buildGate();
+
+// Buildings inside
+buildBuilding(-11, -8, 8, 4, 3, '#8a6a45', '#a63d2e'); // barracks
+buildBuilding(11, -8, 6, 5, 3, '#a99e8c', '#8a5a35');  // smithy
+buildBuilding(-11, 8, 8, 4, 3, '#8a6a45', '#a63d2e');  // stable
+buildBuilding(11, 8, 6, 5, 3, '#a99e8c', '#8a5a35');   // storehouse
+fill(13, 6, -10, 13, 8, -10, '#b0896d');               // chimney
+for (let i = 0; i < 5; i++) vox(13 + (Math.random() > 0.5 ? 1 : -1), 9 + i, -10, '#c8c8c8'); // smoke
+buildTent(-8, 10, '#b03030'); buildTent(8, 10, '#e8e8e8');
+buildWell(0, 9);
+// campfire
+for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++)
+  if (dx !== 0 || dz !== 0) vox(dx, 2, -9 + dz, '#8a857a');
+vox(0, 2, -9, '#3a2a1a'); vox(0, 3, -9, '#ff9a2a'); vox(0, 4, -9, '#ffd23a');
+// crates & banners
+vox(-5, 2, 3, '#8a6a45'); vox(-5, 3, 3, '#6b4a2f');
+vox(6, 2, 4, '#8a6a45');  vox(6, 3, 4, '#6b4a2f');
+buildFlag(-6, 2, 0, '#3a5a8a'); buildFlag(6, 2, 0, '#b03030');
+torch(-3, 2, 16); torch(3, 2, 16); torch(-10, 7, -14); torch(10, 7, -14);
+
+// Village houses (west)
+buildBuilding(-24, -12, 5, 4, 2, '#a99e8c', '#c9a44a', 1);
+buildBuilding(-27, 3, 5, 4, 2, '#a99e8c', '#c9a44a', 1);
+buildBuilding(-23, 14, 5, 4, 2, '#a99e8c', '#c9a44a', 1);
+buildBuilding(-20, -20, 5, 4, 2, '#a99e8c', '#c9a44a', 1);
+
+// Farm wheat & fences
+for (let x = 20; x <= 29; x += 2) for (let z = -12; z <= 12; z += 2)
+  vox(x, 1, z, (x + z) % 4 === 0 ? '#7aa83a' : '#d9c04a');
+fill(19, 1, -12, 19, 1, 12, '#6b4a2f'); fill(30, 1, -12, 30, 1, 12, '#6b4a2f');
+fill(19, 1, -12, 30, 1, -12, '#6b4a2f'); fill(19, 1, 12, 30, 1, 12, '#6b4a2f');
+
+// Trees, rocks, tufts
+const houses = [[-24, -12], [-27, 3], [-23, 14], [-20, -20]];
+function freeOutside(x, z) {
+  if (Math.abs(x) <= 20 && Math.abs(z) <= 18) return false;
+  if (x >= 19 && x <= 31 && Math.abs(z) <= 13) return false;
+  if (Math.abs(x) <= 2 || Math.abs(z) <= 2) return false;
+  return !houses.some(([hx, hz]) => Math.abs(x - hx) < 4 && Math.abs(z - hz) < 4);
+}
+let placed = 0;
+while (placed < 28) {
+  const x = Math.floor(Math.random() * 71) - 35, z = Math.floor(Math.random() * 71) - 35;
+  if (freeOutside(x, z)) { buildTree(x, z); placed++; }
+}
+[[-22, -16], [22, -16], [-22, 16], [22, 16], [-30, -20], [30, 20]].forEach(([x, z]) => buildTree(x, z));
+for (let i = 0; i < 20; i++) {
+  const x = Math.floor(Math.random() * 71) - 35, z = Math.floor(Math.random() * 71) - 35;
+  if (freeOutside(x, z)) vox(x, 1, z, '#8a8a8a');
+}
+for (let i = 0; i < 200; i++) {
+  const x = Math.floor(Math.random() * 71) - 35, z = Math.floor(Math.random() * 71) - 35;
+  if (freeOutside(x, z))
+    vox(x, 1, z, Math.random() < 0.1 ? (Math.random() < 0.5 ? '#e03a3a' : '#ffd23a') : '#6aa84a');
+}
+
+// People, horses, sheep
+buildPerson(-8, 7, -14, '#b03030', '#8a8a8a'); buildPerson(8, 7, -14, '#b03030', '#8a8a8a');
+buildPerson(-14, 12, -12, '#3a5a8a', '#8a8a8a'); buildPerson(14, 12, -12, '#3a5a8a', '#8a8a8a');
+buildPerson(-14, 12, 12, '#3a5a8a', '#8a8a8a'); buildPerson(14, 12, 12, '#3a5a8a', '#8a8a8a');
+buildPerson(3, 1, 19, '#8a8a8a', '#8a8a8a');       // knight
+buildPerson(0, 1, 27, '#6a8a3a'); buildPerson(-1, 1, 24, '#8a5a35');
+buildPerson(1, 1, 30, '#3a5a8a'); buildPerson(24, 1, 0, '#8a5a35');
+buildPerson(-4, 2, 10, '#8a5a35'); buildPerson(5, 2, -8, '#6a8a3a');
+buildHorse(-8, 2, 5);
+vox(24, 1, 4, '#ffffff'); vox(25, 1, 4, '#ffffff'); vox(24, 2, 4, '#ffffff'); // sheep
+
+// ---------- Build InstancedMesh ----------
+const entries = Array.from(voxels.entries());
+const voxelMesh = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.05 }),
+  entries.length
+);
+const m = new THREE.Matrix4();
+entries.forEach(([key, hex], i) => {
+  const [x, y, z] = key.split(',').map(Number);
+  m.makeTranslation(x, y, z);
+  voxelMesh.setMatrixAt(i, m);
+  voxelMesh.setColorAt(i, new THREE.Color(hex));
+});
+voxelMesh.instanceColor.needsUpdate = true;
+voxelMesh.castShadow = true; voxelMesh.receiveShadow = true;
+scene.add(voxelMesh);
+document.getElementById('voxelCount').textContent = `Voxels: ${entries.length.toLocaleString()}`;
+
+// ---------- Clouds (separate, animated) ----------
+const cloudVoxels = [];
+for (let c = 0; c < 8; c++) {
+  const cx = Math.floor(Math.random() * 61) - 30, cz = Math.floor(Math.random() * 61) - 30;
+  const cy = 22 + Math.floor(Math.random() * 4);
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -2; dz <= 2; dz++)
+    if (Math.abs(dx) + Math.abs(dz) <= 4 && Math.random() > 0.25)
+      cloudVoxels.push([cx + dx, cy, cz + dz, Math.random() < 0.5 ? '#ffffff' : '#e8e8e8']);
+}
+const clouds = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ roughness: 1 }),
+  cloudVoxels.length
+);
+cloudVoxels.forEach(([x, y, z, hex], i) => {
+  m.makeTranslation(x, y, z); clouds.setMatrixAt(i, m);
+  clouds.setColorAt(i, new THREE.Color(hex));
+});
+clouds.instanceColor.needsUpdate = true;
+scene.add(clouds);
+
+// ---------- Birds ----------
+const birds = [];
+const birdMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 1 });
+for (let i = 0; i < 5; i++) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.7), birdMat));
+  const wl = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.4), birdMat); wl.position.x = -0.7; g.add(wl);
+  const wr = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.4), birdMat); wr.position.x = 0.7; g.add(wr);
+  scene.add(g); birds.push(g);
+}
+
+// ---------- UI & Animation ----------
+let isNight = false;
+const dayNightBtn = document.getElementById('dayNightBtn');
+const rotateBtn = document.getElementById('rotateBtn');
+dayNightBtn.addEventListener('click', () => {
+  isNight = !isNight;
+  scene.background.set(isNight ? 0x0e1a2e : 0x87ceeb);
+  scene.fog.color.set(isNight ? 0x0e1a2e : 0x87ceeb);
+  sun.intensity = isNight ? 0.35 : 1.6;
+  sun.color.set(isNight ? 0x9db8ff : 0xfff2d0);
+  hemi.intensity = isNight ? 0.3 : 0.7;
+  dayNightBtn.textContent = isNight ? '☀️ Day Mode' : '🌙 Night Mode';
+  dayNightBtn.classList.toggle('active', isNight);
+});
+rotateBtn.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  rotateBtn.classList.toggle('active', controls.autoRotate);
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  camera.position.set(30, 22, 32); controls.target.set(0, 4, 0);
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  clouds.position.x += dt * 1.2;
+  if (clouds.position.x > 40) clouds.position.x = -40;
+  birds.forEach((bird, i) => {
+    const angle = performance.now() * 0.001 * 0.3 + i * 1.2;
+    bird.position.set(Math.cos(angle) * 22, 18 + Math.sin(angle * 2) * 1.5, Math.sin(angle) * 22);
+    bird.rotation.y = -angle;
+  });
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

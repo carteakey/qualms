@@ -129,7 +129,17 @@ Jobs not yet started use `game_spec`, an original platformer, instead of the two
 Q4's castle and train now have pictures, made by the GitHub render job (`render_remote.py`, 7 min for five builds). It agreed with home on
 three known builds: one failed lighthouse, one castle and one code answer.
 
+Muse's second set (T4, 5 at a time with the drafter, 189 min, 4.16 CU; Muse is at 18.39 of 20): 9 of 10 answers finished. IQ2_S hit the
+40,000-token limit on open-ended Mario. IQ2_S: castle and train work. IQ3_XXS: the train hangs on its loading screen (a null canvas in its
+code), and the castle has no picture because our screenshot timed out. Both lighthouses fail with a wrong Blender call. The four Mario
+builds are kept in results/ and not published.
+
+Inkling's first job failed twice before any answer: 5 slots need 7.5 GiB of f16 KV cache (1.5 GiB each) on top of the model. Now 2 slots.
+
 **Lessons**
+
+- Before a new model's first job, add up the model file, the KV cache for all slots and about 0.4 GiB, and compare with 14.8 GiB on a T4.
+  By that sum, Qwen4 IQ3_XXS (14.5 GiB) and Gemma 4 Q4 (13.3 GiB) don't fit on a T4.
 
 - No renders on the home PC any more (2026-12-23): it only serves models. Builds without pictures run live on the Compare page. Pictures and
   code tests need another machine.
