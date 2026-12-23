@@ -54,7 +54,7 @@ class Campaign:
         rows = self.rows(u["id"])
         have = {(r["tier"], r["prompt"], r["sample"]) for r in rows if r["stage"] == "gen" and r["finish"] in ("stop", "length")}
         scored = {r["tier"] for r in rows if r["stage"] == "kld" and not r["rc"]}
-        tiers = [{**t, "todo": [[p, i] for i in range(t.get("n", 0)) for p in u.get("prompts", self.spec["prompts"]) if (t["label"], p, i) not in have]} for t in u["tiers"]]
+        tiers = [{**t, "todo": [[p, i] for i in range(t.get("first", 0), t.get("first", 0) + t.get("n", 0)) for p in u.get("prompts", self.spec["prompts"]) if (t["label"], p, i) not in have]} for t in u["tiers"]]
         score = u.get("score", False) and not scored >= {t["label"] for t in tiers}
         return (tiers if score else [t for t in tiers if t["todo"]]), score
 

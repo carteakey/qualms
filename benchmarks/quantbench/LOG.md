@@ -100,7 +100,9 @@ setting ran once. The first `iq3-text` job runs without it; any later attempt us
 G4, A100 and L4 were refused more than 80 times in a row between 04:43 and 11:25 on 2026-12-23, so IQ2_S ran on a T4 to give a first pair.
 
 1. Campaign until 14:30 on 2026-12-23: L4, G4 or A100 for builds and the full-size run, a T4 for the 22 short tasks (cap 2 CU).
-2. Blind picks on the Compare page: IQ3_XXS against IQ2_S.
+2. Blind picks on the Compare page: IQ3_XXS against IQ2_S. The user sees a visible difference between them (2026-12-23).
+3. `second-set` (approved 2026-12-23, cap 4 CU): the same four builds again with both quants on a T4, to see whether that difference
+   holds or was one lucky sample.
 
 **Lessons**
 

@@ -97,6 +97,12 @@ def test_a_jobs_cap_covers_all_its_attempts(camp):
     assert camp.run(time.time() + 60, 0) == 1 and len(camp.left_plan()) == 1
 
 
+def test_a_later_set_gets_its_own_sample_numbers(camp):
+    unit = camp.units["iq3-builds"]
+    unit["tiers"][0] |= {"first": 1, "n": 2}
+    assert {i for _, i in camp.todo(unit)[0][0]["todo"]} == {1, 2}
+
+
 def test_text_answers_are_published_with_their_checks(camp):
     camp.units = {"text": {"id": "text", "gpus": ["T4"], "max_cu": 1, "prompts": ["lipogram_no_e", "monty_fall"], "tiers": camp.units["iq3-builds"]["tiers"]}}
     camp.plan([yes()])
