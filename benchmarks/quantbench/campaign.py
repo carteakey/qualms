@@ -98,16 +98,18 @@ class Campaign:
         try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError: sys.exit("another campaign is running")
         while todo := self.pending():
-            ran, options = False, 0
+            ran, options, refused = False, 0, set()
             for u in todo:
                 for gpu in u["gpus"]:
                     cap = min(u["max_cu"], self.spec["budget_cu"] - self.spent())
                     if time.time() >= until: print("time is up"); return 0
                     if cap < MIN_CU: print(f"budget spent: {self.spent():.2f} of {self.spec['budget_cu']} CU"); return 0
                     if not self.package(gpu): continue
-                    options += 1; rc = self.attempt(u, gpu, cap)
+                    options += 1
+                    if gpu in refused: continue      # once per round is enough
+                    rc = self.attempt(u, gpu, cap)
                     if rc != NO_CAPACITY: ran = True; break
-                    print(f"{time.strftime('%T')} {gpu} refused for {u['id']}", flush=True)
+                    refused.add(gpu); print(f"{time.strftime('%T')} {gpu} refused", flush=True)
                 if ran: break            # look at the list again: a retry of this unit may be shorter now
             if not options: sys.exit("no llama.cpp package for any GPU the remaining units can use")
             if not ran: time.sleep(max(0, min(wait, until - time.time())))

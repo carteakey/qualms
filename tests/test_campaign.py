@@ -41,9 +41,15 @@ def camp(tmp_path, monkeypatch):
     found.loader.exec_module(mod)
     spec = json.loads((QB / "campaigns" / "muse-pilot.json").read_text())
     spec |= {"packages": dict.fromkeys(("T4", "L4", "G4", "A100"), str(tmp_path / "bin.tgz")), "budget_cu": 10, "spent_before": 0}
+    for u, gpus in zip(spec["units"], (["G4", "A100"], ["T4", "L4"], ["L4", "G4"]), strict=True):
+        u["gpus"] = gpus
     (tmp_path / "test.json").write_text(json.dumps(spec))
     c = mod.Campaign(tmp_path / "test.json")
     c.plan = lambda steps: (tmp_path / "plan.json").write_text(json.dumps(steps))
+    def stop(_):
+        raise StopIteration
+
+    c.sleep_stops_the_round = lambda: monkeypatch.setattr(mod.time, "sleep", stop)
     c.left = lambda: json.loads((tmp_path / "plan.json").read_text())
     return c
 
@@ -62,6 +68,14 @@ def test_refusals_cost_nothing_and_only_missing_samples_run_again(camp):
     assert [(r["unit"], r["gpu"]) for r in camp.ledger()] == [("iq3-builds", "T4"), ("iq3-builds", "T4"), ("q4-builds", "L4"), ("original", "G4")]
     rows = [(r["tier"], r["prompt"]) for u in camp.units for r in camp.rows(u) if r["stage"] == "gen"]
     assert len(rows) == len(set(rows)) == 12
+
+
+def test_a_refused_gpu_is_asked_once_per_round(camp):
+    camp.plan([NO] * 4)  # G4, A100, T4, L4; the third job adds no new GPU
+    with pytest.raises(StopIteration):
+        camp.sleep_stops_the_round()
+        camp.run(time.time() + 60, 0)
+    assert camp.left() == [] and camp.ledger() == []
 
 
 def test_stops_at_the_budget_and_gives_up_after_three_failures(camp):

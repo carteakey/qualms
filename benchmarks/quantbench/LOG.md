@@ -22,6 +22,7 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | llama.cpp `e5d71b5`, T4 and A100 | CPU, high RAM | Failed after 4 min: an NVIDIA header package was missing | 0.02 |
 | Same build, packages fixed | CPU, high RAM | Pass: 33 min at 0.26 CU/h, 119 MB package | 0.14 |
 | `smoke` campaign, Qwen3-0.6B | T4 | Pass on the second attempt. The first lost its connection and was retried by itself | 0.03 |
+| `muse-pilot` campaign: Muse GSQ-IQ3_XXS, four builds | T4 | Castle and train finished; Mario and lighthouse hit the 110 min limit and started over. 7.2 t/s per build, two at a time. One dropped connection, recovered | 2.47 |
 
 Local renderer test (no Colab): a Blender cube and a Three.js cube both rendered correctly. A script that tried to reach the
 internet and the home folder could do neither, and a page's request to a local network address was blocked.
@@ -36,7 +37,9 @@ agreement. BF16 against itself gave 0 and 100%.
 - G4 against L4 for small quants is decided by measured tokens per CU, not by bandwidth on paper.
 - Colab is the main place to run; local runs are for trying things out. Work goes through `campaign.py`: small jobs, any GPU
   that fits, nothing run twice, one CU budget.
-- T4 is the first choice for small quants. On paper it has about the L4's memory speed (320 vs 300 GB/s) at half the CU,
+- Muse no longer runs on the T4: about 14 t/s in total and 40,000 tokens per CU is too slow for builds that think for 20,000 tokens
+  or more. The T4 stays for smoke tests and smaller models.
+- (Replaced by the measurement above) T4 is the first choice for small quants. On paper it has about the L4's memory speed (320 vs 300 GB/s) at half the CU,
   and it was the only GPU available on 2026-12-22. To be confirmed by measurement.
 - qualms is qualitative first: blind votes with reasons, all samples shown.
 

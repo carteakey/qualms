@@ -74,8 +74,9 @@
   {
    "id": "iq3-builds",
    "gpus": [
-    "T4",
-    "L4"
+    "L4",
+    "G4",
+    "A100"
    ],
    "max_cu": 3,
    "tiers": [
@@ -91,7 +92,8 @@
    "id": "q4-builds",
    "gpus": [
     "L4",
-    "G4"
+    "G4",
+    "A100"
    ],
    "max_cu": 3,
    "tiers": [
