@@ -124,6 +124,9 @@ python3 render.py ../../results/campaigns/muse-pilot/out          # pictures and
 cd ../.. && python -m qualms.publish results/campaigns/muse-pilot/out <run-id> "<title>" <YYYY-MM-DD>
 ```
 
+**Without a free PC:** `python3 render_remote.py <the same folder>` does the same on a GitHub machine and brings the results back. It pushes the
+builds to a temporary public branch, without the model's reasoning, and deletes the branch afterwards.
+
 **Libraries for code answers** (once): `uv pip install --python /usr/bin/python3 --only-binary :all: --target ~/.cache/qualms/libs numpy scipy pandas matplotlib scikit-learn`
 
 A new model is a short file: `campaigns/base.json` holds the shared settings, and the model's file adds its name, budget, sampling and tiers.

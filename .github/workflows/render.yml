@@ -1,0 +1,66 @@
+name: Render builds
+
+# Started by benchmarks/quantbench/render_remote.py. The builds on the `ref` branch are untrusted model output: they run in
+# render.py's sandbox, on a throwaway machine, with a read-only token that is not left on disk.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch holding the builds (render/...)
+        required: true
+
+run-name: Render ${{ inputs.ref }}
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: "5.2.1"
+  BLENDER_SHA256: a31f524fa99a527d3d52b7f5aaa68c34e1a19d5a1c9473f79c5cc610fd5b10e9
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: builds
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender.tar.xz
+          key: blender-${{ env.BLENDER_VERSION }}
+      - name: Install the tools
+        run: |
+          [ -f ~/blender.tar.xz ] || curl -fsSL -o ~/blender.tar.xz "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          echo "$BLENDER_SHA256  $HOME/blender.tar.xz" | sha256sum -c
+          mkdir ~/blender && tar -xf ~/blender.tar.xz -C ~/blender --strip-components 1 &
+          python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest pyyaml playwright==1.65.3 uv
+          ~/venv/bin/uv pip install -q --python /usr/bin/python3 --only-binary :all: --target ~/.cache/qualms/libs numpy scipy pandas matplotlib scikit-learn
+          sudo apt-get update -q && sudo apt-get install -qy bubblewrap libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1 > /dev/null
+          ~/venv/bin/playwright install --with-deps --only-shell chromium > /dev/null
+          wait $!
+          sudo sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0   # Ubuntu blocks bwrap's sandbox otherwise
+          sudo loginctl enable-linger "$USER"                              # systemd-run --user sets the memory limits
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
+          echo "RENDER_CPUS=$(nproc)" >> "$GITHUB_ENV"
+      - name: Check the sandbox
+        run: |
+          ~/venv/bin/python -m pytest -q tests/test_render.py | tee check.txt
+          ! grep -q skipped check.txt
+      - name: Render
+        run: ~/venv/bin/python benchmarks/quantbench/render.py builds
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rendered
+          path: |
+            builds/gen/**/*.png
+            builds/gen/**/*.render.json
+          retention-days: 7
