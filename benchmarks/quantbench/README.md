@@ -110,7 +110,7 @@ Run one VM at a time. If no G4 is available, Muse fits an 80 GB A100 and Qwen4 n
 
 ## How to run
 
-Everything runs on Colab. The 4070 is a fallback, because the served models already need it. Only rendering happens at home. Work is split into a **campaign**: a file in
+Everything runs on Colab. The 4070 is a fallback, because the served models already need it. Only rendering and code tests happen at home. Work is split into a **campaign**: a file in
 [`campaigns/`](campaigns/) that lists small jobs, the GPUs each may use, and a CU budget.
 
 ```bash
@@ -118,9 +118,11 @@ cd benchmarks/quantbench
 python3 campaign.py status muse-pilot                             # what is done, what is left, CU spent
 python3 campaign.py run muse-pilot --until 2026-12-23T02:00       # keep asking for a GPU and working until then
 python3 campaign.py collect muse-pilot                            # merge finished work into results/campaigns/muse-pilot/out
-python3 render.py ../../results/campaigns/muse-pilot/out          # pictures, in the sandbox
+python3 render.py ../../results/campaigns/muse-pilot/out          # pictures and code tests, in the sandbox
 cd ../.. && python -m qualms.publish results/campaigns/muse-pilot/out <run-id> "<title>" <YYYY-MM-DD>
 ```
+
+**Libraries for code answers** (once): `uv pip install --python /usr/bin/python3 --only-binary :all: --target ~/.cache/qualms/libs numpy scipy pandas matplotlib scikit-learn`
 
 - **Refused:** it tries the next GPU, then the next job, then waits and starts over. Refusals cost nothing.
 - **Interrupted:** builds that came back are kept, and only the missing ones run again. Stop and rerun it at any time.
@@ -134,7 +136,7 @@ A job can run any task in [`tasks/`](../../tasks/) by its id (`"prompts"`):
 | Suite | What happens to the answer |
 |---|---|
 | build | Saved as a page or Blender script, rendered at home in the sandbox |
-| code | Python is run with its test on the Colab VM, which is thrown away, without network. `correct` needs an expected answer; otherwise it is only marked `runs` |
+| code | `render.py` runs the Python with its test, at home in the same sandbox, without network. `correct` needs an expected answer; otherwise it is only marked `runs` |
 | reasoning, writing | Published as text. A few have automatic checks (`must`, `must_not` in the catalog); a person judges the rest |
 
 [`jobs/tune.py`](jobs/tune.py) compares server settings on a GPU. Only settings that leave the model's choices alone belong there.

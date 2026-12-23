@@ -88,9 +88,10 @@ def from_quantbench(out: Path, url: str, meta: Json) -> Json:
         kind = "text" if suite != "build" else "web" if page.is_file() else "image"
         text = _load(out / f"{stem}.json")["content"] if kind == "text" else None
         checks = {"closed": bool(r["closed"])} if "closed" in r else {}
-        checks |= r.get("checks") or {}
         checks |= check_text(tasks[r["prompt"]], text) if text is not None else {}
-        checks |= {"renders": _load(rendered)["ok"]} if rendered.is_file() else {}
+        if rendered.is_file():
+            result = _load(rendered)
+            checks |= result.get("checks") or {"renders": result["ok"]}
         samples.append({
             "id": f"{r['tier']}/{r['prompt']}-{r['sample']}",
             "model": r["tier"],
