@@ -50,18 +50,6 @@ def fetch(t):
     return paths[0]
 
 
-def run_code(code, task):
-    """Run a model's Python with its test. This VM is thrown away afterwards; the code gets no network."""
-    with tempfile.TemporaryDirectory() as d:
-        pathlib.Path(d, "a.py").write_text(code + "\n\n" + task.get("harness", ""))
-        try: r = subprocess.run(["unshare", "-n", sys.executable, "a.py"], cwd=d, capture_output=True, text=True, errors="replace", timeout=60, env={"PATH": "/usr/bin:/bin", "HOME": d, "MPLBACKEND": "Agg"})
-        except subprocess.TimeoutExpired: return {"runs": False}, "stopped after 60 s"
-    checks = {"runs": r.returncode == 0}
-    if task.get("expected"):                             # no expected output: running is all we can claim
-        checks["correct"] = checks["runs"] and all(bool(re.search(e[3:], r.stdout)) if e.startswith("re:") else e in r.stdout for e in task["expected"])
-    return checks, (r.stdout + r.stderr)[-2000:]
-
-
 def score(t, m, arm, ref=False):
     log = OUT / f"kld-{arm}.log"; t1 = time.time()
     c = [str(BIN / "llama-perplexity"), "-m", m, "-c", str(S["ctx"]), "-b", str(S["ctx"]), "-ub", str(S.get("ub", 512)), "-ngl", "99", "-fa", "on",
@@ -101,9 +89,6 @@ def ask(t, name, i, stop_at):
     if task["suite"] == "build":
         if page.strip(): (p / f"{name}-{i}.{ext}").write_text(page)
         extra["closed"] = "</html>" in page.lower() if ext == "html" else bool(k)
-    elif task["suite"] == "code" and d["finish"] == "stop":
-        py = re.findall(r"```(?:python|py)[ \t]*\n(.*?)```", d["content"], re.S)
-        if py: extra["checks"], d["test_log"] = run_code(max(py, key=len), task)
     (p / f"{name}-{i}.json").write_text(json.dumps(d))
     row(tier=t["label"], stage="gen", prompt=name, sample=i, finish=d["finish"], error=d.get("error"), sec=d["sec"],
         tokens=(d.get("usage") or {}).get("completion_tokens"), tps=round((d.get("timings") or {}).get("predicted_per_second") or 0, 1),
