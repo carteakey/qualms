@@ -121,6 +121,11 @@ The fifth build is the open-ended Super Mario (`super_mario`), one sample per ve
 
 NemoChonk's smallest quant is about 21 GiB, so it needs an L4 or better.
 
+Existing local builds added as their own run: open-ended Mario by NemoChonk (32 turns, about 75,000 tokens) and Qwen4 (7 turns, 14,395), both
+made in the Pi agent with self-testing and a compressed KV cache. They are not single answers, so they stay out of the quant comparison.
+
+Jobs not yet started use `game_spec`, an original platformer, instead of the two Mario prompts. `q4-open-mario` is dropped.
+
 **Lessons**
 
 - No renders on the home PC any more (2026-12-23): it only serves models. Builds without pictures run live on the Compare page. Pictures and

@@ -51,6 +51,8 @@ def camp(tmp_path, monkeypatch):
     for u, gpus in zip(spec["units"], (["G4", "A100"], ["T4", "L4"], ["L4", "G4"]), strict=True):
         u["gpus"] = gpus
         u.pop("min_cu", None)
+        if u["id"] in ("original", "q4-builds"):
+            u.pop("prompts", None)  # use the shared list, whatever is queued today
     (tmp_path / "test.json").write_text(json.dumps(spec))
     c = mod.Campaign(tmp_path / "test.json")
     c.run = lambda until, wait: mod.run([c], until, wait)

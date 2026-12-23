@@ -1,0 +1,57 @@
+{
+ "schema": 1,
+ "machine": "RTX 4070 12 GB",
+ "id": "2026-12-23-pi-agent-builds",
+ "title": "Open-ended Mario by agents: NemoChonk vs Qwen4",
+ "date": "2026-12-23",
+ "note": "Existing builds, made in the Pi coding agent, not single answers. Not comparable with the Colab runs.",
+ "models": {
+  "nemochonk-95b": {
+   "name": "NemoChonk Nano 95B A7B (MXFP4)",
+   "stack": "llama.cpp (chonk v2.1 fork), compressed KV cache, RTX 4070. Agent in Pi: tested and fixed its own build, 32 turns"
+  },
+  "qwen4-35b": {
+   "name": "Qwen4 35B-A3B (GSQ-IQ3_XXS)",
+   "stack": "Strata, compressed KV cache, DFlash 2, RTX 4070. Agent in Pi: tested and fixed its own build, 7 turns"
+  }
+ },
+ "samples": [
+  {
+   "id": "nemochonk-95b/super_mario-0",
+   "model": "nemochonk-95b",
+   "task": "super_mario",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "3d0611712076",
+   "kind": "web",
+   "output": "runs/2026-12-23-pi-agent-builds/nemochonk-95b/super_mario-0.html",
+   "shots": [],
+   "text": null,
+   "tokens": 75146,
+   "sec": null,
+   "tps": null,
+   "finish": "stop",
+   "error": null,
+   "checks": {}
+  },
+  {
+   "id": "qwen4-35b/super_mario-0",
+   "model": "qwen4-35b",
+   "task": "super_mario",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "3d0611712076",
+   "kind": "web",
+   "output": "runs/2026-12-23-pi-agent-builds/qwen4-35b/super_mario-0.html",
+   "shots": [],
+   "text": null,
+   "tokens": 14395,
+   "sec": null,
+   "tps": null,
+   "finish": "stop",
+   "error": null,
+   "checks": {}
+  }
+ ],
+ "fidelity": []
+}

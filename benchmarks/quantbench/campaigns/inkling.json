@@ -41,8 +41,7 @@
  "prompts": [
   "voxel_castle",
   "cyberpunk_train",
-  "mario_detailed",
-  "blender_lighthouse",
-  "super_mario"
+  "game_spec",
+  "blender_lighthouse"
  ]
 }

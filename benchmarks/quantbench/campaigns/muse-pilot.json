@@ -59,41 +59,6 @@
    ]
   },
   {
-   "id": "q4-open-mario",
-   "gpus": [
-    "L4"
-   ],
-   "max_cu": 1.5,
-   "prompts": [
-    "super_mario"
-   ],
-   "settings": {
-    "slots": 1,
-    "gen_min": 28,
-    "deadline_min": 30,
-    "draft_args": [
-     "--spec-type",
-     "draft-dflash2",
-     "--spec-draft-n-max",
-     "3"
-    ]
-   },
-   "tiers": [
-    {
-     "label": "UD-Q4_K_XL",
-     "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
-     "file": "^Muse-Glimmer-1\\.5-30B-UD-Q4_K_XL\\.gguf$",
-     "n": 1,
-     "first": 1,
-     "draft": [
-      "prakharprasad/Muse-Glimmer-1.5-30B-DFlash2-Q2_K_S-MIX-GGUF",
-      "dflash-Muse-Glimmer-1.5-30B-Q2_K_S-MIX.gguf"
-     ]
-    }
-   ],
-   "min_cu": 1
-  },
-  {
    "id": "iq2-builds",
    "gpus": [
     "T4"
@@ -158,7 +123,12 @@
    "settings": {
     "min_vram_gib": 60
    },
-   "min_cu": 8
+   "min_cu": 8,
+   "prompts": [
+    "voxel_castle",
+    "cyberpunk_train",
+    "blender_lighthouse"
+   ]
   },
   {
    "id": "iq3-builds",
@@ -197,7 +167,12 @@
    "settings": {
     "gen_min": 70,
     "deadline_min": 75
-   }
+   },
+   "prompts": [
+    "voxel_castle",
+    "cyberpunk_train",
+    "blender_lighthouse"
+   ]
   },
   {
    "id": "iq3-text",
