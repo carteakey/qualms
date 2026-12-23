@@ -19,8 +19,10 @@ button{cursor:pointer}button:hover:enabled{border-color:var(--fg)}button:disable
 @media(max-width:800px){.pair{grid-template-columns:1fr}}
 .side{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;background:var(--panel);min-width:0}
 .side.a{--c:var(--a)}.side.b{--c:var(--b)}
-.bar{display:flex;gap:.6rem;align-items:center;padding:.5rem .75rem}.bar b{color:var(--c);font-size:1.15rem;margin-right:auto}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.5rem .75rem}.bar b{color:var(--c);font-size:1.15rem;margin-right:auto}
 .view{height:min(66vh,620px);background:#000;overflow:auto;position:relative}
+.side:fullscreen,.side.full{display:flex;flex-direction:column;border-radius:0}.side.full{position:fixed;inset:0;z-index:9}
+.side:is(:fullscreen,.full) .view{flex:1;height:auto;min-height:0}.side:is(:fullscreen,.full) .info{display:none}
 .view iframe{border:0;width:100%;height:100%;display:block;background:#fff}
 .view img{width:100%;height:100%;object-fit:contain;display:block}
 .prose{padding:1.25rem 1.5rem;white-space:pre-wrap;background:var(--panel);height:100%;overflow:auto;font-family:Georgia,serif;font-size:1.05rem}
@@ -38,8 +40,8 @@ details{margin-top:1.5rem}summary{cursor:pointer}.scroll{overflow-x:auto}
 <label>Run<select id="run"></select></label><label>Task<select id="task"></select></label><button id="next">New pair</button></header>
 <p id="msg" role="status">Loading…</p>
 <div class="pair">
-<section class="side a" aria-label="Sample A"><div class="bar"><b>A</b><button data-shot="0">Screenshot</button><button data-play="0">Run it</button></div><div class="view"></div><div class="info"></div></section>
-<section class="side b" aria-label="Sample B"><div class="bar"><b>B</b><button data-shot="1">Screenshot</button><button data-play="1">Run it</button></div><div class="view"></div><div class="info"></div></section>
+<section class="side a" aria-label="Sample A"><div class="bar"><b>A</b><button data-shot="0">Screenshot</button><button data-play="0">Run it</button><button data-full="0">Full screen</button></div><div class="view"></div><div class="info"></div></section>
+<section class="side b" aria-label="Sample B"><div class="bar"><b>B</b><button data-shot="1">Screenshot</button><button data-play="1">Run it</button><button data-full="1">Full screen</button></div><div class="view"></div><div class="info"></div></section>
 </div>
 <div class="vote why" id="why"><span>What decided it?</span></div>
 <div class="vote"><button data-vote="a">A is better</button><button data-vote="tie">About the same</button><button data-vote="bad">Both fail</button><button data-vote="b">B is better</button></div>
@@ -64,12 +66,18 @@ async function play(i){const s=pair[i],r=await fetch('../'+s.output);if(!r.ok||s
 function shot(i){const s=pair[i],v=views[i];if(s.kind==='text'){const p=el('div',s.text||'(empty reply)');p.className='prose';v.replaceChildren(p);return}
  if(!s.shots.length){const p=el('div',s.output?'No screenshot. Use “Run it”.':'Nothing to show: no usable output.');p.className='empty';v.replaceChildren(p);return}
  const m=el('img');m.src='../'+s.shots[showing[i]%s.shots.length];m.alt=`Sample ${'AB'[i]}, screenshot ${showing[i]%s.shots.length+1} of ${s.shots.length}`;v.replaceChildren(m)}
+// Full screen starts the build if it is not running yet. A running one keeps going. Phones without the API get a full-page view.
+function full(i){const s=$$('.side')[i];if(document.fullscreenElement){document.exitFullscreen();return}
+ if(s.requestFullscreen)s.requestFullscreen().catch(e=>{$('#msg').textContent='Full screen was refused: '+e.message});else{const on=s.classList.toggle('full');fullLabels();if(!on)return}
+ if(pair[i].output&&!views[i].querySelector('iframe'))play(i);else views[i].querySelector('iframe')?.focus()}
+function fullLabels(){$$('.side').forEach((s,i)=>{$(`[data-full="${i}"]`).textContent=s===document.fullscreenElement||s.classList.contains('full')?'Exit full screen':'Full screen'})}
+document.addEventListener('fullscreenchange',fullLabels);
 function deal(){const t=$('#task').value,by={};for(const s of run.samples)if(!t||s.task===t)(by[s.task]??={},by[s.task][s.model]??=[]).push(s);
  const ok=Object.values(by).filter(m=>Object.keys(m).length>1&&Object.values(m).flat().some(s=>s.kind==='text'||s.output||s.shots.length));if(!ok.length){$('#msg').textContent='This run has only one version for that task.';return}
  const pick=a=>a[Math.floor(Math.random()*a.length)],m=pick(ok),k=Object.keys(m),x=k.splice(Math.floor(Math.random()*k.length),1)[0],y=pick(k);
  pair=[pick(m[x]),pick(m[y])];voted=false;showing=[2,2];infos.forEach(n=>n.replaceChildren());$$('#why input').forEach(c=>c.checked=false);$$('[data-vote]').forEach(b=>b.disabled=false);
  $('#msg').textContent=taskName(pair[0].task)+': which one would you keep?';
- [0,1].forEach(i=>{shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=pair[i].shots.length<1})}
+ [0,1].forEach(i=>{shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=pair[i].shots.length<1;$(`[data-full="${i}"]`).hidden=!pair[i].output&&!pair[i].shots.length&&pair[i].kind!=='text'})}
 function reveal(){pair.forEach((s,i)=>{const m=run.models[s.model],n=[s.tokens&&s.tokens.toLocaleString()+' tokens',s.sec&&Math.round(s.sec)+' s',s.tps&&Math.round(s.tps)+' t/s',s.finish&&s.finish!=='stop'&&'ended: '+s.finish,...Object.entries(s.checks).filter(c=>!c[1]).map(c=>'failed check: '+c[0].replaceAll('_',' '))].filter(Boolean);
  infos[i].replaceChildren(el('strong',m.name),el('div',m.stack),el('div',n.join(' · ')))})}
 function tally(){const t={};for(const id in run.models)t[id]={w:0,n:0,why:{}};
@@ -78,7 +86,7 @@ function tally(){const t={};for(const id in run.models)t[id]={w:0,n:0,why:{}};
 function fidelity(){const f=run.fidelity.filter(x=>x.kld_mean!=null);$('#fid').hidden=!f.length;
  $('#fid tbody').replaceChildren(...f.map(x=>{const tr=el('tr');tr.append(el('td',run.models[x.tier].name),el('td',x.top1_agree.toFixed(1)+'%'),el('td',Math.abs(x.kld_mean).toFixed(3)));return tr}))}
 function store(){localStorage.setItem(KEY,JSON.stringify(votes));tally()}
-document.addEventListener('click',e=>{const d=e.target.dataset;if(d.play)play(+d.play);if(d.shot){showing[+d.shot]++;shot(+d.shot)}
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.play)play(+d.play);if(d.full&&pair)full(+d.full);if(d.shot){showing[+d.shot]++;shot(+d.shot)}
  if(d.vote&&pair&&!voted){voted=true;votes.push({run:run.id,task:pair[0].task,a:pair[0].id,b:pair[1].id,a_model:pair[0].model,b_model:pair[1].model,vote:d.vote,why:$$('#why input:checked').map(c=>c.value),at:new Date().toISOString()});store();reveal();$$('[data-vote]').forEach(b=>b.disabled=true);$('#msg').textContent='Vote saved. The names are below each sample.'}});
 $('#next').onclick=deal;$('#task').onchange=deal;$('#run').onchange=()=>open_($('#run').value);
 $('#clear').onclick=()=>{if(confirm('Clear your votes for this run?')){votes=votes.filter(v=>v.run!==run.id);store()}};
