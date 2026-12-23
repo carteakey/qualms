@@ -1,40 +1,7 @@
 {
  "model": "Muse-Glimmer-1.5-30B",
- "corpus": "corpus.txt",
- "ctx": 1024,
- "chunks": 8,
- "prompts": [
-  "voxel_castle",
-  "cyberpunk_train",
-  "mario_detailed",
-  "blender_lighthouse"
- ],
- "sampling": {
-  "temperature": 1.0,
-  "top_p": 0.95,
-  "max_tokens": 45000
- },
- "slots": 4,
- "slot_ctx": 49152,
- "gen_min": 45,
- "deadline_min": 80,
- "account": "pro",
  "budget_cu": 20,
  "spent_before": 4.2,
- "packages": {
-  "T4": "results/llama-build-75-80/out/llama-bin.tgz",
-  "L4": "results/llama-build/out/llama-bin.tgz",
-  "G4": "results/llama-build/out/llama-bin.tgz",
-  "A100": "results/llama-build-75-80/out/llama-bin.tgz"
- },
- "gpu_settings": {
-  "T4": {
-   "slots": 2,
-   "gen_ub": 512,
-   "gen_min": 110,
-   "deadline_min": 125
-  }
- },
  "units": [
   {
    "id": "second-set",
@@ -235,8 +202,5 @@
     }
    ]
   }
- ],
- "high_mem": [
-  "A100"
  ]
 }

@@ -1,7 +1,5 @@
 {
  "model": "Qwen3-0.6B (pipeline smoke)",
- "corpus": "corpus.txt",
- "ctx": 1024,
  "chunks": 2,
  "prompts": [
   "voxel_castle",
@@ -15,14 +13,7 @@
  "slot_ctx": 8192,
  "gen_min": 3,
  "deadline_min": 8,
- "account": "pro",
  "budget_cu": 1,
- "packages": {
-  "T4": "results/llama-build-75-80/out/llama-bin.tgz",
-  "L4": "results/llama-build/out/llama-bin.tgz",
-  "G4": "results/llama-build/out/llama-bin.tgz",
-  "A100": "results/llama-build-75-80/out/llama-bin.tgz"
- },
  "units": [
   {
    "id": "smoke",
@@ -47,5 +38,6 @@
     }
    ]
   }
- ]
+ ],
+ "gpu_settings": {}
 }

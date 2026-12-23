@@ -9,6 +9,7 @@ produced, so a stopped job still returns finished work. No tier starts after `de
 
 spec: {"model", "corpus", "ctx", "chunks", "extra_args": [], "deadline_min", "sampling": {},
        "slot_ctx", "slots", "gen_min", "prompts": {task id: {"suite", "prompt", "system", "harness", "expected"}} (from qualms.tasks.load),
+       a tier may name a "second_file" in its repo: part 2 of 2 of a split model,
        "draft_args": [] (used by tiers with a "draft": [repo, file]),
        "score": false to skip the token-level score, "gen_ub": server micro-batch (default 2048), "min_vram_gib",
        "tiers": [{"label", "repo", "file" (regex on the full repo path), "todo": [[prompt name, sample number], ...]}]}
@@ -41,11 +42,14 @@ def fetch(t):
     info = HfApi().model_info(t["repo"], files_metadata=True)
     fs = sorted((f.rfilename, f.size) for f in info.siblings if re.search(t["file"], f.rfilename))
     assert fs, f"no file matches {t['file']} in {t['repo']}"
-    gb = sum(s for _, s in fs) / 1e9; free = shutil.disk_usage("/content").free / 1e9
-    assert free > gb + 5, f"needs {gb:.0f} GB disk, {free:.0f} free"
+    gb = sum(s for _, s in fs) / 1e9; big = sum(f.size for f in info.siblings if f.rfilename == t.get("second_file")) / 1e9; free = shutil.disk_usage("/content").free / 1e9
+    assert free > gb + big + 5, f"needs {gb + big:.0f} GB disk, {free:.0f} free"
     t1 = time.time()
     paths = [hf_hub_download(t["repo"], f, revision=info.sha, local_dir=f"/content/w/{t['label']}") for f, _ in fs]
     row(tier=t["label"], stage="fetch", repo=t["repo"], revision=info.sha, files=[f for f, _ in fs], gb=round(gb, 2), sec=round(time.time() - t1))
+    if t.get("second_file"):       # Qwen4 keeps its n-gram table in a file of its own, shared by every quant and found by name
+        table = hf_hub_download(t["repo"], t["second_file"], revision=info.sha, local_dir="/content/w/_shared")
+        link = pathlib.Path(paths[0].replace("-00001-of-00002", "-00002-of-00002")); assert str(link) != paths[0]; link.symlink_to(table)
     if t.get("draft"): t["draft_path"] = hf_hub_download(*t["draft"], local_dir=f"/content/w/{t['label']}")
     return paths[0]
 

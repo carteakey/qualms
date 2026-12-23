@@ -1,0 +1,41 @@
+{
+ "model": "Inkling-2-Mini",
+ "budget_cu": 3,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "max_tokens": 45000
+ },
+ "units": [
+  {
+   "id": "t4-builds",
+   "gpus": [
+    "T4"
+   ],
+   "max_cu": 3,
+   "settings": {
+    "slots": 2,
+    "gen_min": 80,
+    "deadline_min": 150,
+    "server_args": [
+     "--reasoning-effort",
+     "xhigh"
+    ]
+   },
+   "tiers": [
+    {
+     "label": "GSQ-IQ3_S",
+     "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+     "file": "^Inkling.*-IQ3_S\\.gguf$",
+     "n": 1
+    },
+    {
+     "label": "GSQ-IQ2_S",
+     "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+     "file": "^Inkling.*-IQ2_S\\.gguf$",
+     "n": 1
+    }
+   ]
+  }
+ ]
+}

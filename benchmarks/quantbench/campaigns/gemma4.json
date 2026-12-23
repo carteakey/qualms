@@ -1,0 +1,42 @@
+{
+ "model": "Gemma-4-26B-A4B",
+ "budget_cu": 3,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "max_tokens": 45000,
+  "top_k": 64
+ },
+ "units": [
+  {
+   "id": "t4-builds",
+   "gpus": [
+    "T4"
+   ],
+   "max_cu": 3,
+   "settings": {
+    "slots": 2,
+    "gen_min": 80,
+    "deadline_min": 150,
+    "server_args": [
+     "--chat-template-kwargs",
+     "{\"enable_thinking\": true}"
+    ]
+   },
+   "tiers": [
+    {
+     "label": "QAT-UD-Q4_K_XL",
+     "repo": "unsloth/gemma-4-26B-A4B-it-qat-GGUF",
+     "file": "^gemma-4-26B-A4B-it-qat-UD-Q4_K_XL\\.gguf$",
+     "n": 1
+    },
+    {
+     "label": "UD-IQ3_XXS",
+     "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "file": "^gemma-4-26B-A4B-it-UD-IQ3_XXS\\.gguf$",
+     "n": 1
+    }
+   ]
+  }
+ ]
+}

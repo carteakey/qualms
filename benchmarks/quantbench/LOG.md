@@ -103,6 +103,15 @@ G4, A100 and L4 were refused more than 80 times in a row between 04:43 and 11:25
 2. Blind picks on the Compare page: IQ3_XXS against IQ2_S. The user sees a visible difference between them (2026-12-23).
 3. `second-set` (approved 2026-12-23, cap 4 CU): the same four builds again with both quants on a T4, to see whether that difference
    holds or was one lucky sample.
+4. More models on a T4, one pair of quants each, four builds per quant, cap 3 CU per model. Ready, not started, budget not approved yet:
+
+| Campaign | Quants | File size, GiB | Settings |
+|---|---|---:|---|
+| `inkling` | GSQ IQ3_S, GSQ IQ2_S | 10.6, 8.4 | Reasoning effort `xhigh`, as its maker measured it |
+| `qwen4` | GSQ IQ3_XXS, GSQ IQ2_S | 14.5, 12.5 | Top-k 20. The 20.3 GiB n-gram table and the token embedding stay out of VRAM |
+| `gemma4` | QAT UD-Q4_K_XL, UD-IQ3_XXS | 13.3, 10.6 | Top-k 64, thinking on |
+
+NemoChonk's smallest quant is about 21 GiB, so it needs an L4 or better.
 
 **Lessons**
 
@@ -121,6 +130,7 @@ G4, A100 and L4 were refused more than 80 times in a row between 04:43 and 11:25
   are ignored. Code answers are now tested at home in the Blender sandbox. When every answer fails, suspect the checker.
 - `knapsack_dp_recovery` only accepted a dictionary, which the task never asks for, so it failed a right answer. It now takes any
   clear format. Read every failed answer before counting it.
+- Qwen4 does fit a T4 in the GSQ files. The other repos put its n-gram table inside the model file, which hid that.
 - Wait for the last setting of a speed test before choosing.
 - Port 8080 is already in use on a Colab VM. The model server now uses 18089, and a server that dies is reported at once.
 - Shared libraries and two GPU types instead of three cut the llama.cpp package from 490 MB to 117 MB.

@@ -53,6 +53,7 @@ The first tier is the reference. Leaderboard index in brackets, 95% intervals ab
 |---|---|---|
 | Muse Glimmer 1.5 30B | BF16, 55.7 GB | UD-Q4_K_XL (69.3), **GSQ-RCO IQ3_XXS, served**, GSQ-RCO IQ2_S. Q8_0 is 77.1 |
 | Qwen4 35B-A3B | BF16, 112.8 GB (about 41 GB is the per-layer embedding, kept in RAM) | Q8_0 (60.9), UD-Q4_K_XL (58.7), **GSQ-RCO IQ3_XXS, served** (60.1), GSQ-RCO IQ2_S (51.2) |
+| Gemma 4 26B-A4B (added 2026-12-23) | BF16, 50 GB | UD-Q4_K_XL of the QAT weights, **served**, and UD-IQ3_XXS of the normal weights, so this pair also differs in training |
 | Inkling 2 Mini | Native NVFP4/MXFP8 (20 GB) as the 17.6 GB NVFP4 GGUF. BF16 is only an upcast | UD-Q4_K_XL (45.6), **GSQ-RCO IQ3_S, served**, GSQ-RCO IQ2_S |
 | NemoChonk Nano 95B | Native MXFP4 (63 GB) as the 53.4 GB MXFP4 GGUF, close to the served file | UD-IQ3_XXS, UD-IQ2_XXS. Last, if units remain |
 
@@ -66,6 +67,7 @@ builds per model. Later rounds are quants only.
 | Run | Machine |
 |---|---|
 | Originals (Muse BF16, Qwen4 BF16) and all of NemoChonk | G4: they do not fit in 24 GB |
+| Quants with up to about 13.5 GB on the GPU | T4, which has been granted every time so far. First pairs of Muse, Inkling, Qwen4 and Gemma 4 |
 | Quants that fit in 24 GB | L4 or G4, whichever gives more tokens per CU. The 4070 only as a fallback |
 
 By memory bandwidth the G4 should give about 1.4x more tokens per CU than the L4 (about 1,600 vs 300 GB/s, 10 vs 2.7 CU/h),
@@ -123,6 +125,9 @@ cd ../.. && python -m qualms.publish results/campaigns/muse-pilot/out <run-id> "
 ```
 
 **Libraries for code answers** (once): `uv pip install --python /usr/bin/python3 --only-binary :all: --target ~/.cache/qualms/libs numpy scipy pandas matplotlib scikit-learn`
+
+A new model is a short file: `campaigns/base.json` holds the shared settings, and the model's file adds its name, budget, sampling and tiers.
+Several campaigns can share one queue, first name first: `campaign.py run muse-pilot inkling qwen4 gemma4`.
 
 - **Refused:** it tries the next GPU, then the next job, then waits and starts over. Refusals cost nothing.
 - **Interrupted:** builds that came back are kept, and only the missing ones run again. Stop and rerun it at any time.
