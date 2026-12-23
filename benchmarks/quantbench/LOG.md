@@ -24,7 +24,8 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | `smoke` campaign, Qwen3-0.6B | T4 | Pass on the second attempt. The first lost its connection and was retried by itself | 0.03 |
 | `muse-pilot` campaign: Muse GSQ-IQ3_XXS, four builds | T4 | Castle and train finished; Mario and lighthouse hit the 110 min limit and started over. 7.2 t/s per build, two at a time. One dropped connection, recovered | 2.47 |
 | Same job, the two unfinished builds | T4 | Started 01:13. Lighthouse finished: 30,049 tokens at 7.3 t/s. Mario finished: 36,440 tokens at 7.4 t/s | 1.88 |
-| Speed test, 8 server settings (`jobs/tune.py`) | T4 | Pass, see the table below | about 0.5 |
+| Speed test, 8 server settings (`jobs/tune.py`) | T4 | Pass, see the table below | 0.41 |
+| `iq3-text`: 22 reasoning, writing and code tasks, 4 at a time | T4 | Started 03:09. 7 of 22 answered after 21 min, 5.5 t/s each. G4, A100 and L4 were refused first | |
 
 Local renderer test (no Colab): a Blender cube and a Three.js cube both rendered correctly. A script that tried to reach the
 internet and the home folder could do neither, and a page's request to a local network address was blocked.
@@ -51,9 +52,12 @@ T4 speed test, Muse IQ3_XXS, f16 KV, 400 tokens per answer, one run per setting:
 | 2 answers, sampling on the GPU | 16.3 | 11.5 GB |
 | 2 answers, 2 CPU threads | 16.5 | 11.5 GB |
 | 2 answers, drafter, 3 tokens | 13.8 | 13.0 GB |
-| **4 answers** | **22.1** | 11.5 GB |
+| 4 answers | 22.1 | 11.5 GB |
+| **4 answers, drafter, 3 tokens** | **30.5** | 13.1 GB |
 
-More answers at once beats the drafter, which got 32 to 38% of its tokens accepted. The campaign uses 4 answers and no drafter.
+Four answers with the drafter is fastest: 38% more than without it. The first reading of this test left the drafter out, because
+that last setting had not finished. The drafter was slower with 2 answers and faster with 1 and 4, which is not explained, and each
+setting ran once. The first `iq3-text` job runs without it; any later attempt uses it.
 
 **Decisions**
 
@@ -85,6 +89,9 @@ More answers at once beats the drafter, which got 32 to 38% of its tokens accept
   driver library installed first.
 - T4 speed is flat from the first token to the 27,000th, so long outputs are not what makes it slow.
 - A finished build took 20,000 to 30,000 tokens on Muse, mostly thinking. Plan time limits for that: two builds per T4 job.
+- Model repos change under us: the Muse GSQ repo was updated between two jobs. The IQ3_XXS file was identical (same hash), only the
+  README and a drafter we don't use changed. Every result records the repo revision, so this can be checked.
+- Wait for the last setting of a speed test before choosing.
 - Port 8080 is already in use on a Colab VM. The model server now uses 18089, and a server that dies is reported at once.
 - Shared libraries and two GPU types instead of three cut the llama.cpp package from 490 MB to 117 MB.
 - G4 capacity is not guaranteed on Pro. Refused requests cost nothing.
