@@ -3,4 +3,4 @@ description: "One-shot detailed 3D environment generation prompts (Three.js, vox
 eval_type: human
 language: html
 prompts:
-  - prompts/voxel_medieval_castle.txt
+  - build/voxel_castle.txt

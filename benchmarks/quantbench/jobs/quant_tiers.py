@@ -117,6 +117,8 @@ host = {"gpu": sh("nvidia-smi --query-gpu=name,memory.total,driver_version,compu
         "ram_gib": round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30), "disk_free_gb": round(shutil.disk_usage("/content").free / 1e9),
         "llama_cpp": (BIN / "COMMIT").read_text().strip()}
 (OUT / "host.json").write_text(json.dumps(host, indent=1)); (OUT / "spec.json").write_text(json.dumps(S, indent=1)); say(host)
+(OUT / "prompts").mkdir(exist_ok=True)
+for k, f in S["prompts"].items(): shutil.copy(f, OUT / "prompts" / f"{k}.txt")     # results carry the exact prompts
 bad = 0; pool = cf.ThreadPoolExecutor(1); early = {}   # fetches the next tier while the GPU is busy
 for i, t in enumerate(S["tiers"]):
     if (time.time() - T0) / 60 > S["deadline_min"]: say("deadline: skipping", t["label"]); bad = 1; continue

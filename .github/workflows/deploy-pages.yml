@@ -9,6 +9,8 @@ on:
       - "site/**"
       - "qualms/records.py"
       - "qualms/site.py"
+      - "qualms/tasks.py"
+      - "tasks/catalog.yaml"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 

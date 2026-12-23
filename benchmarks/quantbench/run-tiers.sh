@@ -5,13 +5,13 @@
 # if it is not at ~/repos/l3ms. COLAB_MAX_CU and COLAB_JOB_TIMEOUT pass through to it.
 set -euo pipefail
 [[ $# -ge 4 ]] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-here="$(cd -- "$(dirname -- "$0")" && pwd)"; bench="$(dirname "$here")"; root="$(dirname "$bench")"
+here="$(cd -- "$(dirname -- "$0")" && pwd)"; root="$(cd -- "$here/../.." && pwd)"
 runner="${L3MS_ROOT:-$HOME/repos/l3ms}/maintenance/colab/run-job.sh"
 [[ -x "$runner" ]] || { echo "ERROR: Colab runner not found: $runner" >&2; exit 2; }
 b="$(mktemp -d)"; trap 'rm -rf "$b" "$b.tgz"' EXIT
 cp "$here/specs/$3.json" "$b/spec.json"; cp "$here/jobs/quant_tiers.py" "$here/corpus.txt" "$b/"; cp "$4" "$b/llama-bin.tgz"
-# prompt paths in a spec are relative to benchmarks/
+# prompt paths in a spec are relative to tasks/
 python3 -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1]))["prompts"].values()))' "$b/spec.json" |
-  while IFS= read -r p; do install -D -m 644 "$bench/$p" "$b/$p"; done
+  while IFS= read -r p; do install -D -m 644 "$root/tasks/$p" "$b/$p"; done
 tar -C "$b" -czf "$b.tgz" .
 "$runner" "$1" "$2" "$b.tgz" "python3 quant_tiers.py spec.json" "${5:-$root/results/quantbench-$3-$(date +%Y%m%d-%H%M%S)}"

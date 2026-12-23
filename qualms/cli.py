@@ -6,21 +6,21 @@ Usage examples:
   # Run against a live llama-swap / OpenAI-compatible endpoint (e.g. L3MS on :8080):
   LLAMA_SWAP_URL=http://127.0.0.1:8080 qualms \\
       --target qwen38-flash-next-plat inkling-2-mini \\
-      --prompt-set benchmarks/cakebench/prompt_sets/l3ms_gate.yaml
+      --prompt-set tasks/sets/l3ms_gate.yaml
 
   # Run a CRTBench retro game prompt:
   qualms \\
       --base-url http://127.0.0.1:8080 \\
       --target qwen38-flash-next-plat \\
-      --prompt benchmarks/crtbench/prompts/super_mario.txt
+      --prompt tasks/build/super_mario.txt
 
   # Run using model config YAML files:
   qualms \\
       --models model_configs/gpt_oss_120b_high.yaml \\
-      --prompt-set benchmarks/cakebench/prompt_sets/algorithms.yaml \\
+      --prompt-set tasks/sets/algorithms.yaml \\
       --dry-run
 
-  # List installed benchmark packages and prompt sets:
+  # List the task sets:
   qualms --list-benchmarks
 """
 
@@ -47,6 +47,7 @@ from qualms.results import RESULTS_DIR, save_run
 from qualms.runner import RunResult, run_prompt
 from qualms.scorer import score_output
 from qualms.screenshots import run_outputs
+from qualms.tasks import TASKS
 
 log = logging.getLogger("qualms")
 
@@ -94,33 +95,10 @@ def _blindify(results: list[RunResult]) -> tuple[list[RunResult], dict]:
 
 
 # ── Benchmark discovery ─────────────────────────────────────────
-def _discover_benchmarks(root: Path = Path("benchmarks")) -> dict[str, list[Path]]:
-    """Discover benchmark packages and their prompt sets under *root*."""
-    found: dict[str, list[Path]] = {}
-    if not root.exists():
-        return found
-    for pkg in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        sets: list[Path] = []
-        single = pkg / "prompt_set.yaml"
-        if single.exists():
-            sets.append(single)
-        ps_dir = pkg / "prompt_sets"
-        if ps_dir.is_dir():
-            sets.extend(sorted(ps_dir.glob("*.yaml")))
-        found[pkg.name] = sets
-    return found
-
-
 def _print_benchmarks() -> None:
-    benchmarks = _discover_benchmarks()
-    if not benchmarks:
-        print("No benchmark packages found under benchmarks/.")
-        return
-    print("Installed benchmark packages:")
-    for name, sets in benchmarks.items():
-        print(f"  - {name}")
-        for ps in sets:
-            print(f"      {ps}")
+    print("Task sets:")
+    for ps in sorted((TASKS / "sets").glob("*.yaml")):
+        print(f"  {ps.relative_to(TASKS.parent)}")
 
 
 # ── Summary printing ────────────────────────────────────────────

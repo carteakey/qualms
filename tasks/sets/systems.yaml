@@ -2,5 +2,5 @@ name: "Systems & Graphics"
 description: "Low-level systems and software rendering implementations"
 eval_type: human
 prompts:
-  - prompts/software_3d_rasterizer.txt
-  - prompts/lock_free_ring_buffer.txt
+  - build/software_3d_rasterizer.txt
+  - code/lock_free_ring_buffer.txt

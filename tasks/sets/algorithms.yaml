@@ -1,0 +1,13 @@
+name: "Algorithms"
+description: "Classic algorithm implementations — greedy, DP, optimization"
+eval_type: auto
+prompts:
+  - code/coin_change_greedy.yaml
+  - code/coin_change_dp.yaml
+  - code/coin_change_dp_recovery.yaml
+  - code/knapsack_greedy.yaml
+  - code/knapsack_dp.yaml
+  - code/knapsack_dp_recovery.yaml
+  - code/rod_cutting.yaml
+  - code/stack_boxes.yaml
+  - code/weighted_interval_scheduling.yaml

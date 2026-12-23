@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Task library** (`tasks/`): every prompt in one place by suite, with titles and credits in `catalog.yaml` and groups in `sets/`. Prompt text is unchanged. Old `benchmarks/*/prompts/` and `prompt_set(s)` paths are gone.
+- **Compare page** (`/compare/`), a shared run format, `python -m qualms.publish` and `python -m qualms.site`.
 - **quantbench** (`benchmarks/quantbench/`): plan, specs and Colab jobs that compare a model's original weights with its local quants on one pinned llama.cpp build.
 - **BlenderBench** (`benchmarks/blenderbench/`): first prompt, a scripted lighthouse scene rendered headless.
 - **l3msbench** package (`benchmarks/l3msbench/`), moved over from l3ms: `l3msbench.py` runs n-sample, resumable quality evals against any OpenAI-compatible router (fake Home Assistant and shell agent tasks graded on final state and safety, prose style gates, a spec platformer and an open-ended Super Mario Bros. clone played in headless Chromium with 17-feature SMB coverage, 32k/128k needles) and writes `summary.md`, `summary.json` and a blind `review.html`; `speed_probe.py` measures steady greedy and sampled decode, prefill, draft acceptance and a 4k needle on llama-style servers.

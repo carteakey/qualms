@@ -20,17 +20,25 @@ Opinions are only useful if they are fair, so:
 Ideas borrowed from others are listed in [CREDITS.md](CREDITS.md). The plan for merging the packages below into one framework
 is in [docs/REDESIGN.md](docs/REDESIGN.md).
 
+## Tasks
+
+All prompts live in [`tasks/`](tasks/), grouped by what they test: `build`, `code`, `reasoning` and `writing`. Titles and
+credits are in [`tasks/catalog.yaml`](tasks/catalog.yaml), and ready-made groups to run are in [`tasks/sets/`](tasks/sets/).
+
+To add one, put `tasks/<suite>/<id>.txt` in place and give it a title and a credit in the catalog. Once a result uses a
+prompt, don't edit it, because its hash is part of the result. Add a new task instead.
+
 ## Benchmark Packages
 
 Each benchmark lives as a self-contained package under [`benchmarks/`](benchmarks/):
 
 | Package | Focus | Contents |
 |---|---|---|
-| [**CAKEbench**](benchmarks/cakebench/README.md) | Automated correctness, debugging, ML-from-scratch, reasoning traps, HTML/Tkinter vibe coding, and fast `l3ms` quality gates | [`prompts/`](benchmarks/cakebench/prompts/), [`prompt_sets/`](benchmarks/cakebench/prompt_sets/) |
+| [**CAKEbench**](benchmarks/cakebench/README.md) | Automated correctness, debugging, ML-from-scratch, reasoning traps, HTML/Tkinter vibe coding, and fast `l3ms` quality gates | [`tasks/`](tasks/), [`tasks/sets/`](tasks/sets/) |
 | [**CRTBench**](benchmarks/crtbench/README.md) | One-shot playable retro arcade & 3D game synthesis (platformers, raycasters, mazes, falling blocks) with blind-duel web gallery | [`index.html`](benchmarks/crtbench/index.html), [`games/`](benchmarks/crtbench/games/), [`scripts/validate.py`](benchmarks/crtbench/scripts/validate.py), [Live Arcade](https://carteakey.github.io/qualms/crtbench/) |
 | [**l3msbench**](benchmarks/l3msbench/README.md) | Repeatable quality checks for local router tiers (multi-turn Home Assistant / shell agent tasks, prose voice gates, spec and open-ended Super Mario Bros. games graded in a headless browser, 32k/128k needles) plus an engine-agnostic speed probe | [`l3msbench.py`](benchmarks/l3msbench/l3msbench.py), [`speed_probe.py`](benchmarks/l3msbench/speed_probe.py), [Live Blind Review &amp; Cards](https://carteakey.github.io/qualms/l3msbench/) |
-| [**VoxelBench**](benchmarks/voxelbench/README.md) | One-shot fully rendered 3D world synthesis (Three.js voxel medieval castle) with a curated reference implementation, scoring rubric, and headless smoke-test harness | [`prompts/`](benchmarks/voxelbench/prompts/), [`reference/`](benchmarks/voxelbench/reference/), [`scripts/smoke_test.sh`](benchmarks/voxelbench/scripts/smoke_test.sh) |
-| [**BlenderBench**](benchmarks/blenderbench/README.md) | One-shot Blender Python scripts that model, light and render a scene headless (no runs yet) | [`prompts/`](benchmarks/blenderbench/prompts/) |
+| [**VoxelBench**](benchmarks/voxelbench/README.md) | One-shot fully rendered 3D world synthesis (Three.js voxel medieval castle) with a curated reference implementation, scoring rubric, and headless smoke-test harness | [`tasks/`](tasks/), [`reference/`](benchmarks/voxelbench/reference/), [`scripts/smoke_test.sh`](benchmarks/voxelbench/scripts/smoke_test.sh) |
+| [**BlenderBench**](benchmarks/blenderbench/README.md) | One-shot Blender Python scripts that model, light and render a scene headless (no runs yet) | [`tasks/`](tasks/) |
 | [**quantbench**](benchmarks/quantbench/README.md) | Original weights vs local quants on one llama.cpp build: token-level KLD plus the build prompts above (in progress) | [`specs/`](benchmarks/quantbench/specs/), [`jobs/`](benchmarks/quantbench/jobs/) |
 
 List all installed packages and prompt sets:
@@ -50,20 +58,20 @@ LLAMA_SWAP_URL=http://127.0.0.1:8080 \
 LLAMA_SWAP_API_KEY=... \
 qualms \
     --target qwen38-flash-next-plat inkling-2-mini \
-    --prompt-set benchmarks/cakebench/prompt_sets/l3ms_gate.yaml
+    --prompt-set tasks/sets/l3ms_gate.yaml
 
 # Run a CRTBench retro game prompt (extracts output.html + thinking.md)
 qualms \
     --base-url http://127.0.0.1:8080 \
     --target qwen38-flash-next-plat \
-    --prompt-set benchmarks/crtbench/prompt_set.yaml \
+    --prompt-set tasks/sets/arcade.yaml \
     --dry-run
 
 # Blind evaluation across models in parallel
 qualms \
     --base-url http://127.0.0.1:8080 \
     --target model-a model-b \
-    --prompt benchmarks/cakebench/prompts/bouncing_balls.txt \
+    --prompt tasks/build/bouncing_balls.txt \
     --parallel --blind
 ```
 

@@ -134,7 +134,7 @@ def resolve_prompt_path(prompt_entry: str, prompt_set_path: str | Path) -> Path:
     1. Exact path as given (if absolute or exists relative to CWD)
     2. Relative to the prompt-set file's directory
     3. Relative to the prompt-set file's parent package directory
-       (e.g. benchmarks/cakebench/prompt_sets/algorithms.yaml -> benchmarks/cakebench/prompts/...)
+       (e.g. tasks/sets/algorithms.yaml -> tasks/code/...)
     """
     candidate = Path(prompt_entry)
     if candidate.is_absolute() or candidate.exists():

@@ -3,8 +3,8 @@
  "ctx": 1024,
  "chunks": 2,
  "prompts": {
-  "voxel_castle": "voxelbench/prompts/voxel_medieval_castle.txt",
-  "blender_lighthouse": "blenderbench/prompts/lighthouse.txt"
+  "voxel_castle": "build/voxel_castle.txt",
+  "blender_lighthouse": "build/blender_lighthouse.txt"
  },
  "model": "Qwen3-0.6B (pipeline smoke)",
  "sampling": {

@@ -39,7 +39,7 @@ def test_from_endpoint_and_env_key(monkeypatch):
 
 
 def test_load_prompt_txt():
-    prompt_path = Path("benchmarks/cakebench/prompts/bouncing_balls.txt")
+    prompt_path = Path("tasks/build/bouncing_balls.txt")
     p = load_prompt(prompt_path)
     assert isinstance(p, PromptConfig)
     assert p.name == "Bouncing Balls"
@@ -49,11 +49,8 @@ def test_load_prompt_txt():
 
 
 def test_all_benchmark_prompt_sets_resolve():
-    prompt_sets = [
-        *sorted(Path("benchmarks/cakebench/prompt_sets").glob("*.yaml")),
-        Path("benchmarks/crtbench/prompt_set.yaml"),
-    ]
-    assert len(prompt_sets) >= 6
+    prompt_sets = sorted(Path("tasks/sets").glob("*.yaml"))
+    assert len(prompt_sets) >= 11
     for ps in prompt_sets:
         data = yaml.safe_load(ps.read_text())
         entries = data.get("prompts", [])

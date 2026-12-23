@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def publish(out: Path, site: Path, run_id: str, title: str, date: str) -> Json:
     url = f"runs/{run_id}"
-    run = from_quantbench(out, ROOT / "benchmarks", url, {"id": run_id, "title": title, "date": date})
+    run = from_quantbench(out, url, {"id": run_id, "title": title, "date": date})
     dest = site / url
     if dest.exists():
         raise SystemExit(f"{dest} already exists; remove it first to publish this run again")

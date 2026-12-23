@@ -8,7 +8,7 @@ VoxelBench asks models to generate a **complete, renderable 3D environment** fro
 
 > Create a fully rendered, highly detailed medieval castle environment using Three.js, built entirely from voxel-style geometry.
 
-[`prompts/voxel_medieval_castle.txt`](prompts/voxel_medieval_castle.txt)
+[`voxel_castle.txt`](../../tasks/build/voxel_castle.txt)
 
 ## What a good run looks like (reference bar)
 
@@ -40,7 +40,7 @@ Preview (headless SwiftShader render, 1024×640):
 
 ## Running a model against it
 
-1. Give the model the prompt in [`prompts/`](prompts/) with a one-shot code-generation harness.
+1. Give the model the prompt in [`tasks/build/voxel_castle.txt`](../../tasks/build/voxel_castle.txt) with a one-shot code-generation harness.
 2. Save its output as a static site under `runs/<model>/` (multi-file is fine — vendor `three` locally; `file://` origins block ES modules, so it must be served over HTTP).
 3. Smoke-test with [`scripts/smoke_test.sh`](scripts/smoke_test.sh):
 
