@@ -8,18 +8,23 @@
    "gpus": [
     "T4"
    ],
-   "max_cu": 4,
+   "max_cu": 5,
    "settings": {
-    "slots": 4,
-    "slot_ctx": 49152,
-    "gen_min": 95,
-    "deadline_min": 166,
+    "slots": 5,
+    "slot_ctx": 40960,
+    "gen_min": 100,
+    "deadline_min": 200,
     "draft_args": [
      "--spec-type",
      "draft-dflash2",
      "--spec-draft-n-max",
      "3"
-    ]
+    ],
+    "sampling": {
+     "temperature": 1.0,
+     "top_p": 0.95,
+     "max_tokens": 40000
+    }
    },
    "tiers": [
     {
@@ -44,6 +49,13 @@
      ],
      "first": 1
     }
+   ],
+   "prompts": [
+    "voxel_castle",
+    "cyberpunk_train",
+    "mario_detailed",
+    "blender_lighthouse",
+    "super_mario"
    ]
   },
   {

@@ -1,6 +1,6 @@
 {
  "model": "Gemma-4-26B-A4B",
- "budget_cu": 3,
+ "budget_cu": 4,
  "sampling": {
   "temperature": 1.0,
   "top_p": 0.95,
@@ -13,11 +13,11 @@
    "gpus": [
     "T4"
    ],
-   "max_cu": 3,
+   "max_cu": 4,
    "settings": {
     "slots": 2,
     "gen_min": 80,
-    "deadline_min": 150,
+    "deadline_min": 165,
     "server_args": [
      "--chat-template-kwargs",
      "{\"enable_thinking\": true}"
@@ -38,5 +38,12 @@
     }
    ]
   }
+ ],
+ "prompts": [
+  "voxel_castle",
+  "cyberpunk_train",
+  "mario_detailed",
+  "blender_lighthouse",
+  "super_mario"
  ]
 }

@@ -101,15 +101,18 @@ G4, A100 and L4 were refused more than 80 times in a row between 04:43 and 11:25
 
 1. Campaign until 14:30 on 2026-12-23: L4, G4 or A100 for builds and the full-size run, a T4 for the 22 short tasks (cap 2 CU).
 2. Blind picks on the Compare page: IQ3_XXS against IQ2_S. The user sees a visible difference between them (2026-12-23).
-3. `second-set` (approved 2026-12-23, cap 4 CU): the same four builds again with both quants on a T4, to see whether that difference
+3. `second-set` (approved 2026-12-23, cap 5 CU within the 20): the same four builds again with both quants on a T4, to see whether that difference
    holds or was one lucky sample.
-4. More models on a T4, one pair of quants each, four builds per quant, cap 3 CU per model. Approved 2026-12-23, 9 CU in total, queued behind `second-set`:
+4. More models on a T4, one pair of quants each, five builds per quant, cap 4 CU per model. Approved 2026-12-23, 12 CU in total, queued behind `second-set`:
 
 | Campaign | Quants | File size, GiB | Settings |
 |---|---|---:|---|
 | `inkling` | GSQ IQ3_S, GSQ IQ2_S | 10.6, 8.4 | Reasoning effort `xhigh`, as its maker measured it |
 | `qwen4` | GSQ IQ3_XXS, GSQ IQ2_S | 14.5, 12.5 | Top-k 20. The 20.3 GiB n-gram table and the token embedding stay out of VRAM |
 | `gemma4` | QAT UD-Q4_K_XL, UD-IQ3_XXS | 13.3, 10.6 | Top-k 64, thinking on |
+
+The fifth build is the open-ended Super Mario (`super_mario`), one sample per version, also added to Muse's `second-set`. Its prompt says
+"a single file" without naming a format, so an answer may not be a web page.
 
 NemoChonk's smallest quant is about 21 GiB, so it needs an L4 or better.
 
