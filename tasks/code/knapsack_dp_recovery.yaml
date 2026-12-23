@@ -24,8 +24,9 @@ user_prompt: |
   ```
 
 expected_output:
-  - "0: 2"
-  - "2: 1"
+  # the task does not name a format: dict, pairs or a list of quantities are all fine
+  - 're:0: 2|[(\[]0, 2[)\]]|\[2,? 0,? 1,? 0\]'
+  - 're:2: 1|[(\[]2, 1[)\]]|\[2,? 0,? 1,? 0\]'
 
 test_harness: |
   import numpy as np

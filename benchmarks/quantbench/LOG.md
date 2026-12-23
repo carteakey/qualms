@@ -42,6 +42,16 @@ Muse IQ3_XXS builds, one sample each, so impressions only:
 | Cyberpunk train | Runs without errors. No train in the screenshots checked, and the panel overlaps other text |
 | Blender lighthouse | Failed: the script uses `ShaderNodeColorRamp`, which Blender does not have (`ShaderNodeValToRGB` is the real name) |
 
+Muse IQ3_XXS short tasks, one sample each, 21 of 22 answered (the cap ended the last one):
+
+| Suite | Result |
+|---|---|
+| Reasoning, 6 | All final answers right, read by hand |
+| Writing, 4 | All pass their rule checks. Prose not judged yet |
+| Code, 11 | All run. The 9 with an expected answer are correct; `decision_tree` and `weighted_interval_scheduling` have none yet |
+
+These tasks look too easy to separate the tiers on their own: the smallest quant tried already gets everything checkable right.
+
 T4 speed test, Muse IQ3_XXS, f16 KV, 400 tokens per answer, one run per setting:
 
 | Setting | Total t/s | Peak VRAM |
@@ -93,6 +103,8 @@ setting ran once. The first `iq3-text` job runs without it; any later attempt us
   README and a drafter we don't use changed. Every result records the repo revision, so this can be checked.
 - Colab does not allow `unshare`, so the code tests of the first `iq3-text` job never ran and every answer was marked failed. Those marks
   are ignored. Code answers are now tested at home in the Blender sandbox. When every answer fails, suspect the checker.
+- `knapsack_dp_recovery` only accepted a dictionary, which the task never asks for, so it failed a right answer. It now takes any
+  clear format. Read every failed answer before counting it.
 - Wait for the last setting of a speed test before choosing.
 - Port 8080 is already in use on a Colab VM. The model server now uses 18089, and a server that dies is reported at once.
 - Shared libraries and two GPU types instead of three cut the llama.cpp package from 490 MB to 117 MB.
