@@ -1,6 +1,6 @@
 # quantbench: full precision vs quants
 
-Status: **waiting for a G4 to run the Muse pilot** (2026-12-22). Everything before and after that run is built.
+Status: **the campaign runner is built and tested against a fake Colab; the Muse pilot is its first real campaign** (2026-12-22).
 Prompts are in [`tasks/`](../../tasks/), results go to the [Compare page](../../site/compare/).
 The Colab logins and VM runner live in [l3ms](https://github.com/carteakey/l3ms) (`maintenance/colab/`), which also uses them for fine-tuning.
 
@@ -89,7 +89,7 @@ Three samples show large differences only. A small gap in build quality is an im
 1. **Run the model.**
    - [x] Fix the l3ms runner (failed jobs return their results, CU cap, VM shutdown timer), tested on a T4.
    - [x] Build llama.cpp for L4 and G4 on an L4. An A100 needs another build with `CUDA_ARCHS=80`.
-   - [x] Pipeline smoke test on an L4 with a tiny model (`specs/smoke.json`).
+   - [x] Pipeline smoke test on an L4 with a tiny model (now `campaigns/smoke.json`).
    - [ ] Muse BF16 on a G4: record the real CU/h, RAM and disk. Queued, no G4 free so far.
 2. **Muse tiers** in the same session, one sample per prompt.
 3. **Qwen4**, then **Inkling**, then **NemoChonk**, with the settings the pilot supports.
@@ -110,11 +110,30 @@ Run one VM at a time. If no G4 is available, Muse fits an 80 GB A100 and Qwen4 n
 
 ## How to run
 
+Colab is the main place to run; the 4070 is for trying things out. Work is split into a **campaign**: a file in
+[`campaigns/`](campaigns/) that lists small jobs, the GPUs each may use, and a CU budget.
+
 ```bash
-# once per llama.cpp version: build on an L4, about 2 CU at most
+cd benchmarks/quantbench
+python3 campaign.py status muse-pilot                             # what is done, what is left, CU spent
+python3 campaign.py run muse-pilot --until 2026-12-23T02:00       # keep asking for a GPU and working until then
+python3 campaign.py collect muse-pilot                            # merge finished work into results/campaigns/muse-pilot/out
+python3 render.py ../../results/campaigns/muse-pilot/out          # pictures, in the sandbox
+cd ../.. && python -m qualms.publish results/campaigns/muse-pilot/out <run-id> "<title>" <YYYY-MM-DD>
+```
+
+- **Refused:** it tries the next GPU, then the next job, then waits and starts over. Refusals cost nothing.
+- **Interrupted:** builds that came back are kept, and only the missing ones run again. Stop and rerun it at any time.
+- **Failing:** a job is given up after three failed or partial attempts.
+- **Budget:** no job starts once the campaign's CU are spent, and each job has its own cap. Every attempt is in
+  `results/campaigns/<name>/ledger.jsonl`, with its log beside its results.
+- **Scores:** a token-level score needs the original and the quants in one session, so those stay in one job.
+
+llama.cpp is built once per version and GPU type, then listed under `packages` in the campaign:
+
+```bash
 tar -C benchmarks/quantbench/jobs -czf /tmp/b.tgz build-llama.sh
-COLAB_MAX_CU=2 ~/repos/l3ms/maintenance/colab/run-job.sh pro L4 /tmp/b.tgz 'bash build-llama.sh <commit>' results/llama-build
-COLAB_MAX_CU=16 benchmarks/quantbench/run-tiers.sh pro G4 muse-glimmer-pilot results/llama-build/out/llama-bin.tgz
+COLAB_HIGH_MEM=1 COLAB_MAX_CU=2 ~/repos/l3ms/maintenance/colab/run-job.sh pro CPU /tmp/b.tgz 'CUDA_ARCHS="75;80" bash build-llama.sh <commit>' results/llama-build-75-80
 ```
 
 The runner stops at a CU cap, returns partial results after a failure, and the VM has its own shutdown timer.

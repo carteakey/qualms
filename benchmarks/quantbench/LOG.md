@@ -14,10 +14,12 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | llama.cpp `e5d71b5`, L4 and G4 | L4 | Pass: 20 min, 117 MB package returned intact | 1.04 |
 | Pipeline smoke test, Qwen3-0.6B | L4 | Failed: scoring BF16 worked, model server could not start | 0.08 |
 | Smoke test again, new port | L4 | Pass: download, score, generate and return for both tiers in 47 s | 0.12 |
-| Muse pilot: BF16, UD-Q4_K_XL, GSQ-IQ3_XXS, GSQ-IQ2_S (score only) | G4 | Waiting since 17:06. Refused on every try up to 21:15, then moved to a shared G4 and L4 queue until 02:00, cap 13 CU | 0 so far |
+| Muse pilot: BF16, UD-Q4_K_XL, GSQ-IQ3_XXS, GSQ-IQ2_S (score only) | G4 | Waiting since 17:06. Refused on every try up to 21:15, then moved to the `muse-pilot` campaign | 0 |
 | Size and price check | A100, high memory | Refused 3 times around 21:20 | 0 |
-| Framework test: Muse GSQ-IQ3_XXS, four builds | L4 | Refused 5 times between 21:27 and 21:48. In the shared queue, cap 3 CU | 0 so far |
+| Framework test: Muse GSQ-IQ3_XXS, four builds | L4 | Refused 5 times between 21:27 and 21:48. Moved to the `muse-pilot` campaign | 0 |
 | Can we get any GPU? | T4 | Pass: granted in 3 s, 15 GB of VRAM, 2 vCPU, 12 GB of RAM | <0.1 |
+| Can a machine without a GPU build llama.cpp? | CPU, high RAM | Granted in 4 s: 8 vCPU, 50 GB of RAM, no CUDA compiler, so the build installs it | <0.1 |
+| llama.cpp `e5d71b5`, T4 and A100 | CPU, high RAM | Started 22:08, 0.26 CU/h, cap 1 CU | |
 
 Local renderer test (no Colab): a Blender cube and a Three.js cube both rendered correctly. A script that tried to reach the
 internet and the home folder could do neither, and a page's request to a local network address was blocked.
@@ -30,6 +32,10 @@ agreement. BF16 against itself gave 0 and 100%.
 - llama.cpp for every tier, one pinned commit. `e5d71b5` supports all four models, so chonk.cpp is not needed.
 - Originals run once per model as the yardstick. Later rounds are quants only, on the 4070 where they fit.
 - G4 against L4 for small quants is decided by measured tokens per CU, not by bandwidth on paper.
+- Colab is the main place to run; local runs are for trying things out. Work goes through `campaign.py`: small jobs, any GPU
+  that fits, nothing run twice, one CU budget.
+- T4 is the first choice for small quants. On paper it has about the L4's memory speed (320 vs 300 GB/s) at half the CU,
+  and it was the only GPU available on 2026-12-22. To be confirmed by measurement.
 - qualms is qualitative first: blind votes with reasons, all samples shown.
 
 **Lessons**

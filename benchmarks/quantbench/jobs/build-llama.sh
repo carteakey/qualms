@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Colab job: build llama.cpp for the burst-lane GPUs and leave llama-bin.tgz in /content/out.
-# Runs on an L4 (12 vCPU, ~2.3 CU/h) so the G4/A100 never bills for compiling. No host-tuned CPU code.
-# CUDA archs 89 (L4, 4070) and 120 (G4); add 80 for an A100. Shared libraries, so the GPU code is stored once. Local builds use CUDA 13.5, too new for the VM driver.
+# Runs on a high-RAM CPU machine (8 vCPU, no GPU), so no GPU bills for compiling. No host-tuned CPU code.
+# CUDA_ARCHS: 75 T4, 80 A100, 89 L4 and 4070, 120 G4. Shared libraries, so the GPU code is stored once. Local builds use CUDA 13.5, too new for the VM driver.
 #   bash build-llama.sh <commit>
 set -euo pipefail
 commit="${1:?commit}"
-cd /content; nvidia-smi --query-gpu=name,driver_version --format=csv,noheader; nvcc --version | tail -1; nproc
+cd /content; nproc
+export PATH="/usr/local/cuda/bin:$PATH"
+if ! command -v nvcc >/dev/null; then                           # CPU machines have no CUDA: install what the GPU machines have
+  . /etc/os-release; repo="https://developer.download.nvidia.com/compute/cuda/repos/ubuntu${VERSION_ID//./}/x86_64"
+  curl -fsSL "$repo/3bf863cc.pub" | gpg --dearmor -o /usr/share/keyrings/cuda.gpg
+  echo "deb [signed-by=/usr/share/keyrings/cuda.gpg] $repo /" > /etc/apt/sources.list.d/cuda.list
+  { apt-get update && apt-get install -y --no-install-recommends cuda-nvcc-13-0 cuda-cudart-dev-13-0 libcublas-dev-13-0; } > /content/out/apt.log 2>&1 || { tail -20 /content/out/apt.log; exit 1; }
+  [ -e /usr/local/cuda ] || ln -s /usr/local/cuda-13.0 /usr/local/cuda
+  echo /usr/local/cuda/lib64 > /etc/ld.so.conf.d/cuda-build.conf; ldconfig
+fi
+nvcc --version | tail -1
 git init -q llama.cpp; cd llama.cpp
 git fetch -q --depth 1 https://github.com/ggml-org/llama.cpp "$commit"; git checkout -q FETCH_HEAD
 command -v ninja >/dev/null || pip -q install ninja

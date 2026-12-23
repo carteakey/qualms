@@ -1,0 +1,81 @@
+"""The campaign runner against a fake Colab: refusals, lost work, budget and resume."""
+
+import importlib.util
+import json
+import stat
+import time
+from pathlib import Path
+
+import pytest
+
+from qualms.records import from_quantbench, problems
+
+QB = Path(__file__).resolve().parent.parent / "benchmarks" / "quantbench"
+FAKE = """#!/usr/bin/env python3
+import json, os, pathlib, sys, tarfile
+_, account, gpu, bundle, cmd, dest = sys.argv
+state = pathlib.Path(os.environ["FAKE_STATE"]); plan = json.loads(state.read_text()); step = plan.pop(0); state.write_text(json.dumps(plan))
+if step["refuse"]: sys.exit(3)
+spec = json.load(tarfile.open(bundle).extractfile("spec.json")); out = pathlib.Path(dest, "out"); out.mkdir()
+(out / "host.json").write_text(json.dumps({"gpu": f"Tesla {gpu}, 1 MiB", "llama_cpp": "abcdef0123"})); rows = []
+for t in spec["tiers"]:
+    if spec["score"]: rows.append({"tier": t["label"], "stage": "kld", "arm": t["label"], "rc": 0, "kld_mean": 0.1})
+    for p, i in t["todo"][: step.get("samples", 99)]:
+        d = out / "gen" / t["label"]; d.mkdir(parents=True, exist_ok=True); (d / f"{p}-{i}.html").write_text("<html></html>")
+        rows.append({"tier": t["label"], "stage": "gen", "prompt": p, "sample": i, "finish": "stop", "closed": True})
+(out / "rows.jsonl").write_text("".join(json.dumps(r) + "\\n" for r in rows)); print(f"Spent ~{step['cu']} CU at 1/h"); sys.exit(step.get("rc", 0))
+"""
+
+
+@pytest.fixture
+def camp(tmp_path, monkeypatch):
+    runner = tmp_path / "runner.py"
+    runner.write_text(FAKE)
+    runner.chmod(runner.stat().st_mode | stat.S_IXUSR)
+    (tmp_path / "bin.tgz").write_bytes(b"x")
+    monkeypatch.setenv("QB_RUNNER", str(runner))
+    monkeypatch.setenv("QB_RESULTS", str(tmp_path / "results"))
+    monkeypatch.setenv("FAKE_STATE", str(tmp_path / "plan.json"))
+    found = importlib.util.spec_from_file_location("campaign", QB / "campaign.py")
+    mod = importlib.util.module_from_spec(found)
+    found.loader.exec_module(mod)
+    spec = json.loads((QB / "campaigns" / "muse-pilot.json").read_text())
+    spec |= {"packages": dict.fromkeys(("T4", "L4", "G4", "A100"), str(tmp_path / "bin.tgz")), "budget_cu": 10, "spent_before": 0}
+    (tmp_path / "test.json").write_text(json.dumps(spec))
+    c = mod.Campaign(tmp_path / "test.json")
+    c.plan = lambda steps: (tmp_path / "plan.json").write_text(json.dumps(steps))
+    c.left = lambda: json.loads((tmp_path / "plan.json").read_text())
+    return c
+
+
+NO = {"refuse": True}
+
+
+def yes(cu=1.0, **kw):
+    return {"refuse": False, "cu": cu, **kw}
+
+
+def test_refusals_cost_nothing_and_only_missing_samples_run_again(camp):
+    camp.plan([NO, NO, yes(samples=1, rc=4), NO, NO, yes(), NO, NO, yes(), yes(2)])  # G4 no, T4 loses contact after 1 build, G4 no, T4 rest, ...
+    assert camp.run(time.time() + 60, 0) == 0
+    assert camp.left() == [] and camp.spent() == 5
+    assert [(r["unit"], r["gpu"]) for r in camp.ledger()] == [("iq3-builds", "T4"), ("iq3-builds", "T4"), ("q4-builds", "L4"), ("original", "G4")]
+    rows = [(r["tier"], r["prompt"]) for u in camp.units for r in camp.rows(u) if r["stage"] == "gen"]
+    assert len(rows) == len(set(rows)) == 12
+
+
+def test_stops_at_the_budget_and_gives_up_after_three_failures(camp):
+    camp.plan([yes(9.9, samples=0, rc=1)])
+    assert camp.run(time.time() + 60, 0) == 0
+    assert camp.left() == [] and len(camp.pending()) == 3
+    (camp.dir / "ledger.jsonl").write_text('{"unit": "original", "cu": 0}\n' * 3)
+    assert [u["id"] for u in camp.pending()] == ["iq3-builds", "q4-builds"]
+
+
+def test_collected_campaign_can_be_published(camp):
+    camp.plan([yes(), yes(), yes()])
+    camp.run(time.time() + 60, 0)
+    camp.collect()
+    run = from_quantbench(camp.dir / "out", "runs/x", {"id": "x", "title": "x", "date": "2026-12-22"})
+    assert problems(run) == [] and len(run["samples"]) == 12 and len(run["fidelity"]) == 4
+    assert run["models"]["GSQ-IQ3_XXS"]["stack"].endswith("Tesla T4") and run["models"]["BF16"]["stack"].endswith("Tesla G4")
