@@ -43,6 +43,20 @@ with sync_playwright() as pw:
             page.locator("[data-vote=a]").click()
             expect(page.locator(".info strong")).to_have_count(2)
             page.screenshot(path=shots / f"{name}-{slug}-voted.png", full_page=True)
+            page.locator("#many").click()
+            page.wait_for_timeout(1000)
+            sides = page.locator(".side").count()
+            before = page.evaluate("JSON.parse(localStorage.getItem('qualms-votes-v1')).length")
+            page.locator("[data-rank='1']").click()
+            page.locator("[data-rank='0']").click()
+            expect(page.locator("[data-rank='1']")).to_have_text("1st")
+            expect(page.locator("[data-rank='0']")).to_have_text("2nd")
+            page.locator("#rank").click()
+            expect(page.locator(".info strong")).to_have_count(sides)
+            assert page.evaluate("JSON.parse(localStorage.getItem('qualms-votes-v1')).length") > before
+            page.screenshot(path=shots / f"{name}-{slug}-all.png", full_page=True)
+            cut = page.evaluate("[...document.querySelectorAll('.bar button:not([hidden])')].filter(b => b.getBoundingClientRect().right > b.closest('.side').getBoundingClientRect().right).length")
+            assert not cut, f"{name} {slug}: {cut} buttons run off the edge"
         wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         assert wide <= 0, f"{name}: page is {wide}px too wide"
     browser.close()

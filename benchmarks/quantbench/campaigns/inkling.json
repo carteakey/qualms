@@ -8,13 +8,13 @@
  },
  "units": [
   {
-   "id": "t4-builds",
+   "id": "t4-two-slots",
    "gpus": [
     "T4"
    ],
    "max_cu": 4,
    "settings": {
-    "slots": 5,
+    "slots": 2,
     "gen_min": 80,
     "deadline_min": 165,
     "server_args": [
