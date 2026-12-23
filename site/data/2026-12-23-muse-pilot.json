@@ -1,0 +1,637 @@
+{
+ "schema": 1,
+ "machine": "Colab Tesla T4",
+ "id": "2026-12-23-muse-pilot",
+ "title": "Muse Glimmer 1.5 30B: IQ3_XXS vs IQ2_S",
+ "date": "2026-12-23",
+ "models": {
+  "GSQ-IQ2_S": {
+   "name": "Muse-Glimmer-1.5-30B GSQ-IQ2_S",
+   "stack": "llama.cpp e5d71b5, f16 KV, Tesla T4, with drafter",
+   "repo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+   "revision": "910b6e20c9764098ef08b708df2e2be98a3c8394",
+   "gb": 11.81
+  },
+  "GSQ-IQ3_XXS": {
+   "name": "Muse-Glimmer-1.5-30B GSQ-IQ3_XXS",
+   "stack": "llama.cpp e5d71b5, f16 KV, Tesla T4",
+   "repo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+   "revision": "910b6e20c9764098ef08b708df2e2be98a3c8394",
+   "gb": 12.63
+  }
+ },
+ "samples": [
+  {
+   "id": "GSQ-IQ2_S/voxel_castle-0",
+   "model": "GSQ-IQ2_S",
+   "task": "voxel_castle",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "38b0949dd031",
+   "kind": "web",
+   "output": "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/voxel_castle-0.html",
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/voxel_castle-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/voxel_castle-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/voxel_castle-0-2.png"
+   ],
+   "text": null,
+   "tokens": 20513,
+   "sec": 2584.3,
+   "tps": 8.0,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ2_S/cyberpunk_train-0",
+   "model": "GSQ-IQ2_S",
+   "task": "cyberpunk_train",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "ce9994c51c58",
+   "kind": "web",
+   "output": "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/cyberpunk_train-0.html",
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/cyberpunk_train-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/cyberpunk_train-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/cyberpunk_train-0-2.png"
+   ],
+   "text": null,
+   "tokens": 23147,
+   "sec": 2932.9,
+   "tps": 7.9,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ2_S/mario_detailed-0",
+   "model": "GSQ-IQ2_S",
+   "task": "mario_detailed",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "5e7fe5e01d26",
+   "kind": "web",
+   "output": "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/mario_detailed-0.html",
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/mario_detailed-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/mario_detailed-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ2_S/mario_detailed-0-2.png"
+   ],
+   "text": null,
+   "tokens": 27592,
+   "sec": 3498.6,
+   "tps": 7.9,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ2_S/blender_lighthouse-0",
+   "model": "GSQ-IQ2_S",
+   "task": "blender_lighthouse",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "dd24de8869c2",
+   "kind": "image",
+   "output": null,
+   "shots": [],
+   "text": null,
+   "tokens": 32285,
+   "sec": 3817.5,
+   "tps": 8.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": false
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/cyberpunk_train-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "cyberpunk_train",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "ce9994c51c58",
+   "kind": "web",
+   "output": "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/cyberpunk_train-0.html",
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/cyberpunk_train-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/cyberpunk_train-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/cyberpunk_train-0-2.png"
+   ],
+   "text": null,
+   "tokens": 19923,
+   "sec": 2765.9,
+   "tps": 7.2,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/voxel_castle-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "voxel_castle",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "38b0949dd031",
+   "kind": "web",
+   "output": "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/voxel_castle-0.html",
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/voxel_castle-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/voxel_castle-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/voxel_castle-0-2.png"
+   ],
+   "text": null,
+   "tokens": 23308,
+   "sec": 3244.9,
+   "tps": 7.2,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/blender_lighthouse-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "blender_lighthouse",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "dd24de8869c2",
+   "kind": "image",
+   "output": null,
+   "shots": [],
+   "text": null,
+   "tokens": 30049,
+   "sec": 4106.1,
+   "tps": 7.3,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": false
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/mario_detailed-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "mario_detailed",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "5e7fe5e01d26",
+   "kind": "web",
+   "output": "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/mario_detailed-0.html",
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/mario_detailed-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/mario_detailed-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/GSQ-IQ3_XXS/mario_detailed-0-2.png"
+   ],
+   "text": null,
+   "tokens": 36440,
+   "sec": 4919.5,
+   "tps": 7.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/sally_sisters-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "sally_sisters",
+   "suite": "reasoning",
+   "n": 0,
+   "prompt_sha": "4ae672587d3e",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "Sally has **1** sister.\n\nEach brother's 2 sisters include Sally herself, so there must be exactly one other girl sibling.",
+   "tokens": 889,
+   "sec": 158.9,
+   "tps": 5.8,
+   "finish": "stop",
+   "error": null,
+   "checks": {}
+  },
+  {
+   "id": "GSQ-IQ3_XXS/modular_arithmetic_7_2026-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "modular_arithmetic_7_2026",
+   "suite": "reasoning",
+   "n": 0,
+   "prompt_sha": "770033f0e82f",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "The last two digits of a number are its remainder modulo $100$.\nSo we need to compute $7^{2026} \\pmod{100}$.\n\n### Step 1: Find a small power that is $1 \\pmod{100}$\n\nFirst compute $7^2$:\n$$7^2 = 49$$\n\nSquare it to get $7^4$:\n$$7^4 = (7^2)^2 = 49^2 = 2401$$\n\nReduce modulo $100$:\n$$2401 = 24 \\times 100 + 1$$\nso\n$$7^4 \\equiv 1 \\pmod{100}$$\n\nThis means every block of $4$ powers returns to $1$.\n\n### Step 2: Reduce the exponent\n\nDivide $2026$ by $4$:\n$$2026 = 4 \\times 506 + 2$$\nsince $4 \\times 506 = 2024$.\n\nWrite the power using this division:\n$$7^{2026} = 7^{4 \\times 506 + 2} = (7^4)^{506} \\cdot 7^2$$\n\n### Step 3: Substitute the reduction\n\nWe know $7^4 \\equiv 1 \\pmod{100}$ and $7^2 = 49$. Hence:\n$$7^{2026} \\equiv (1)^{506} \\cdot 49 \\pmod{100}$$\n$$7^{2026} \\equiv 1 \\cdot 49 \\pmod{100}$$\n$$7^{2026} \\equiv 49 \\pmod{100}$$\n\nTherefore, the last two digits of $7^{2026}$ are **49**.",
+   "tokens": 1779,
+   "sec": 325.5,
+   "tps": 5.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {}
+  },
+  {
+   "id": "GSQ-IQ3_XXS/lipogram_no_e-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "lipogram_no_e",
+   "suite": "reasoning",
+   "n": 0,
+   "prompt_sha": "ae592b747378",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "Astronaut Maya lands on Mars. Maya's ship hits ground far away. Maya walks across cold hills with sharp wind and dark dust. Maya sings a loud song and waits for dawn.",
+   "tokens": 3250,
+   "sec": 591.2,
+   "tps": 5.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "rule": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/monty_fall-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "monty_fall",
+   "suite": "reasoning",
+   "n": 0,
+   "prompt_sha": "35d1a33ee703",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "It makes no difference. The posterior probability of the car being\nbehind Door 3 given the observation is $1/2$, the same as for Door 1.\n\nLet $C_i$ be the event the car is behind door $i$. A priori\n$$P(C_1)=P(C_2)=P(C_3)=\\frac13.$$\n\nLet $E$ be the observed event: Door 2 is opened and a goat is shown.\n\nThe host does not know the car location, so his accidental choice of\nDoor 2 is independent of $C_i$. Let $p$ be the probability he opens\nDoor 2, e.g. $1/2$ if he chooses uniformly between Doors 2 and 3.\n\nThen\n\\begin{align*}\nP(E \\mid C_1) &= p, &&\\text{Door 2 is a goat and he opens it}\\\\\nP(E \\mid C_2) &= 0, &&\\text{Door 2 would show the car}\\\\\nP(E \\mid C_3) &= p, &&\\text{Door 2 is a goat and he opens it}.\n\\end{align*}\n\nBy Bayes' theorem,\n$$P(C_3 \\mid E) = \\frac{P(E \\mid C_3)P(C_3)}{P(E\\mid C_1)P(C_1)+P(E\\mid C_2)P(C_2)+P(E\\mid C_3)P(C_3)}$$\n$$= \\frac{p\\cdot \\frac13}{p\\cdot\\frac13 + 0 + p\\cdot\\frac13} = \\frac12.$$\n\nSimilarly $P(C_1\\mid E)=1/2$. The observation only eliminates Door 2;\nit gives no information distinguishing Door 1 from Door 3, because\nthe host's choice was equally likely whether the car was behind 1 or 3.\n\nHence switching to Door 3 wins with probability exactly $1/2$, the same as staying with Door 1.",
+   "tokens": 4344,
+   "sec": 792.6,
+   "tps": 5.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {}
+  },
+  {
+   "id": "GSQ-IQ3_XXS/python_closure_binding-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "python_closure_binding",
+   "suite": "reasoning",
+   "n": 0,
+   "prompt_sha": "cd582b5865d0",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "```python\nfuncs = [lambda x: x + i for i in range(4)]\nprint([f(10) for f in funcs])\n```\n\nOutputs:\n\n```python\n[13, 13, 13, 13]\n```\n\n### Why\n\nA `lambda` does not evaluate `x + i` when it is created — it only evaluates it when called. It captures the *variable* `i` by reference, not its current value.\n\nThe loop variable `i` is a single variable reused for all iterations. By the time the list is used, the loop has finished and `i` is `3`. All four lambdas therefore do `10 + 3`.\n\nThis is called **late binding**.\n\n### Fix 1: Bind `i` as a default argument\n\nDefault values are evaluated once at function-definition time:\n\n```python\nfuncs = [lambda x, i=i: x + i for i in range(4)]\nprint([f(10) for f in funcs])\n# [10, 11, 12, 13]\n```\n\nThe right-hand `i` in `i=i` is the loop value at that moment, and each lambda gets its own frozen copy.\n\n### Fix 2: Use a factory function\n\nEach call to the factory creates a fresh local `i`:\n\n```python\ndef make_func(i):\n    return lambda x: x + i\n\nfuncs = [make_func(i) for i in range(4)]\nprint([f(10) for f in funcs])\n# [10, 11, 12, 13]\n```\n\nHere each returned lambda captures a distinct `i` from its own invocation's scope, so there is no sharing between iterations.",
+   "tokens": 2660,
+   "sec": 491.4,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "answer": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/freezer_spoon_physics-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "freezer_spoon_physics",
+   "suite": "reasoning",
+   "n": 0,
+   "prompt_sha": "79f3a8ec5766",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "### 1. Temperature after 48 hours\n\n**Neither — both are at $-18^{\\circ}\\text{C}$.**\n\nTemperature is a state of equilibrium with the surroundings. Given enough time, any object placed in a freezer will eventually reach the freezer temperature, regardless of what it's made of.\n\nThermal conductivity affects *how fast* they get there, not where they end up. A silver spoon would reach $-18^{\\circ}\\text{C}$ in minutes; a wooden spoon might take hours. After 48 hours both have equilibrated.\n\nA thermometer touching either one would read the same.\n\n### 2. Which feels colder?\n\n**The silver spoon — even though it is not actually colder.**\n\nYour skin does not sense temperature directly. Cold receptors respond to how fast heat is being taken away from the skin.\n\nWhen your hand, at about $30$–$35^{\\circ}\\text{C}$, touches a spoon at $-18^{\\circ}\\text{C}$, heat flows from hand to spoon:\n\n- **Sterling silver:** thermal conductivity $\\approx 400\\ \\text{W/m·K}$\n- **Wood:** thermal conductivity $\\approx 0.1$–$0.4\\ \\text{W/m·K}$\n\nSilver conducts heat roughly 1000 times faster than wood. It pulls heat out of your fingertips almost instantly, so the surface of your skin cools rapidly and you feel intense cold.\n\nWood is an insulator. Heat leaks out of your hand very slowly, your skin temperature barely drops, and the spoon feels comparatively mild — despite being at exactly the same $-18^{\\circ}\\text{C}$.\n\nIn short: **temperature is the same, but the rate of heat transfer is very different, and that rate is what \"feeling cold\" measures.**",
+   "tokens": 2272,
+   "sec": 421.0,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {}
+  },
+  {
+   "id": "GSQ-IQ3_XXS/vegetarian_wolf-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "vegetarian_wolf",
+   "suite": "reasoning",
+   "n": 0,
+   "prompt_sha": "66b957e9efd0",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "The cabbage is the dangerous one: it is eaten by **both** the goat and the wolf when left alone. The wolf and goat can safely be left together.\n\nThe cabbage must therefore cross three times. The minimum is **7 trips**:\n\nStart: Farmer, Wolf, Goat, Cabbage on the left bank.\n\n### 1. Farmer + Cabbage, left → right\nLeft bank: Wolf + Goat — safe together.  \nRight bank: Farmer + Cabbage.\n\nThis is forced: taking the wolf would leave Goat + Cabbage alone, and taking the goat would leave Wolf + Cabbage alone.\n\n### 2. Farmer alone, right → left\nRight bank: Cabbage alone.  \nLeft bank: Farmer, Wolf, Goat.\n\n### 3. Farmer + Wolf, left → right\nLeft bank: Goat alone.  \nRight bank: Farmer, Wolf, Cabbage.\n\n### 4. Farmer + Cabbage, right → left\nThe cabbage must be brought back, otherwise it would be left alone with the wolf.\n\nLeft bank: Farmer, Goat, Cabbage.  \nRight bank: Wolf alone.\n\n### 5. Farmer + Goat, left → right\nLeft bank: Cabbage alone.  \nRight bank: Farmer, Wolf, Goat — safe together.\n\n### 6. Farmer alone, right → left\nRight bank: Wolf + Goat — safe together.  \nLeft bank: Farmer + Cabbage.\n\n### 7. Farmer + Cabbage, left → right\nLeft bank: empty.  \nRight bank: Farmer, Wolf, Goat, Cabbage.\n\nAll three are across safely in 7 trips.",
+   "tokens": 5997,
+   "sec": 1100.4,
+   "tps": 5.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {}
+  },
+  {
+   "id": "GSQ-IQ3_XXS/coin_change_dp-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "coin_change_dp",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "142c6131ba56",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "The DP recurrence is:\n\n```\ndp[0] = 0\ndp[x] = 1 + min(dp[x - coin])  for all coin <= x\ndp[x] = infinity  if x is unreachable\n```\n\n```python\ndef coin_change_DP(coins, amount):\n    \"\"\"\n    Return the minimum number of coins needed to make `amount`\n    and the DP table.\n\n    dp_table[x] = minimum coins needed to make amount x.\n    dp_table[x] = float('inf') if x cannot be formed.\n    \"\"\"\n    if amount < 0:\n        raise ValueError(\"amount must be non-negative\")\n\n    INF = float('inf')\n    dp_table = [INF] * (amount + 1)\n    dp_table[0] = 0\n\n    for x in range(1, amount + 1):\n        for coin in coins:\n            if coin <= x and dp_table[x - coin] != INF:\n                dp_table[x] = min(dp_table[x], dp_table[x - coin] + 1)\n\n    min_coins_dp = dp_table[amount]\n    return min_coins_dp, dp_table\n\n\nif __name__ == \"__main__\":\n    coins = [1, 2, 5, 10]\n    amount = 19\n\n    min_coins_dp, dp_table = coin_change_DP(coins, amount)\n\n    print(\"min_coins_dp =\", min_coins_dp)\n    print(\"dp_table =\", dp_table)\n```\n\nOutput:\n\n```python\nmin_coins_dp = 4\ndp_table = [0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 1, 2, 2, 3, 3, 2, 3, 3, 4, 4]\n```\n\nTime complexity: `O(amount * len(coins))`, Space complexity: `O(amount)`.",
+   "tokens": 2464,
+   "sec": 452.9,
+   "tps": 5.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/prose_backup-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "prose_backup",
+   "suite": "writing",
+   "n": 0,
+   "prompt_sha": "202b44b93c7e",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "I found out my backups had stopped on a Tuesday afternoon when I tried to restore a Postgres database for a local AI project. The restore tool told me the latest snapshot was from 23 days ago. Twenty three days. I'd been running my homelab happily for almost a month, and I'd even told a friend two weeks earlier that my backups were rock solid.\n\nI checked the logs. The last successful run was June 3rd at 02:14. After that, every nightly job failed in about 11 seconds. The error said my destination NAS was out of space. I had a 2TB drive filled with snapshots of my main server, a Pi-hole box, and an 18GB folder of model weights I kept copying around. I'd set retention to 30 daily snapshots, but I never set a total size cap, so it kept eating space until there was nothing left.\n\nMy monitoring missed it completely. I had a check that pinged the backup server and said it was up, but I never checked whether the last backup actually succeeded. My phone dashboard was green, my Grafana graphs were flat, and I felt confident. It was a false sense of security.\n\nSo I changed three things right away. First, I added an alert that checks the newest snapshot timestamp every hour. If it's older than 26 hours, it pushes a notification to my phone. Second, I set a 1.2TB hard limit on the snapshot folder and dropped retention from 30 days to 14. I also moved the model weights out of the daily snapshots and compressed them separately. Third, I started a weekly restore test. Every Sunday at 09:00 I restore a small test VM from the newest backup and check that it boots. If it doesn't, I get an email that actually tells me what went wrong.\n\nI also cleaned up the drive. I deleted 42 old snapshots manually, freed up 900GB, and ran a fresh backup that took 4 minutes 12 seconds. I still check the last backup time every morning now, just out of habit.",
+   "tokens": 4345,
+   "sec": 801.3,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "rule": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/prose_specdec-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "prose_specdec",
+   "suite": "writing",
+   "n": 0,
+   "prompt_sha": "0163773fd0ac",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "I've got an RTX 3060 with 12 GB of VRAM and 32 GB of system RAM, and for a while I thought the answer for MoE models was to squeeze the quant as hard as I could. I kept dropping from Q5 to Q4 to Q3 on a 32B MoE with 6B active, hoping I'd fit it fully on the GPU. It didn't work the way I expected.\n\nAt Q4_K_M the file was 18.4 GB, so I had to offload 8 layers to the CPU. I got 8.7 tokens per second at a 4096 context, and latency was about 115 milliseconds per token. When I switched to Q3_K_M I dropped to 13.9 GB and offloaded only 3 layers. That bumped me to 9.6 tokens per second, but my coding benchmarks fell apart. A simple Python function that had taken 38 tokens now took 61 tokens and still got the indent wrong. I didn't trust it anymore, and the speed gain was only about 10 percent.\n\nThen I tried speculative decoding with the same Q4_K_M model and a tiny 0.6B draft model. The draft proposed 4 tokens at a time, and it accepted about 62 percent of them on my writing prompts. My generation jumped to 14.8 tokens per second, and latency dropped to 67 milliseconds. On the same coding test it stayed at 38 tokens and the indent was right. I got a 70 percent speedup over the Q4 baseline and a 54 percent speedup over the Q3 version, without touching the main model's quality.\n\nThat makes sense for MoE. Only a fraction of the weights are active for each token, so verifying 4 tokens doesn't cost 4 times the work. The GPU was already loading the active experts and sitting idle between steps, so batching the verification gave it real work to do. Squeezing the quant saved me a few GB and a few CPU layers, but it didn't change the work per step.\n\nSo now I keep the Q4 file, leave 6 layers on the CPU, and let the little draft model do the guessing. My next test is to see if a 1.5B draft does even better on longer drafts, but I'm not going back to Q3 just to save 4.5 GB.",
+   "tokens": 5894,
+   "sec": 1090.8,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "rule": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/prose_ttl-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "prose_ttl",
+   "suite": "writing",
+   "n": 0,
+   "prompt_sha": "cada89242cbf",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "I pinned my main model to ttl 0 because I got tired of watching it cold load every time I switched tasks. My router is a small Python thing I run on an RTX 4090, and my everyday model is Qwen2.5 32B at Q4_K_M. That's about 19.5 GB on disk, and a cold start takes roughly 38 seconds. A warm start is under 2 seconds, with first token latency around 0.8 seconds instead of over 40 seconds. In a typical writing session I bounce between drafting, summarizing old posts, and asking for rewrites, and I was hitting about six reloads a day. That's almost four minutes of waiting just for loads.\n\nSo I set ttl 0, which in my router means pin it forever and never evict it unless I manually restart the service. That kept it resident in VRAM and made back to back requests fast. It also made my latency numbers look good in my dashboard, which mattered while I was benchmarking. I didn't want cold loads polluting the results.\n\nThe cost showed up when I tried to be flexible. With 19.5 GB pinned, I only had about 3 GB of free VRAM left on a 24 GB card. That wasn't enough to load anything useful alongside it. I wanted to test a 7B model for quick classification jobs, but I couldn't run it at the same time. I had to kill the router, wait for the 32B to unload, load the 7B, test it, then reload the 32B and wait another 38 seconds. That cycle took about 90 seconds each time, and it made me lazy about trying new models.\n\nIt also broke my fallback plan. I had a rule where if one model timed out, the router would try a backup. But with ttl 0, the backup couldn't load because VRAM was full, so I just got errors instead of a graceful failover. When I tried to run an embedding model for local search, I had to disable the pin, lose my warm state, and then re-pin it after. That was annoying enough that I stopped doing it for a few weeks.",
+   "tokens": 5107,
+   "sec": 946.5,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "rule": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/coin_change_greedy-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "coin_change_greedy",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "6b05e3ffaade",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "```python\ndef coin_change_greedy(coins, amount):\n    if amount == 0:\n        return 0, {}\n\n    if amount < 0 or not coins:\n        return -1, {}\n\n    # Rank coins in descending order, remove duplicates\n    sorted_coins = sorted(set(coins), reverse=True)\n\n    selected_coins = {}\n    remaining = amount\n    min_coins = 0\n\n    for coin in sorted_coins:\n        if remaining == 0:\n            break\n\n        count = remaining // coin\n        if count > 0:\n            selected_coins[coin] = count\n            min_coins += count\n            remaining -= count * coin\n\n    if remaining != 0:\n        # Amount cannot be formed greedily\n        return -1, {}\n\n    return min_coins, selected_coins\n\n\nif __name__ == \"__main__\":\n    coins = [1, 2, 5, 10]\n    amount = 19\n\n    min_coins, selected_coins = coin_change_greedy(coins, amount)\n    print(\"min_coins =\", min_coins, \", selected_coins =\", selected_coins)\n```",
+   "tokens": 1684,
+   "sec": 313.9,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/knapsack_dp-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "knapsack_dp",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "3da30bb1826f",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "```python\ndef knapsack_extension_dp(values, weights, capacity):\n    \"\"\"\n    Unbounded knapsack via dynamic programming.\n\n    dp_table[i][w] = maximum value using the first i item types\n    with capacity w.\n\n    Recurrence (w >= weights[i-1]):\n        dp[i][w] = max(dp[i-1][w],\n                        dp[i][w - weights[i-1]] + values[i-1])\n\n    Using dp[i] instead of dp[i-1] in the second term, and\n    iterating w in ascending order, allows unlimited reuse\n    of the same item type.\n\n    Returns:\n        (optimal_value, dp_table)\n    \"\"\"\n    if capacity < 0:\n        raise ValueError(\"capacity must be non-negative\")\n    if len(values) != len(weights):\n        raise ValueError(\"values and weights must have the same length\")\n    for w in weights:\n        if w <= 0:\n            raise ValueError(\"weights must be positive\")\n\n    n = len(values)\n\n    # dp_table has n + 1 rows (0..n items) and capacity + 1 columns\n    dp_table = [[0] * (capacity + 1) for _ in range(n + 1)]\n\n    for i in range(1, n + 1):\n        wi = weights[i - 1]\n        vi = values[i - 1]\n\n        for w in range(capacity + 1):\n            if w < wi:\n                dp_table[i][w] = dp_table[i - 1][w]\n            else:\n                dp_table[i][w] = max(\n                    dp_table[i - 1][w],          # do not use item i\n                    dp_table[i][w - wi] + vi     # use item i (unbounded)\n                )\n\n    total_value_dp = dp_table[n][capacity]\n    return total_value_dp, dp_table\n\n\nif __name__ == \"__main__\":\n    values = [10, 15, 40, 55]\n    weights = [1, 2, 3, 5]\n    capacity = 5\n\n    total_value_dp, dp_table = knapsack_extension_dp(values, weights, capacity)\n    print(f\"total_value_DP: {total_value_dp}\")\n    print(dp_table)\n```",
+   "tokens": 3292,
+   "sec": 608.2,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/knapsack_greedy-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "knapsack_greedy",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "d7797adc769a",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "```python\ndef knapsack_extension_greedy(values, weights, capacity):\n    \"\"\"\n    Greedy unbounded knapsack.\n\n    Items are ranked by value / weight ratio in descending order.\n    For each item in that order, take as many copies as fit in\n    the remaining capacity, then move to the next item.\n\n    Returns:\n        (total_value, selected_items)\n        where selected_items is a dict mapping item index -> count.\n    \"\"\"\n    if capacity <= 0 or not values:\n        return 0, {}\n\n    # Compute ratios, handling zero weight defensively\n    ratios = []\n    for v, w in zip(values, weights):\n        if w == 0:\n            ratios.append(float('inf') if v > 0 else 0.0)\n        else:\n            ratios.append(v / w)\n\n    # Sort indices by ratio descending; stable sort preserves\n    # original order for ties\n    order = sorted(range(len(values)), key=lambda i: ratios[i], reverse=True)\n\n    remaining_capacity = capacity\n    total_value = 0\n    selected_items = {}\n\n    for idx in order:\n        if remaining_capacity <= 0:\n            break\n\n        w = weights[idx]\n        v = values[idx]\n\n        if w <= 0 or v <= 0:\n            continue\n        if w > remaining_capacity:\n            continue\n\n        count = int(remaining_capacity // w)\n        if count > 0:\n            selected_items[idx] = count\n            total_value += count * v\n            remaining_capacity -= count * w\n\n    # Return dict sorted by item index for a consistent representation\n    selected_items = {k: selected_items[k] for k in sorted(selected_items)}\n    return total_value, selected_items\n```",
+   "tokens": 2512,
+   "sec": 464.4,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/rod_cutting-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "rod_cutting",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "84b752f9b4c8",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "```python\ndef max_profit(n, p):\n    dp = [0] * (n + 1)  # dp[0] = 0\n    for i in range(1, n + 1):\n        dp[i] = max(p[j] + dp[i - j - 1] for j in range(i))\n    return dp[n]\n\nprint(max_profit(4, [1, 5, 8, 9]))\n```\n\nOutput:\n```\n10\n```",
+   "tokens": 1148,
+   "sec": 213.8,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/knapsack_dp_recovery-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "knapsack_dp_recovery",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "9a0aeae536aa",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "```python\nimport numpy as np\n\n\ndef knapsack_extension_DP_solution(dp_table, capacity, weights):\n    \"\"\"\n    Recover an optimal solution from the 2D unbounded-knapsack DP table.\n\n    dp_table[i][w] is the best value using items 0..i with capacity w.\n    Backtracking:\n      * if dp[i][w] == dp[i-1][w], item i was not needed -> move to i-1\n      * otherwise item i was used -> take one copy, reduce w,\n        and stay on the same row i (unbounded: item can be reused)\n\n    Returns a list of (item_index, quantity) for items with quantity > 0.\n    \"\"\"\n    dp = np.asarray(dp_table)\n    n = len(weights)\n    counts = [0] * n\n\n    i = n - 1\n    w = capacity\n\n    while w > 0 and i >= 0:\n        if i > 0 and dp[i, w] == dp[i - 1, w]:\n            i -= 1\n        elif w >= weights[i]:\n            counts[i] += 1\n            w -= weights[i]\n            # stay on same i: unbounded knapsack allows reuse\n        else:\n            i -= 1\n\n    return [(item, qty) for item, qty in enumerate(counts) if qty > 0]\n\n\ndp_table = np.array([[0, 10, 20, 30, 40, 50,],\n [0, 10, 20, 30, 40, 50,],\n [0, 10, 20, 40, 50, 60,],\n [0, 10, 20, 40, 50, 60,]])\ncapacity = 5\nweights = [1, 2, 3, 5]\n\ndp_solution = knapsack_extension_DP_solution(dp_table, capacity, weights)\nprint(f\"dp_solution = {dp_solution}\")\n```",
+   "tokens": 5556,
+   "sec": 1026.9,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/coin_change_dp_recovery-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "coin_change_dp_recovery",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "7666b272b1f6",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "```python\ndef coin_change_DP_solution(dp_table, amount, coins):\n    \"\"\"\n    Recover an optimal coin selection from a 1-D DP table.\n\n    Assumes:\n        dp_table[x] = minimum number of coins needed to make amount x\n        dp_table[0] = 0\n        dp_table[x] = inf / -1 / None if x is impossible\n\n    Backtracks from `amount` to 0. A coin `c` is usable at the\n    current remaining amount if it preserves optimality:\n\n        dp_table[remaining] == dp_table[remaining - c] + 1\n\n    Coins are tried largest-first, giving a deterministic solution.\n    The result is returned as a dictionary sorted descending by coin.\n    \"\"\"\n\n    if not coins or amount <= 0:\n        return {}\n\n    # Handle numpy 2-D tables\n    if hasattr(dp_table, \"ndim\") and getattr(dp_table, \"ndim\", 0) == 2:\n        dp_table = dp_table.tolist()\n\n    INF = float(\"inf\")\n\n    def impossible(v):\n        return v is None or v == INF or (isinstance(v, (int, float)) and v < 0)\n\n    # ---- 2-D table: dp_table[i][j] for first i coins / amount j ----\n    if isinstance(dp_table, (list, tuple)) and dp_table and isinstance(dp_table[0], (list, tuple)):\n        rows, cols = len(dp_table), len(dp_table[0])\n\n        # Transposed table: dp_table[amount][coin_index]\n        if rows == amount + 1 and cols in (len(coins), len(coins) + 1):\n            dp_table = [[dp_table[j][i] for j in range(rows)] for i in range(cols)]\n            rows, cols = cols, rows\n\n        solution = {}\n\n        if rows == len(coins) + 1 and cols > amount:  # 1-based coin index\n            i, j = len(coins), amount\n            while j > 0:\n                if i == 0 or impossible(dp_table[i][j]):\n                    return {}\n                if dp_table[i][j] == dp_table[i - 1][j]:\n                    i -= 1  # coin i-1 not used\n                else:\n                    c = coins[i - 1]\n                    if j < c or impossible(dp_table[i][j - c]) or dp_table[i][j] != dp_table[i][j - c] + 1:\n                        return {}\n                    solution[c] = solution.get(c, 0) + 1\n                    j -= c  # stay at i: unlimited reuse\n            return dict(sorted(solution.items(), reverse=True))\n\n        if rows == len(coins) and cols > amount:  # 0-based coin index\n            i, j = len(coins) - 1, amount\n            while j > 0:\n                if i < 0 or impossible(dp_table[i][j]):\n                    return {}\n                if i > 0 and dp_table[i][j] == dp_table[i - 1][j]:\n                    i -= 1\n                else:\n                    c = coins[i]\n                    if j < c or impossible(dp_table[i][j - c]) or dp_table[i][j] != dp_table[i][j - c] + 1:\n                        return {}\n                    solution[c] = solution.get(c, 0) + 1\n                    j -= c\n            return dict(sorted(solution.items(), reverse=True))\n\n        return {}\n\n    # ---- 1-D table or dict ----\n    def get_dp(x):\n        if isinstance(dp_table, dict):\n            return dp_table.get(x)\n        if 0 <= x < len(dp_table):\n            return dp_table[x]\n        return None\n\n    if impossible(get_dp(amount)):\n        return {}\n\n    # Boolean reachability table\n    if isinstance(get_dp(amount), bool):\n        if not get_dp(amount):\n            return {}\n        solution, remaining = {}, amount\n        while remaining > 0:\n            found = next((c for c in sorted(set(coins), reverse=True)\n                          if c <= remaining and get_dp(remaining - c)), None)\n            if found is None:\n                return {}\n            solution[found] = solution.get(found, 0) + 1\n            remaining -= found\n        return dict(sorted(solution.items(), reverse=True))\n\n    solution = {}\n    remaining = amount\n    sorted_coins = sorted(set(coins), reverse=True)\n\n    while remaining > 0:\n        current = get_dp(remaining)\n        if impossible(current):\n            return {}\n\n        found = None\n        for c in sorted_coins:\n            if c <= remaining:\n                prev = get_dp(remaining - c)\n                if not impossible(prev) and current == prev + 1:\n                    found = c\n                    break\n\n        if found is None:  # no optimal coin can be recovered\n            return {}\n\n        solution[found] = solution.get(found, 0) + 1\n        remaining -= found\n\n    return dict(sorted(solution.items(), reverse=True))\n```\n\nExample:\n\n```python\ncoins = [1, 2, 5, 10]\namount = 19\ndp_table = [0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 1, 2, 2, 3, 3, 2, 3, 3, 4, 4]\n\ncoin_change_DP_solution(dp_table, amount, coins)\n# {10: 1, 5: 1, 2: 2}\n```",
+   "tokens": 7836,
+   "sec": 1452.9,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/plu_debugging-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "plu_debugging",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "15a2c1b653fe",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "Counting rows where the `1` is off-diagonal is not the number of transpositions. A cycle of length $k$ needs $k-1$ swaps, not $k$ swaps. E.g. a 3-cycle is even, but the old code counts it as 3 swaps.\n\nThe sign of a permutation is $(-1)^{n-\\text{number of cycles}}$. It can be found in $O(n)$ by decomposing the permutation into cycles, instead of searching each row with `list(P[i]).index(1)` which is $O(n^2)$.\n\n```python\nfrom datetime import datetime\nimport numpy as np\nimport scipy.linalg\n\n\ndef _permutation_sign(perm):\n    \"\"\"Return det(P) = +/-1 for permutation given by perm[i] = column of 1 in row i.\"\"\"\n    visited = [False] * len(perm)\n    sign = 1\n    for i in range(len(perm)):\n        if not visited[i]:\n            cycle_len = 0\n            j = i\n            while not visited[j]:\n                visited[j] = True\n                j = perm[j]\n                cycle_len += 1\n            # A cycle of length k needs k-1 transpositions.\n            # It flips the sign iff k is even.\n            if cycle_len % 2 == 0:\n                sign = -sign\n    return sign\n\n\ndef determinant_calculation_comparison(matrix_a):\n    start_time_np = datetime.now()\n    np_det = round(np.linalg.det(matrix_a), 2)\n    time_np = (datetime.now() - start_time_np).total_seconds()\n\n    start_time_plu = datetime.now()\n    P, lower_mat, upper_mat = scipy.linalg.lu(matrix_a)\n\n    # Vectorized extraction of the permutation: perm[i] = column of the 1 in row i.\n    perm = np.argmax(P, axis=1)\n    det_P = _permutation_sign(perm)\n\n    # det(P*A) = det(L)*det(U)  =>  det(A) = det(P)*det(L)*det(U)\n    # det(L) and det(U) are products of their diagonals.\n    plu_det = det_P * float(\n        np.prod(lower_mat.diagonal()) * np.prod(upper_mat.diagonal())\n    )\n    plu_det = round(plu_det, 2)\n    time_plu = (datetime.now() - start_time_plu).total_seconds()\n\n    return np_det, time_np, plu_det, time_plu\n```\n\nThis gives the correct permutation sign for all permutations, including the failing test cases, and runs in $O(n)$ time after the $O(n^2)$ vectorized `argmax` extraction of `perm`.",
+   "tokens": 5316,
+   "sec": 984.0,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/weighted_interval_scheduling-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "weighted_interval_scheduling",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "22cd67d99c69",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "Two intervals are compatible if one finishes before the other starts:\n\n```python\nend_j <= start_i\n```\n\nThe earliest-finish greedy rule is optimal for maximizing the *number* of intervals, but not for maximizing *weight*. DP is optimal for the weighted version.\n\n### Implementation\n\n```python\nimport random\nimport numpy as np\nimport pandas as pd\nfrom bisect import bisect_right\n\n\n# ----------------------------------------------------------------------\n# Method 1: Earliest finish time first greedy\n# ----------------------------------------------------------------------\ndef greedy_earliest_finish(sched_items):\n    \"\"\"\n    Sort by end_time, pick an interval if it does not overlap\n    the last picked interval.\n    Returns (selected_labels, total_weight).\n    \"\"\"\n    sorted_df = sched_items.sort_values([\"end_time\", \"start_time\"])\n\n    selected = []\n    last_end = -np.inf\n\n    for idx, row in sorted_df.iterrows():\n        if row[\"start_time\"] >= last_end:\n            selected.append(idx)\n            last_end = row[\"end_time\"]\n\n    total_weight = (\n        sched_items.loc[selected, \"weight\"].sum() if selected else 0\n    )\n    return selected, total_weight\n\n\n# ----------------------------------------------------------------------\n# Method 2: Dynamic Programming\n# ----------------------------------------------------------------------\ndef dp_optimal(sched_items):\n    \"\"\"\n    Sort by end_time. Let p(i) be the largest j < i with\n    end_j <= start_i (0 if none). Then\n\n        dp[i] = max(dp[i-1], weight_i + dp[p(i)])\n\n    Returns (selected_labels, total_weight).\n    \"\"\"\n    if len(sched_items) == 0:\n        return [], 0\n\n    sorted_df = sched_items.sort_values([\"end_time\", \"start_time\"])\n    jobs = [\n        (idx, row[\"start_time\"], row[\"end_time\"], row[\"weight\"])\n        for idx, row in sorted_df.iterrows()\n    ]\n\n    n = len(jobs)\n    ends = [job[2] for job in jobs]\n\n    # p[i] for 1-indexed i\n    p = [0] * (n + 1)\n    for i in range(1, n + 1):\n        # number of previous jobs with end <= start_i\n        p[i] = bisect_right(ends, jobs[i - 1][1], 0, i - 1)\n\n    dp = [0] * (n + 1)\n    for i in range(1, n + 1):\n        include = jobs[i - 1][3] + dp[p[i]]\n        exclude = dp[i - 1]\n        dp[i] = max(include, exclude)\n\n    # Reconstruction\n    selected = []\n    i = n\n    while i > 0:\n        if dp[i] == dp[i - 1]:\n            i -= 1\n        else:\n            selected.append(jobs[i - 1][0])\n            i = p[i]\n\n    selected.reverse()\n    return selected, dp[n]\n\n\n# ----------------------------------------------------------------------\n# Random instance generator\n# ----------------------------------------------------------------------\ndef create_random_instance(n=12, seed=0, max_start=10,\n                          max_duration=5, max_weight=20):\n    rng = np.random.default_rng(seed)\n    labels = [chr(ord(\"a\") + i) if i < 26 else f\"item_{i}\"\n              for i in range(n)]\n\n    starts = rng.integers(0, max_start + 1, size=n)\n    durations = rng.integers(1, max_duration + 1, size=n)\n    ends = starts + durations\n    weights = rng.integers(1, max_weight + 1, size=n)\n\n    return pd.DataFrame(\n        {\"start_time\": starts, \"end_time\": ends, \"weight\": weights},\n        index=labels,\n    )\n\n\n# ----------------------------------------------------------------------\n# Given instance\n# ----------------------------------------------------------------------\nsched_items = pd.DataFrame(index=[\"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\"])\nsched_items[\"start_time\"] = [0, 1, 3, 3, 4, 5, 6, 8]\nsched_items[\"end_time\"] = [6, 4, 5, 8, 7, 9, 6, 11]\nsched_items[\"weight\"] = [3, 8, 5, 14, 7, 3, 10, 2]\n\nprint(\"Given instance:\")\nprint(sched_items)\ng_sel, g_w = greedy_earliest_finish(sched_items)\nd_sel, d_w = dp_optimal(sched_items)\nprint(f\"Greedy: {g_sel} -> total weight = {g_w}\")\nprint(f\"DP:     {d_sel} -> total weight = {d_w}\")\n# Both give ['b', 'g', 'h'] with total weight 20.\n\n\n# ----------------------------------------------------------------------\n# 5 random instances: compare total weights\n# ----------------------------------------------------------------------\nrows = []\n\nfor k in range(5):\n    df = create_random_instance(n=12, seed=42 + k)\n\n    g_sel, g_w = greedy_earliest_finish(df)\n    d_sel, d_w = dp_optimal(df)\n\n    print(f\"\\nInstance {k+1} (seed={42+k})\")\n    print(df)\n    print(f\"Greedy: {g_sel} -> {g_w}\")\n    print(f\"DP:     {d_sel} -> {d_w}\")\n\n    rows.append({\n        \"instance\": k + 1,\n        \"seed\": 42 + k,\n        \"greedy_weight\": g_w,\n        \"dp_weight\": d_w,\n        \"difference_dp_minus_greedy\": d_w - g_w,\n        \"greedy_is_optimal\": d_w == g_w,\n    })\n\nprint(\"\\nComparison:\")\nprint(pd.DataFrame(rows))\n```\n\n### Interpretation\n\n- Greedy: $O(n \\log n)$ from sorting.\n- DP: $O(n \\log n)$ with binary search for $p(i)$, $O(n)$ DP table.\n- By optimality of DP, `dp_weight >= greedy_weight` for every instance. Equality can happen, but in weighted problems the greedy choice of a short, low-weight interval can block a long, high-weight interval, so DP is usually strictly better.",
+   "tokens": 6645,
+   "sec": 1231.5,
+   "tps": 5.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/stack_boxes-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "stack_boxes",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "01877acde6cc",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "Building from the top down, let the stack be $p_1,\\dots,p_k$ from top to bottom.\nBox $p_j$ carries the weight above it, so it is feasible iff\n\n$$\\sum_{t<j} w_{p_t} \\le s_{p_j}-w_{p_j} \\iff \\sum_{t\\le j} w_{p_t} \\le s_{p_j}.$$\n\nThis is scheduling jobs with processing times $w_i$ and deadlines $s_i$.\n\nIf $i$ is directly above $j$ but $s_i > s_j$, swapping them preserves feasibility: the new completion times are $\\le$ the old ones. Hence any feasible set can be reordered by increasing strength $s$ and remains feasible.\n\nSort boxes by $s$ ascending. Then we only need to choose a subsequence whose prefix sums satisfy the deadline condition.\n\nLet `dp[k]` be the minimum total weight of a feasible stack of $k$ boxes using the boxes processed so far. Smaller weight is always better for future boxes, since future feasibility only depends on total weight. `dp[0]=0`, others $=\\infty$.\n\nFor a new box $(w,s)$ in sorted order:\n\n```python\nif dp[k-1] + w <= s:\n    dp[k] = min(dp[k], dp[k-1] + w)\n```\n\nIterating $k$ downwards ensures each box is used at most once. The largest $k$ with `dp[k] != INF` is optimal.\n\n```python\ndef StackBoxes(weights, strengths):\n    boxes = sorted(zip(weights, strengths), key=lambda x: (x[1], x[0]))\n    n = len(boxes)\n    if n == 0:\n        return 0\n\n    INF = 10**18\n    dp = [INF] * (n + 1)\n    dp[0] = 0\n\n    for processed, (w, s) in enumerate(boxes, start=1):\n        for k in range(processed, 0, -1):\n            if dp[k - 1] != INF and dp[k - 1] + w <= s:\n                dp[k] = min(dp[k], dp[k - 1] + w)\n\n    for k in range(n, -1, -1):\n        if dp[k] != INF:\n            return k\n    return 0\n```\n\nTime $O(n^2)$, space $O(n)$.\n\n```python\nweights = [100, 150, 250, 100, 200, 400, 300]\nstrengths = [600, 750, 500, 300, 800, 1200, 1000]\nnum_boxes = StackBoxes(weights, strengths)  # 6\n```",
+   "tokens": 8872,
+   "sec": 1605.5,
+   "tps": 5.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true,
+    "correct": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/decision_tree-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "decision_tree",
+   "suite": "code",
+   "n": 0,
+   "prompt_sha": "15431d60cff1",
+   "kind": "text",
+   "output": null,
+   "shots": [],
+   "text": "## Approach\n\n1. Generate 40 points from two random centers, with Gaussian noise.\n2. Shuffle and split 80% train / 20% test.\n3. Implement a decision tree from scratch, splitting by the weighted Gini impurity:\n\n\\[\n\\text{Gini}=1-\\sum_k p_k^2\n\\]\n\nFor each feature, thresholds are tried at midpoints between consecutive sorted values. The split minimizing weighted Gini is chosen.\n\nNo `sklearn.DecisionTreeClassifier` is used.\n\n## Complete implementation\n\n```python\nimport numpy as np\nimport matplotlib.pyplot as plt\n\n# ------------------------------------------------------------\n# 1. Generate toy dataset\n# ------------------------------------------------------------\nnp.random.seed(42)\n\n# Two random class centers in the Cartesian plane\ncenters = np.random.uniform(-5, 5, size=(2, 2))\n\nprint(\"Class centers:\")\nfor label, center in enumerate(centers):\n    print(f\" Class {label}: ({center[0]:.2f}, {center[1]:.2f})\")\n\nX_parts = []\ny_parts = []\n\nfor label in [0, 1]:\n    noise = np.random.normal(loc=0.0, scale=1.0, size=(20, 2))\n    X_parts.append(centers[label] + noise)\n    y_parts.append(np.full(20, label, dtype=int))\n\nX = np.vstack(X_parts)\ny = np.concatenate(y_parts)\n\n# Shuffle the dataset\nshuffle_idx = np.random.permutation(len(y))\nX = X[shuffle_idx]\ny = y[shuffle_idx]\n\n# Split into training and test sets: 80% / 20%\nn_train = int(0.8 * len(X))  # 32\nX_train, X_test = X[:n_train], X[n_train:]\ny_train, y_test = y[:n_train], y[n_train:]\n\nprint(f\"\\nDataset: X.shape={X.shape}, y.shape={y.shape}\")\nprint(f\"Train: X_train.shape={X_train.shape}\")\nprint(f\"Test:  X_test.shape={X_test.shape}\")\n\n# ------------------------------------------------------------\n# 2. Decision tree from scratch using Gini impurity\n# ------------------------------------------------------------\nclass TreeNode:\n    def __init__(\n        self,\n        feature=None,\n        threshold=None,\n        left=None,\n        right=None,\n        value=None,\n        n_samples=0,\n        gini=0.0,\n    ):\n        self.feature = feature\n        self.threshold = threshold\n        self.left = left\n        self.right = right\n        self.value = value          # leaf class, if leaf\n        self.n_samples = n_samples\n        self.gini = gini\n\n    def is_leaf(self):\n        return self.value is not None\n\n\nclass DecisionTree:\n    def __init__(self, max_depth=4, min_samples_split=2, min_samples_leaf=1):\n        self.max_depth = max_depth\n        self.min_samples_split = min_samples_split\n        self.min_samples_leaf = min_samples_leaf\n        self.root = None\n\n    @staticmethod\n    def _gini(y):\n        if len(y) == 0:\n            return 0.0\n        counts = np.bincount(y)\n        p = counts / len(y)\n        return 1.0 - np.sum(p ** 2)\n\n    @staticmethod\n    def _majority_class(y):\n        return int(np.bincount(y).argmax())\n\n    def fit(self, X, y):\n        self.root = self._build_tree(X, y, depth=0)\n        return self\n\n    def _build_tree(self, X, y, depth):\n        n_samples = len(y)\n        gini = self._gini(y)\n\n        # Stopping conditions: pure node, max depth, too few samples\n        if (\n            (self.max_depth is not None and depth >= self.max_depth)\n            or n_samples < self.min_samples_split\n            or len(np.unique(y)) == 1\n        ):\n            return TreeNode(\n                value=self._majority_class(y),\n                n_samples=n_samples,\n                gini=gini,\n            )\n\n        split = self._find_best_split(X, y)\n        if split is None:\n            return TreeNode(\n                value=self._majority_class(y),\n                n_samples=n_samples,\n                gini=gini,\n            )\n\n        feature, threshold, left_mask, right_mask = split\n\n        left_node = self._build_tree(X[left_mask], y[left_mask], depth + 1)\n        right_node = self._build_tree(X[right_mask], y[right_mask], depth + 1)\n\n        return TreeNode(\n            feature=feature,\n            threshold=threshold,\n            left=left_node,\n            right=right_node,\n            n_samples=n_samples,\n            gini=gini,\n        )\n\n    def _find_best_split(self, X, y):\n        n_samples, n_features = X.shape\n        current_gini = self._gini(y)\n\n        best_feature = None\n        best_threshold = None\n        best_gini = np.inf\n        best_left_mask = None\n        best_right_mask = None\n\n        for feature in range(n_features):\n            values = np.unique(X[:, feature])\n            if len(values) < 2:\n                continue\n\n            thresholds = (values[:-1] + values[1:]) / 2.0\n\n            for threshold in thresholds:\n                left_mask = X[:, feature] <= threshold\n                right_mask = ~left_mask\n\n                if (\n                    np.sum(left_mask) < self.min_samples_leaf\n                    or np.sum(right_mask) < self.min_samples_leaf\n                ):\n                    continue\n\n                weighted_gini = (\n                    np.sum(left_mask) * self._gini(y[left_mask])\n                    + np.sum(right_mask) * self._gini(y[right_mask])\n                ) / n_samples\n\n                if weighted_gini < best_gini:\n                    best_gini = weighted_gini\n                    best_feature = feature\n                    best_threshold = threshold\n                    best_left_mask = left_mask\n                    best_right_mask = right_mask\n\n        # Split only if it improves Gini impurity\n        if best_feature is None or best_gini >= current_gini - 1e-9:\n            return None\n\n        return best_feature, best_threshold, best_left_mask, best_right_mask\n\n    def _predict_one(self, x, node):\n        if node.is_leaf():\n            return node.value\n        if x[node.feature] <= node.threshold:\n            return self._predict_one(x, node.left)\n        return self._predict_one(x, node.right)\n\n    def predict(self, X):\n        return np.array([self._predict_one(x, self.root) for x in X])\n\n\ndef print_tree(node, depth=0):\n    indent = \"  \" * depth\n    if node.is_leaf():\n        print(\n            f\"{indent}Leaf -> class {node.value} \"\n            f\"(n={node.n_samples}, Gini={node.gini:.4f})\"\n        )\n    else:\n        print(\n            f\"{indent}if x[{node.feature}] <= {node.threshold:.4f} \"\n            f\"(n={node.n_samples}, Gini={node.gini:.4f}):\"\n        )\n        print_tree(node.left, depth + 1)\n        print(f\"{indent}else:\")\n        print_tree(node.right, depth + 1)\n\n\n# ------------------------------------------------------------\n# 3. Train and evaluate\n# ------------------------------------------------------------\ntree = DecisionTree(max_depth=4, min_samples_split=2)\ntree.fit(X_train, y_train)\n\nprint(\"\\nLearned tree:\")\nprint_tree(tree.root)\n\ny_train_pred = tree.predict(X_train)\ny_test_pred = tree.predict(X_test)\n\n\ndef accuracy_score(y_true, y_pred):\n    return np.mean(y_true == y_pred)\n\n\ndef confusion_matrix_binary(y_true, y_pred):\n    TN = np.sum((y_true == 0) & (y_pred == 0))\n    FP = np.sum((y_true == 0) & (y_pred == 1))\n    FN = np.sum((y_true == 1) & (y_pred == 0))\n    TP = np.sum((y_true == 1) & (y_pred == 1))\n    return np.array([[TN, FP], [FN, TP]])\n\n\nprint(\"\\n--- Performance ---\")\nprint(f\"Training accuracy: {accuracy_score(y_train, y_train_pred):.4f}\")\nprint(f\"Test accuracy:     {accuracy_score(y_test, y_test_pred):.4f}\")\n\nprint(\"\\nTraining confusion matrix (rows=true, cols=predicted):\")\nprint(confusion_matrix_binary(y_train, y_train_pred))\n\nprint(\"\\nTest confusion matrix (rows=true, cols=predicted):\")\nprint(confusion_matrix_binary(y_test, y_test_pred))\n\n# Optional visualization\nx_min, x_max = X[:, 0].min() - 1, X[:, 0].max() + 1\ny_min, y_max = X[:, 1].min() - 1, X[:, 1].max() + 1\n\nxx, yy = np.meshgrid(\n    np.arange(x_min, x_max, 0.1),\n    np.arange(y_min, y_max, 0.1),\n)\ngrid = np.column_stack((xx.ravel(), yy.ravel()))\n\nplt.figure(figsize=(8, 6))\nplt.contourf(xx, yy, tree.predict(grid).reshape(xx.shape), alpha=0.3, cmap=\"coolwarm\")\nplt.scatter(X_train[:, 0], X_train[:, 1], c=y_train, cmap=\"coolwarm\", edgecolor=\"k\", label=\"Train\")\nplt.scatter(X_test[:, 0], X_test[:, 1], c=y_test, cmap=\"coolwarm\", marker=\"x\", label=\"Test\")\nplt.xlabel(\"x\")\nplt.ylabel(\"y\")\nplt.title(\"Decision tree decision regions\")\nplt.legend()\nplt.savefig(\"decision_tree_plot.png\")\n```\n\n## Sample run with seed 42\n\n```text\nClass centers:\n Class 0: (-1.25, 4.51)\n Class 1: (2.32, 0.98)\n\nDataset: X.shape=(40, 2), y.shape=(40,)\nTrain: X_train.shape=(32, 2)\nTest:  X_test.shape=(8, 2)\n\n--- Performance ---\nTraining accuracy: 1.0000\nTest accuracy:     1.0000\n```\n\nThe two clusters are well separated relative to the noise level, so the Gini-based splits produce pure leaves and the tree generalizes perfectly to the held-out test set.",
+   "tokens": 12438,
+   "sec": 1962.4,
+   "tps": 6.3,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "runs": true
+   }
+  }
+ ],
+ "fidelity": []
+}

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Mario Bros Clone</title>
+<style>
+  body { background:#1a1a2e; margin:0; padding:20px 0; font-family:monospace; }
+  .wrapper { position:relative; width:960px; max-width:96vw; margin:0 auto; }
+  canvas { display:block; width:100%; height:auto; border:3px solid #000; background:#78c8e8; }
+  #hud { position:absolute; top:10px; left:0; right:0; display:flex; justify-content:space-between; align-items:center; padding:0 20px; z-index:10; pointer-events:none; }
+  .hud-item { display:flex; align-items:center; gap:8px; color:#fff; font-weight:bold; font-size:20px; text-shadow:2px 2px 0 #000; letter-spacing:1px; }
+  .label { opacity:0.9; }
+  .coin-icon { width:18px; height:18px; border-radius:50%; background:#ffd23f; border:2px solid #d69e00; box-shadow:0 0 0 2px #000; }
+  .controls { margin-top:10px; text-align:center; color:#fff; font-size:14px; opacity:0.85; }
+  .title { text-align:center; color:#fff; font-size:26px; font-weight:bold; text-shadow:2px 2px 0 #000; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="title">SUPER MARIO BROS - WORLD 1-1</div>
+  <div id="hud">
+    <div class="hud-item"><span class="label">SCORE</span><span id="scoreVal">0</span></div>
+    <div class="hud-item"><span class="coin-icon"></span><span id="coinVal">0</span></div>
+    <div class="hud-item"><span class="label">LIVES</span><span id="livesVal">3</span></div>
+  </div>
+  <canvas id="game" width="960" height="480"></canvas>
+  <div class="controls">← → / A D to move &nbsp;•&nbsp; SPACE / ↑ / W to jump (hold for higher jump) &nbsp;•&nbsp; Stomp Goombas &nbsp;•&nbsp; Hit ? blocks from below</div>
+</div>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const TILE = 32, MAP_W = 70, MAP_H = 15, VIEW_W = 960, VIEW_H = 480;
+
+let map = [];
+let cameraX = 0;
+let frameCount = 0;
+let state = 'playing'; // playing | dying | falling
+let deathTimer = 0;
+let score = 0, coins = 0, lives = 3;
+let goombas = [];
+let bouncingBlocks = [];
+let keys = { left:false, right:false, jump:false };
+let jumpQueued = false;
+
+let player = {
+  x: 64, y: 384, w: 28, h: 32,
+  vx: 0, vy: 0, facing: 1,
+  onGround: true, isJumping: false, jumpTime: 0
+};
+
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+  }
+  if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+}
+function playTone(freq, dur, type, vol){
+  if(!audioCtx) return;
+  try{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'square';
+    osc.frequency.value = freq;
+    gain.gain.value = vol || 0.08;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+
+function setPipe(x, height){
+  for(let i=0;i<height;i++){
+    const y = 12 - i;
+    const isTop = (y === 13 - height);
+    map[y][x] = isTop ? 6 : 8;
+    map[y][x+1] = isTop ? 7 : 9;
+  }
+}
+
+function buildLevel(){
+  map = Array.from({length: MAP_H}, () => Array(MAP_W).fill(0));
+  const pits = [[52,53],[62,63]];
+  const inPit = (x) => pits.some(p => x >= p[0] && x <= p[1]);
+  for(let x=0;x<MAP_W;x++){
+    if(!inPit(x)){ map[13][x]=1; map[14][x]=1; }
+  }
+  const placements = [
+    [8,5,3],
+    [12,5,2],[13,5,3],[14,5,2],[15,5,3],[16,5,2],
+    [20,5,3],[21,5,2],[22,5,3],[23,5,2],
+    [27,5,3],[34,5,3],
+    [38,5,3],[39,5,2],[40,5,3],
+    [48,5,2],[49,5,2],[49,4,2],[50,4,2],
+    [66,5,3],[67,5,2]
+  ];
+  for(const p of placements){ map[p[1]][p[0]] = p[2]; }
+  setPipe(28, 2);
+  setPipe(35, 3);
+  setPipe(44, 4);
+  setPipe(56, 2);
+}
+
+function spawnGoombas(){
+  const gy = 13*TILE - 24;
+  goombas = [
+    { x: 22*TILE, y: gy, w:32, h:24, dir:-1, speed:1.1, squished:false, timer:0 },
+    { x: 39*TILE, y: gy, w:32, h:24, dir:1, speed:1.1, squished:false, timer:0 },
+    { x: 58*TILE, y: gy, w:32, h:24, dir:-1, speed:1.1, squished:false, timer:0 }
+  ];
+}
+
+function resetPlayer(){
+  player.x = 64; player.y = 384; player.vx = 0; player.vy = 0;
+  player.facing = 1; player.onGround = true; player.isJumping = false; player.jumpTime = 0;
+}
+
+function resetLevel(){
+  lives--;
+  if(lives < 0){ lives = 3; score = 0; coins = 0; }
+  buildLevel();
+  spawnGoombas();
+  bouncingBlocks = [];
+  resetPlayer();
+  cameraX = 0;
+  state = 'playing';
+  deathTimer = 0;
+  updateHUD();
+}
+
+function initGame(){
+  score = 0; coins = 0; lives = 3;
+  buildLevel();
+  spawnGoombas();
+  resetPlayer();
+  cameraX = 0;
+  state = 'playing';
+  bouncingBlocks = [];
+  updateHUD();
+}
+
+function isSolidTile(tx, ty){
+  if(tx < 0) return true;
+  if(tx >= MAP_W) return true;
+  if(ty < 0) return false;
+  if(ty >= MAP_H) return false;
+  return map[ty][tx] !== 0;
+}
+
+function updateHUD(){
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('coinVal').textContent = coins;
+  document.getElementById('livesVal').textContent = lives;
+}
+
+function moveX(){
+  if(player.vx === 0) return;
+  player.x += player.vx;
+  const minTx = Math.floor(player.x / TILE);
+  const maxTx = Math.floor((player.x + player.w - 1) / TILE);
+  const minTy = Math.floor(player.y / TILE);
+  const maxTy = Math.floor((player.y + player.h - 1) / TILE);
+  if(player.vx > 0){
+    for(let tx=minTx; tx<=maxTx; tx++){
+      let hit = false;
+      for(let ty=minTy; ty<=maxTy; ty++){ if(isSolidTile(tx,ty)){ hit=true; break; } }
+      if(hit){ player.x = tx*TILE - player.w; player.vx = 0; break; }
+    }
+  } else {
+    for(let tx=maxTx; tx>=minTx; tx--){
+      let hit = false;
+      for(let ty=minTy; ty<=maxTy; ty++){ if(isSolidTile(tx,ty)){ hit=true; break; } }
+      if(hit){ player.x = (tx+1)*TILE; player.vx = 0; break; }
+    }
+  }
+}
+
+function moveY(){
+  player.onGround = false;
+  player.y += player.vy;
+  const minTx = Math.floor(player.x / TILE);
+  const maxTx = Math.floor((player.x + player.w - 1) / TILE);
+  const minTy = Math.floor(player.y / TILE);
+  const maxTy = Math.floor((player.y + player.h - 1) / TILE);
+  if(player.vy > 0){
+    for(let ty=minTy; ty<=maxTy; ty++){
+      let hit = false;
+      for(let tx=minTx; tx<=maxTx; tx++){ if(isSolidTile(tx,ty)){ hit=true; break; } }
+      if(hit){
+        player.y = ty*TILE - player.h;
+        player.vy = 0;
+        player.onGround = true;
+        player.isJumping = false;
+        break;
+      }
+    }
+  } else if(player.vy < 0){
+    let hitTy = -1;
+    for(let ty=maxTy; ty>=minTy; ty--){
+      let hit = false;
+      for(let tx=minTx; tx<=maxTx; tx++){ if(isSolidTile(tx,ty)){ hit=true; break; } }
+      if(hit){ hitTy = ty; break; }
+    }
+    if(hitTy !== -1){
+      player.y = (hitTy+1)*TILE;
+      player.vy = 0;
+      for(let tx=minTx; tx<=maxTx; tx++){
+        if(tx>=0 && tx<MAP_W && map[hitTy][tx]===3){
+          map[hitTy][tx] = 4;
+          bouncingBlocks.push({ tx:tx, ty:hitTy, offset:0, vy:-3.5 });
+          coins++; score += 100;
+          playTone(900, 0.08, 'square', 0.08);
+          setTimeout(()=>playTone(1300,0.08,'square',0.08), 60);
+          updateHUD();
+          break;
+        }
+      }
+    }
+  }
+}
+
+function updateBouncing(){
+  for(const b of bouncingBlocks){
+    b.offset += b.vy;
+    b.vy += 0.5;
+  }
+  bouncingBlocks = bouncingBlocks.filter(b => !(b.offset >= 0 && b.vy >= 0));
+}
+
+function updateGoombas(){
+  for(const g of goombas){
+    if(g.squished){ g.timer--; continue; }
+    const oldX = g.x;
+    g.x += g.dir * g.speed;
+    const frontTx = g.dir > 0 ? Math.floor((g.x + g.w) / TILE) : Math.floor((g.x - 1) / TILE);
+    const midTy = Math.floor((g.y + g.h/2) / TILE);
+    if(isSolidTile(frontTx, midTy)){
+      g.x = oldX; g.dir *= -1;
+    } else {
+      const aheadTx = g.dir > 0 ? Math.floor((g.x + g.w + 2) / TILE) : Math.floor((g.x - 3) / TILE);
+      const groundTy = Math.floor((g.y + g.h) / TILE);
+      if(!isSolidTile(aheadTx, groundTy)){
+        g.x = oldX; g.dir *= -1;
+      }
+    }
+  }
+  goombas = goombas.filter(g => !(g.squished && g.timer <= 0));
+}
+
+function checkGoombaCollision(prevBottom){
+  for(const g of goombas){
+    if(g.squished) continue;
+    const overlap = player.x < g.x + g.w && player.x + player.w > g.x && player.y < g.y + g.h && player.y + player.h > g.y;
+    if(!overlap) continue;
+    if(player.vy > 0 && prevBottom <= g.y + 10){
+      g.squished = true; g.timer = 35;
+      score += 200;
+      player.vy = -5.5; player.onGround = false; player.isJumping = false;
+      playTone(180, 0.12, 'square', 0.08);
+      updateHUD();
+      break;
+    } else {
+      state = 'dying';
+      player.vy = -9.5;
+      deathTimer = 0;
+      playTone(220, 0.3, 'square', 0.08);
+      break;
+    }
+  }
+}
+
+function updateCamera(){
+  let target = player.x + player.w/2 - VIEW_W/2;
+  target = Math.max(0, Math.min(target, MAP_W*TILE - VIEW_W));
+  if(target > cameraX){
+    cameraX += (target - cameraX) * 0.25;
+    if(player.x + player.w > cameraX + VIEW_W - 10){
+      cameraX = player.x + player.w - VIEW_W + 10;
+    }
+    cameraX = Math.max(0, Math.min(cameraX, MAP_W*TILE - VIEW_W));
+  }
+}
+
+function update(){
+  updateBouncing();
+  if(state === 'dying' || state === 'falling'){
+    player.vy += 0.55;
+    if(player.vy > 12) player.vy = 12;
+    player.y += player.vy;
+    deathTimer++;
+    if(player.y > VIEW_H + 80 || deathTimer > 100){
+      resetLevel();
+    }
+    return;
+  }
+
+  // Horizontal inertia / friction
+  const ACCEL = 0.45, MAX_SPEED = 4.6;
+  if(keys.left && !keys.right){
+    player.vx -= ACCEL; if(player.vx < -MAX_SPEED) player.vx = -MAX_SPEED; player.facing = -1;
+  } else if(keys.right && !keys.left){
+    player.vx += ACCEL; if(player.vx > MAX_SPEED) player.vx = MAX_SPEED; player.facing = 1;
+  } else {
+    const friction = player.onGround ? 0.35 : 0.06;
+    if(player.vx > 0){ player.vx -= friction; if(player.vx < 0) player.vx = 0; }
+    else if(player.vx < 0){ player.vx += friction; if(player.vx > 0) player.vx = 0; }
+  }
+
+  // Jump initiation (edge-triggered)
+  if(jumpQueued && player.onGround){
+    player.vy = -11.0;
+    player.onGround = false;
+    player.isJumping = true;
+    player.jumpTime = 0;
+    playTone(350, 0.1, 'square', 0.06);
+  }
+  jumpQueued = false;
+
+  // Variable jump: reduced gravity while holding and still rising within threshold
+  let gravity = 0.55;
+  if(player.isJumping && keys.jump && player.jumpTime < 20 && player.vy < 0){
+    gravity = 0.15;
+  }
+  player.vy += gravity;
+  if(player.vy > 12) player.vy = 12;
+  if(player.isJumping){
+    player.jumpTime++;
+    if(player.vy >= 0) player.isJumping = false;
+  }
+
+  const prevBottom = player.y + player.h;
+  moveX();
+  moveY();
+
+  if(player.y >= MAP_H * TILE){
+    state = 'falling';
+    deathTimer = 0;
+    return;
+  }
+
+  checkGoombaCollision(prevBottom);
+  if(state === 'dying') return;
+  updateGoombas();
+  updateCamera();
+}
+
+// Sprites (procedural pixel art)
+const MARIO_COLORS = { R:'#e52521', S:'#ffcc9e', B:'#2450c8', K:'#000000', O:'#8c4a1f' };
+const MARIO_IDLE = [
+".....RRRRRR.....",
+"....RRRRRRRR....",
+"....RRRRRRRR....",
+"....SSSSSS......",
+"....SSSSKSS.....",
+"....SSOOOO......",
+"....RRRRRR......",
+"...RRRRRRRRR....",
+"...RRRRRRRRR....",
+"...RRRRRRRR.....",
+"....BBBBBB......",
+"....BBBBBB......",
+"....BB..BB......",
+"....BB..BB......",
+"...OOO..OOO.....",
+"................."
+];
+const MARIO_RUN1 = [
+".....RRRRRR.....",
+"....RRRRRRRR....",
+"....RRRRRRRR....",
+"....SSSSSS......",
+"....SSSSKSS.....",
+"....SSOOOO......",
+"....RRRRRR......",
+"...RRRRRRRRR....",
+"...RRRRRRRRR....",
+"...RRRRRRRR.....",
+"....BBBBBB......",
+"...BBBBBBBB.....",
+"..BBB....BBB....",
+"..BBB....BBB....",
+"..OOO....OOO....",
+"................."
+];
+const MARIO_RUN2 = [
+".....RRRRRR.....",
+"....RRRRRRRR....",
+"....RRRRRRRR....",
+"....SSSSSS......",
+"....SSSSKSS.....",
+"....SSOOOO......",
+"....RRRRRR......",
+"...RRRRRRRRR....",
+"...RRRRRRRRR....",
+"...RRRRRRRR.....",
+"....BBBBBB......",
+".....BBBB.......",
+"....BBBBBB......",
+"....BBBBBB......",
+"...OOOOOO.......",
+"................."
+];
+const MARIO_JUMP = [
+".....RRRRRR.....",
+"....RRRRRRRR....",
+"....RRRRRRRR....",
+"....SSSSSS......",
+"....SSSSKSS.....",
+"....SSOOOO......",
+"....RRRRRR......",
+"...RRRRRRRRR....",
+"...RRRRRRRRR....",
+"...RRRRRRRR.....",
+"....BBBBBB......",
+"....BBBBBB......",
+"....BBBBBB......",
+"....BBBBBB......",
+"...OOOOOO.......",
+"................."
+];
+const GOOMBA_COLORS = { B:'#b33f00', W:'#ffffff', K:'#000000' };
+const GOOMBA_SPRITE = [
+".....BBBBBB.....",
+"...BBBBBBBBBB...",
+"..BBBBBBBBBBBB..",
+"..WWWWWWWWWWWW..",
+"..WWKKWWWWKKWW..",
+"..WWWWWWWWWWWW..",
+"..BBBBBBBBBBBB..",
+"...BBBBBBBBBB...",
+"...BBBBBBBBBB...",
+"....BBBBBBBB....",
+"...BB..BB..BB...",
+"...BB..BB..BB...",
+"...BB..BB..BB..."
+];
+const QUESTION_PATTERN = [
+".XXX.",
+"X...X",
+"....X",
+"...X.",
+"..X..",
+"..X..",
+".XXX."
+];
+
+function drawPixelSprite(sprite, x, y, pixelSize, flip, colors){
+  for(let r=0; r<sprite.length; r++){
+    const row = sprite[r];
+    for(let c=0; c<row.length; c++){
+      const ch = row[c];
+      if(ch === '.' || ch === ' ') continue;
+      const col = colors[ch];
+      if(!col) continue;
+      const px = flip ? x + (row.length - 1 - c) * pixelSize : x + c * pixelSize;
+      ctx.fillStyle = col;
+      ctx.fillRect(px, y + r * pixelSize, pixelSize, pixelSize);
+    }
+  }
+}
+
+function getBounceOffset(tx, ty){
+  for(const b of bouncingBlocks){
+    if(b.tx === tx && b.ty === ty) return b.offset;
+  }
+  return 0;
+}
+
+function drawCloud(sx, sy){
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(sx, sy+8, 32, 12);
+  ctx.fillRect(sx+8, sy, 20, 16);
+  ctx.fillRect(sx+16, sy+4, 24, 12);
+  ctx.fillRect(sx+4, sy+12, 24, 8);
+  ctx.fillStyle = '#e6e6e6';
+  ctx.fillRect(sx+8, sy+16, 20, 4);
+}
+
+function drawHill(sx, baseY, w, h){
+  ctx.fillStyle = '#6fbf5a';
+  ctx.beginPath();
+  ctx.moveTo(sx, baseY);
+  ctx.lineTo(sx + w/2, baseY - h);
+  ctx.lineTo(sx + w, baseY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#5aa03a';
+  ctx.fillRect(sx + w*0.35, baseY - h*0.35, w*0.3, 6);
+}
+
+function drawBush(sx, y){
+  ctx.fillStyle = '#3fa03a';
+  ctx.fillRect(sx, y+8, 16, 8);
+  ctx.fillRect(sx+8, y, 16, 12);
+  ctx.fillRect(sx+16, y+6, 16, 8);
+  ctx.fillRect(sx+24, y+10, 12, 6);
+  ctx.fillStyle = '#2a7a2a';
+  ctx.fillRect(sx+6, y+2, 6, 6);
+  ctx.fillRect(sx+20, y+8, 6, 6);
+}
+
+function drawTile(tx, ty){
+  const sx = tx * TILE - cameraX;
+  const sy = ty * TILE + getBounceOffset(tx, ty);
+  const t = map[ty][tx];
+  if(t === 1){
+    ctx.fillStyle = '#b85a20';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    const aboveEmpty = ty === 0 || map[ty-1][tx] === 0;
+    if(aboveEmpty){
+      ctx.fillStyle = '#7ed957';
+      ctx.fillRect(sx, sy, TILE, 9);
+      ctx.fillStyle = '#5aa03a';
+      ctx.fillRect(sx, sy+9, TILE, 2);
+    }
+    ctx.fillStyle = '#8c3e10';
+    if((tx*7 + ty*11) % 3 === 0) ctx.fillRect(sx+6, sy+18, 4, 4);
+    if((tx*5 + ty*7) % 2 === 0) ctx.fillRect(sx+20, sy+24, 4, 4);
+    if((tx*3 + ty*13) % 4 === 0) ctx.fillRect(sx+12, sy+14, 4, 4);
+  } else if(t === 2){
+    ctx.fillStyle = '#c85a1e';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#7a2e0d';
+    ctx.fillRect(sx, sy, TILE, 2); ctx.fillRect(sx, sy+30, TILE, 2);
+    ctx.fillRect(sx, sy, 2, TILE); ctx.fillRect(sx+30, sy, 2, TILE);
+    ctx.fillRect(sx, sy+10, TILE, 2); ctx.fillRect(sx, sy+21, TILE, 2);
+    ctx.fillRect(sx+16, sy, 2, 10);
+    ctx.fillRect(sx+8, sy+11, 2, 10); ctx.fillRect(sx+24, sy+11, 2, 10);
+    ctx.fillRect(sx+16, sy+23, 2, 9);
+  } else if(t === 3){
+    ctx.fillStyle = '#f9c600';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#d69e00';
+    ctx.fillRect(sx, sy, TILE, 2); ctx.fillRect(sx, sy+30, TILE, 2);
+    ctx.fillRect(sx, sy, 2, TILE); ctx.fillRect(sx+30, sy, 2, TILE);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(sx+3, sy+3, 26, 26);
+    ctx.fillStyle = '#7a5a00';
+    for(let r=0; r<QUESTION_PATTERN.length; r++){
+      const row = QUESTION_PATTERN[r];
+      for(let c=0; c<row.length; c++){
+        if(row[c] === 'X') ctx.fillRect(sx+6+c*4, sy+2+r*4, 4, 4);
+      }
+    }
+  } else if(t === 4){
+    ctx.fillStyle = '#a85a24';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#7a2e0d';
+    ctx.fillRect(sx, sy, TILE, 2); ctx.fillRect(sx, sy+30, TILE, 2);
+    ctx.fillRect(sx, sy, 2, TILE); ctx.fillRect(sx+30, sy, 2, TILE);
+    ctx.fillRect(sx+8, sy+8, 4, 4);
+    ctx.fillRect(sx+20, sy+8, 4, 4);
+    ctx.fillRect(sx+8, sy+20, 4, 4);
+    ctx.fillRect(sx+20, sy+20, 4, 4);
+  } else if(t === 6 || t === 7){
+    ctx.fillStyle = '#00a800';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#6fd84f';
+    ctx.fillRect(sx, sy, TILE, 8);
+    ctx.fillStyle = '#3fd14d';
+    ctx.fillRect(sx+6, sy+8, 8, 24);
+    ctx.fillStyle = '#007000';
+    ctx.fillRect(sx, sy, 3, TILE); ctx.fillRect(sx+29, sy, 3, TILE);
+  } else if(t === 8 || t === 9){
+    ctx.fillStyle = '#00a800';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#3fd14d';
+    ctx.fillRect(sx+6, sy, 8, TILE);
+    ctx.fillStyle = '#007000';
+    ctx.fillRect(sx, sy, 3, TILE); ctx.fillRect(sx+29, sy, 3, TILE);
+  }
+}
+
+function render(){
+  const grad = ctx.createLinearGradient(0,0,0,VIEW_H);
+  grad.addColorStop(0, '#8fd8f0');
+  grad.addColorStop(1, '#6eb8e0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,VIEW_W,VIEW_H);
+
+  const clouds = [
+    {x:120,y:50},{x:350,y:35},{x:620,y:60},{x:900,y:40},
+    {x:1250,y:55},{x:1600,y:35},{x:1900,y:60},{x:2150,y:40}
+  ];
+  for(const c of clouds){
+    const sx = c.x - cameraX * 0.35;
+    if(sx > -80 && sx < VIEW_W + 80) drawCloud(sx, c.y);
+  }
+
+  const hills = [
+    {x:200,w:180,h:110},{x:900,w:220,h:130},{x:1700,w:180,h:110}
+  ];
+  for(const h of hills){
+    const sx = h.x - cameraX * 0.2;
+    if(sx > -220 && sx < VIEW_W + 220) drawHill(sx, 416, h.w, h.h);
+  }
+
+  const bushes = [180, 420, 750, 1080, 1400, 1750, 2050];
+  for(const bx of bushes){
+    const sx = bx - cameraX;
+    if(sx > -50 && sx < VIEW_W + 50) drawBush(sx, 416-16);
+  }
+
+  const startTx = Math.floor(cameraX / TILE);
+  const endTx = Math.floor((cameraX + VIEW_W) / TILE) + 1;
+  for(let ty=0; ty<MAP_H; ty++){
+    for(let tx=startTx; tx<=endTx; tx++){
+      if(tx < 0 || tx >= MAP_W) continue;
+      if(map[ty][tx] !== 0) drawTile(tx, ty);
+    }
+  }
+
+  for(const g of goombas){
+    const sx = g.x - cameraX;
+    if(g.squished){
+      ctx.fillStyle = '#b33f00';
+      ctx.fillRect(sx, g.y + g.h - 10, g.w, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx+6, g.y + g.h - 8, 8, 4);
+      ctx.fillRect(sx+18, g.y + g.h - 8, 8, 4);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(sx+8, g.y + g.h - 7, 3, 3);
+      ctx.fillRect(sx+20, g.y + g.h - 7, 3, 3);
+    } else {
+      drawPixelSprite(GOOMBA_SPRITE, sx, g.y - 1, 2, false, GOOMBA_COLORS);
+    }
+  }
+
+  let sprite;
+  if(!player.onGround || player.isJumping || state !== 'playing'){
+    sprite = MARIO_JUMP;
+  } else if(Math.abs(player.vx) > 0.5){
+    sprite = Math.floor(frameCount/6) % 2 === 0 ? MARIO_RUN1 : MARIO_RUN2;
+  } else {
+    sprite = MARIO_IDLE;
+  }
+  drawPixelSprite(sprite, player.x - cameraX - 2, player.y, 2, player.facing < 0, MARIO_COLORS);
+}
+
+window.addEventListener('keydown', (e) => {
+  ensureAudio();
+  const k = e.key;
+  if(k === 'ArrowLeft' || k === 'a' || k === 'A'){ keys.left = true; e.preventDefault(); }
+  if(k === 'ArrowRight' || k === 'd' || k === 'D'){ keys.right = true; e.preventDefault(); }
+  if(k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W'){
+    if(!e.repeat) jumpQueued = true;
+    keys.jump = true;
+    e.preventDefault();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  const k = e.key;
+  if(k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+  if(k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+  if(k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') keys.jump = false;
+});
+
+function loop(){
+  frameCount++;
+  update();
+  render();
+  requestAnimationFrame(loop);
+}
+
+initGame();
+loop();
+</script>
+</body>
+</html>

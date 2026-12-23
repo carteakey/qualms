@@ -20,8 +20,9 @@ def test_published_prompt_hashes_still_match() -> None:
     for path in Path("site/data").glob("*.json"):
         for s in json.loads(path.read_text())["samples"]:
             if s["prompt_sha"]:
-                text = (TASKS / s["suite"] / f"{s['task']}.txt").read_bytes()
-                assert hashlib.sha256(text).hexdigest()[:12] == s["prompt_sha"], s["id"]
+                task = load(s["task"])  # newer runs hash the system prompt too
+                texts = (task["prompt"], "\n\n".join(task[k] for k in ("system", "prompt") if k in task))
+                assert s["prompt_sha"] in [hashlib.sha256(t.encode()).hexdigest()[:12] for t in texts], s["id"]
                 checked += 1
     assert checked
 

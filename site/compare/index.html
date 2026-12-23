@@ -65,7 +65,7 @@ function shot(i){const s=pair[i],v=views[i];if(s.kind==='text'){const p=el('div'
  if(!s.shots.length){const p=el('div',s.output?'No screenshot. Use “Run it”.':'Nothing to show: no usable output.');p.className='empty';v.replaceChildren(p);return}
  const m=el('img');m.src='../'+s.shots[showing[i]%s.shots.length];m.alt=`Sample ${'AB'[i]}, screenshot ${showing[i]%s.shots.length+1} of ${s.shots.length}`;v.replaceChildren(m)}
 function deal(){const t=$('#task').value,by={};for(const s of run.samples)if(!t||s.task===t)(by[s.task]??={},by[s.task][s.model]??=[]).push(s);
- const ok=Object.values(by).filter(m=>Object.keys(m).length>1);if(!ok.length){$('#msg').textContent='This run has only one version for that task.';return}
+ const ok=Object.values(by).filter(m=>Object.keys(m).length>1&&Object.values(m).flat().some(s=>s.kind==='text'||s.output||s.shots.length));if(!ok.length){$('#msg').textContent='This run has only one version for that task.';return}
  const pick=a=>a[Math.floor(Math.random()*a.length)],m=pick(ok),k=Object.keys(m),x=k.splice(Math.floor(Math.random()*k.length),1)[0],y=pick(k);
  pair=[pick(m[x]),pick(m[y])];voted=false;showing=[2,2];infos.forEach(n=>n.replaceChildren());$$('#why input').forEach(c=>c.checked=false);$$('[data-vote]').forEach(b=>b.disabled=false);
  $('#msg').textContent=taskName(pair[0].task)+': which one would you keep?';

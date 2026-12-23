@@ -52,6 +52,18 @@ Muse IQ3_XXS short tasks, one sample each, 21 of 22 answered (the cap ended the 
 
 These tasks look too easy to separate the tiers on their own: the smallest quant tried already gets everything checkable right.
 
+Muse IQ2_S builds, one sample each (12:38, 68 min, 1.49 CU, 4 at a time with the drafter, 27 t/s in total, peak VRAM 13.8 GB):
+
+| Build | Tokens | Result |
+|---|---:|---|
+| Voxel castle | 20,513 | Works. Towers, moat, bridge, village, birds, night and rain |
+| Cyberpunk train | 23,147 | Runs. The chase camera follows a plain pink and black shape, probably the train |
+| Detailed Mario | 27,592 | Works. The coin counter overlaps the title |
+| Blender lighthouse | 32,285 | Failed: vertices used by index without `ensure_lookup_table()` |
+
+Both quants are on the Compare page as `2026-12-23-muse-pilot`. In both Mario builds the headless check loses a life because nobody moves
+Mario out of the Goomba's way, which is not a fault.
+
 T4 speed test, Muse IQ3_XXS, f16 KV, 400 tokens per answer, one run per setting:
 
 | Setting | Total t/s | Peak VRAM |
@@ -85,10 +97,10 @@ setting ran once. The first `iq3-text` job runs without it; any later attempt us
 
 **Next**
 
-0. `iq2-builds` (approved 2026-12-23): the four builds with GSQ IQ2_S on a T4, 4 at a time with the drafter, cap 3 CU. G4, A100 and L4 were
-   refused more than 80 times in a row between 04:43 and 11:25, and IQ2_S against IQ3_XXS gives the first pair to compare.
+G4, A100 and L4 were refused more than 80 times in a row between 04:43 and 11:25 on 2026-12-23, so IQ2_S ran on a T4 to give a first pair.
+
 1. Campaign until 14:30 on 2026-12-23: L4, G4 or A100 for builds and the full-size run, a T4 for the 22 short tasks (cap 2 CU).
-2. Publish on the Compare page once a second Muse version is there to compare with.
+2. Blind picks on the Compare page: IQ3_XXS against IQ2_S.
 
 **Lessons**
 
