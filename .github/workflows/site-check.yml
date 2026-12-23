@@ -1,0 +1,29 @@
+name: Site check
+
+# Opens the built site in Chromium on desktop and phone sizes, casts a vote, and keeps the screenshots.
+on:
+  pull_request:
+    paths: ["site/**", "qualms/site.py", "tests/site_check.py", ".github/workflows/site-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv ~/venv && ~/venv/bin/pip install -q pyyaml requests playwright==1.65.3
+          ~/venv/bin/playwright install --with-deps --only-shell chromium > /dev/null
+          ~/venv/bin/python -m qualms.site _pages
+          ~/venv/bin/python tests/site_check.py _pages shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+          retention-days: 7

@@ -1,0 +1,17 @@
+/* qualms: shared look. A is always tangerine, B is always orchid. */
+@font-face{font-family:Caprasimo;src:url(fonts/caprasimo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--ground:#cfe3bf;--sheet:#f1f7ea;--ink:#32173d;--soft:#624b69;--a:#ff9a4d;--b:#c09bff;--display:Caprasimo,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:1.0625rem/1.5 Atkinson,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}a:hover{text-decoration-thickness:.15em}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button,select{font:inherit;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:.5rem;padding:.4rem .8rem}
+button{cursor:pointer;font-weight:600}button:hover:enabled{background:var(--ink);color:var(--sheet)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.brand{display:inline-flex;align-items:center;gap:.6rem;font:1.75rem/1 var(--display);text-decoration:none}
+.mark{height:2.4rem;width:auto;overflow:visible}
+.mark .line{stroke:var(--ink);stroke-width:10;stroke-linecap:round;fill:none}.mark .qa{fill:var(--a)}.mark .qb{fill:var(--b)}
+.mark .pupil{fill:var(--ink);transform:scaleY(0);transform-box:fill-box;transform-origin:center}.mark .lid{stroke:var(--ink);stroke-width:8;stroke-linecap:round}
+.open .mark .pupil{transform:none}.open .mark .lid{opacity:0}
+@media(prefers-reduced-motion:no-preference){.mark .pupil{transition:transform .25s ease-out}}
