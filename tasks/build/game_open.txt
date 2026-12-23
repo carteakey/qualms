@@ -1,0 +1,5 @@
+Build a Super Mario Bros. clone as ONE self-contained HTML file (inline CSS and JS, no external URLs or image files; all sprites, animation, music and sound effects generated in code).
+Start from a faithful World 1-1: its layout, Goombas, Koopa Troopas and shells, ? blocks and bricks, coins, the Super Mushroom and Fire Flower, pipes, the staircase and the flagpole, with the HUD (score, coins, world, timer, lives).
+Then go as far beyond that as you can: more levels, underground sections, more enemies and power-ups, game feel, music, menus, anything that makes it closer to the real game or better.
+It must be playable with the keyboard (arrows + Space to jump, Enter to start) and must actually run without errors.
+Reply with the full HTML file only.

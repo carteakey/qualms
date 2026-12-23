@@ -7,8 +7,8 @@ bench-results/
 prompts_inbox
 .vscode/settings.json
 *.egg-info/
-dist/
-build/
+/dist/
+/build/
 .pytest_cache/
 
 _pages/

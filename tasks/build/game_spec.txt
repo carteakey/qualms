@@ -1,0 +1,10 @@
+Build a complete side-scrolling platformer as ONE self-contained HTML file (inline CSS and JS, Canvas 2D, no external URLs, no images; draw everything in code).
+Requirements, all of them:
+1. A player that runs with ArrowLeft/ArrowRight and jumps with Space or ArrowUp, with gravity and variable jump height.
+2. A level at least 60 tiles wide that scrolls with the player, with solid ground, gaps, platforms and pipes.
+3. At least one walking enemy type that the player defeats by landing on it and that hurts the player from the side.
+4. Item blocks that release a coin when hit from below; a score and coin counter in a HUD.
+5. Three lives, a death on falling into a gap, a game-over screen and restart with Enter.
+6. A goal flag at the end of the level that shows a win screen.
+The game must start immediately (or after Enter/Space) and run at 60 fps with requestAnimationFrame.
+Reply with the full HTML file only.
