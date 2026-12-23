@@ -103,7 +103,7 @@ G4, A100 and L4 were refused more than 80 times in a row between 04:43 and 11:25
 2. Blind picks on the Compare page: IQ3_XXS against IQ2_S. The user sees a visible difference between them (2026-12-23).
 3. `second-set` (approved 2026-12-23, cap 4 CU): the same four builds again with both quants on a T4, to see whether that difference
    holds or was one lucky sample.
-4. More models on a T4, one pair of quants each, four builds per quant, cap 3 CU per model. Ready, not started, budget not approved yet:
+4. More models on a T4, one pair of quants each, four builds per quant, cap 3 CU per model. Approved 2026-12-23, 9 CU in total, queued behind `second-set`:
 
 | Campaign | Quants | File size, GiB | Settings |
 |---|---|---:|---|
