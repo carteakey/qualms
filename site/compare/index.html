@@ -28,6 +28,7 @@ h1{font-size:clamp(1.5rem,3vw,2.4rem);min-height:1.2em;margin:1.25rem 0 1rem}
 .cast [data-vote=a]{background:var(--a)}.cast [data-vote=b]{background:var(--b)}.cast :is([data-vote=a],[data-vote=b]){font:1.4rem/1.2 var(--display)}
 .cast button:hover:enabled{background:var(--ink);color:var(--sheet)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.45rem .6rem .45rem 0;border-bottom:2px solid var(--ink)}
+#prompt{margin:-.25rem 0 1rem}#prompt pre{margin:.6rem 0 0;padding:1rem 1.25rem;max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--sheet);border:3px solid var(--ink);border-radius:.75rem}#prompt p{margin:.6rem 0 0}
 details{margin-top:1.5rem}summary{cursor:pointer;font-weight:700;font-size:1.15rem}.scroll{overflow-x:auto}
 @media(max-width:800px){.bar{flex-wrap:nowrap;gap:.35rem}.bar button{padding:.35rem .5rem;font-size:.95rem;white-space:nowrap}.pair{gap:.75rem;grid-template-columns:1fr}.view{height:46vh}.info{min-height:0}.cast{grid-template-columns:1fr 1fr}.cast [data-vote=b]{order:-1}.cast [data-vote=a]{order:-2}}
 </style>
@@ -36,6 +37,7 @@ details{margin-top:1.5rem}summary{cursor:pointer;font-weight:700;font-size:1.15r
 <header><a class="brand" href="../"><svg class="mark" viewBox="0 0 120 92" aria-hidden="true"><circle class="line qa" cx="28" cy="32" r="22"/><circle class="line qb" cx="92" cy="32" r="22"/><path class="line" d="M50 10v76M70 10v76"/><path class="lid" d="M18 32h20M82 32h20"/><circle class="pupil" cx="32" cy="32" r="8"/><circle class="pupil" cx="88" cy="32" r="8"/></svg>qualms</a>
 <label>Run<select id="run"></select></label><label>Task<select id="task"></select></label><button id="next">New pair</button></header>
 <h1 id="msg" role="status">Loading…</h1>
+<details id="prompt" hidden><summary>Show the prompt</summary><p id="unsure">This run didn’t record its prompt. This is the task’s current text.</p><pre></pre></details>
 <div class="pair">
 <section class="side a" aria-label="Sample A"><div class="bar"><b>A</b><button data-shot="0">Screenshot</button><button data-play="0">Run it</button><button data-full="0">Full screen</button></div><div class="view"></div><div class="info"></div></section>
 <section class="side b" aria-label="Sample B"><div class="bar"><b>B</b><button data-shot="1">Screenshot</button><button data-play="1">Run it</button><button data-full="1">Full screen</button></div><div class="view"></div><div class="info"></div></section>
@@ -74,6 +76,7 @@ function deal(){const t=$('#task').value,by={};for(const s of run.samples)if(!t|
  const pick=a=>a[Math.floor(Math.random()*a.length)],m=pick(ok),k=Object.keys(m),x=k.splice(Math.floor(Math.random()*k.length),1)[0],y=pick(k);
  pair=[pick(m[x]),pick(m[y])];voted=false;document.body.classList.remove('open');showing=[2,2];infos.forEach(n=>n.replaceChildren());$$('#why input').forEach(c=>c.checked=false);$$('[data-vote]').forEach(b=>b.disabled=false);
  $('#msg').textContent=taskName(pair[0].task)+': which one would you keep?';
+ const ask=tasks[pair[0].task]?.prompt;$('#prompt').hidden=!ask;$('#prompt pre').textContent=ask||'';$('#unsure').hidden=pair.every(s=>s.prompt_sha);
  const live=pair.some(s=>s.output&&!s.shots.length); // one side has no picture: run both, so that does not give it away
  [0,1].forEach(i=>{live&&pair[i].output?play(i):shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=live||pair[i].shots.length<1;$(`[data-full="${i}"]`).hidden=!pair[i].output&&!pair[i].shots.length&&pair[i].kind!=='text'})}
 function reveal(){document.body.classList.add('open');pair.forEach((s,i)=>{const m=run.models[s.model],n=[s.tokens&&s.tokens.toLocaleString()+' tokens',s.sec&&Math.round(s.sec)+' s',s.tps&&Math.round(s.tps)+' t/s',s.finish&&s.finish!=='stop'&&'ended: '+s.finish,...Object.entries(s.checks).filter(c=>!c[1]).map(c=>'failed check: '+c[0].replaceAll('_',' '))].filter(Boolean);
@@ -89,6 +92,6 @@ document.addEventListener('click',e=>{const d=e.target.dataset;if(d.play)play(+d
 $('#next').onclick=deal;$('#task').onchange=deal;$('#run').onchange=()=>open_($('#run').value);
 $('#clear').onclick=()=>{if(confirm('Clear your votes for this run?')){votes=votes.filter(v=>v.run!==run.id);store()}};
 $('#save').onclick=()=>{const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify(votes,null,1)],{type:'application/json'}));a.href=u;a.download='qualms-votes.json';a.click();URL.revokeObjectURL(u)};
-async function open_(id){run=await(await fetch(`../data/${id}.json`)).json();$('#run').value=id;const all=el('option','All tasks');all.value='';$('#task').replaceChildren(all,...[...new Set(run.samples.map(s=>s.task))].map(t=>{const o=el('option',taskName(t));o.value=t;return o}));tally();fidelity();deal()}
+async function open_(id){run=await(await fetch(`../data/${id}.json`)).json();$('#run').value=id;const all=el('option','All tasks');all.value='';$('#task').replaceChildren(all,...[...new Set(run.samples.map(s=>s.task))].map(t=>{const o=el('option',taskName(t));o.value=t;return o}));tally();fidelity();$('#prompt').hidden=true;deal()}
 Promise.all(['index','tasks'].map(f=>fetch(`../data/${f}.json`).then(r=>r.json()))).then(([x,t])=>{tasks=t;$('#run').replaceChildren(...x.map(r=>{const o=el('option',r.title);o.value=r.id;return o}));const want=new URLSearchParams(location.search).get('run');return open_(x.some(r=>r.id===want)?want:x[0].id)}).catch(e=>{$('#msg').textContent='Could not load the runs: '+e.message})
 </script></body></html>

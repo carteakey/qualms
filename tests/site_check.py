@@ -36,6 +36,10 @@ with sync_playwright() as pw:
             page.wait_for_timeout(1500)
             slug = run.split("=")[1]
             page.screenshot(path=shots / f"{name}-{slug}.png", full_page=True)
+            page.locator("#prompt summary").click()
+            expect(page.locator("#prompt pre")).to_be_visible()
+            expect(page.locator("#prompt pre")).not_to_be_empty()
+            page.screenshot(path=shots / f"{name}-{slug}-prompt.png")
             page.locator("[data-vote=a]").click()
             expect(page.locator(".info strong")).to_have_count(2)
             page.screenshot(path=shots / f"{name}-{slug}-voted.png", full_page=True)

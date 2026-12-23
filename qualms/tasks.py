@@ -31,6 +31,12 @@ def load(task: str) -> dict[str, Any]:
     return {k: v for k, v in out.items() if v}
 
 
+def sent(task: str) -> str:
+    """Everything the model is told: the system prompt, if any, a blank line, then the prompt. Results store this text's hash."""
+    t = load(task)
+    return "\n\n".join(t[k] for k in ("system", "prompt") if k in t)
+
+
 def check_text(task: dict[str, Any], text: str) -> dict[str, bool]:
     """Checks a text answer can fail on its own. Most answers have none and are read by a person."""
     checks = {}
