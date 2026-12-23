@@ -98,18 +98,19 @@ class Campaign:
 
     def step(self, until, refused):
         """Run the first job a GPU is granted for. Returns "ran", "refused", "stopped" (nothing here can go on) or "time is up"."""
-        options = 0
+        options, too_dear = 0, []
         for u in self.pending():
+            cap = min(self.left(u), self.spec["budget_cu"] - self.spent())
+            if cap < u.get("min_cu", MIN_CU): too_dear.append(u["id"]); continue
             for gpu in u["gpus"]:
-                cap = min(self.left(u), self.spec["budget_cu"] - self.spent())
                 if time.time() >= until: return "time is up"
-                if cap < MIN_CU: print(f"budget spent: {self.spent():.2f} of {self.spec['budget_cu']} CU"); return "stopped"
                 if not self.package(gpu): continue
                 options += 1
                 if gpu in refused: continue      # once per round is enough
                 if self.attempt(u, gpu, cap) != NO_CAPACITY: return "ran"
                 refused.add(gpu); print(f"{time.strftime('%T')} {gpu} refused", flush=True)
-        if not options and self.pending(): sys.exit(f"{self.dir.name}: no llama.cpp package for any GPU the remaining units can use")
+        if not options and too_dear: print(f"{self.dir.name}: {self.spent():.2f} of {self.spec['budget_cu']} CU spent, not enough left for {', '.join(too_dear)}")
+        elif not options and self.pending(): sys.exit(f"{self.dir.name}: no llama.cpp package for any GPU the remaining units can use")
         return "refused" if options else "stopped"
 
     def gave_up(self): return any(self.failed(k) and self.todo(u)[0] for k, u in self.units.items())

@@ -135,6 +135,7 @@ Several campaigns can share one queue, first name first: `campaign.py run muse-p
 - **Budget:** no job starts once the campaign's CU are spent, and each job has its own cap for all its attempts together. Every attempt is in
   `results/campaigns/<name>/ledger.jsonl`, with its log beside its results.
 - **More samples:** a tier's `n` is how many samples of each task to make, and `first` the number of the first one. A second set is `"first": 1`.
+- **Big jobs:** a job with `min_cu` starts only if that much budget is left, so leftovers are not spent on a run that cannot finish.
 - **Scores:** a token-level score needs the original and the quants in one session, so those stay in one job.
 
 A job can run any task in [`tasks/`](../../tasks/) by its id (`"prompts"`):

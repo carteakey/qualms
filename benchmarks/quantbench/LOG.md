@@ -111,7 +111,8 @@ G4, A100 and L4 were refused more than 80 times in a row between 04:43 and 11:25
 | `qwen4` | GSQ IQ3_XXS, GSQ IQ2_S | 14.5, 12.5 | Top-k 20. The 20.3 GiB n-gram table and the token embedding stay out of VRAM |
 | `gemma4` | QAT UD-Q4_K_XL, UD-IQ3_XXS | 13.3, 10.6 | Top-k 64, thinking on |
 
-The fifth build is the open-ended Super Mario (`super_mario`), one sample per version, also added to Muse's `second-set`. Its prompt says
+The fifth build is the open-ended Super Mario (`super_mario`), one sample per version, also added to Muse's `second-set`, and for UD-Q4_K_XL as
+`q4-open-mario` (L4, cap 1.5 CU, within Muse's 20). Its prompt says
 "a single file" without naming a format, so an answer may not be a web page.
 
 NemoChonk's smallest quant is about 21 GiB, so it needs an L4 or better.

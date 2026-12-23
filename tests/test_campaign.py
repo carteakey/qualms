@@ -50,6 +50,7 @@ def camp(tmp_path, monkeypatch):
     spec["units"] = [units[k] for k in ("original", "iq3-builds", "q4-builds")]
     for u, gpus in zip(spec["units"], (["G4", "A100"], ["T4", "L4"], ["L4", "G4"]), strict=True):
         u["gpus"] = gpus
+        u.pop("min_cu", None)
     (tmp_path / "test.json").write_text(json.dumps(spec))
     c = mod.Campaign(tmp_path / "test.json")
     c.run = lambda until, wait: mod.run([c], until, wait)
@@ -136,6 +137,13 @@ def test_a_later_campaign_runs_when_the_first_is_refused(camp, tmp_path):
     camp.plan([no, no, yes, yes])  # L4 and G4 refused, the T4 job runs, then the first campaign is asked again
     assert camp.mod.run([camp, second], time.time() + 60, 0) == 0
     assert camp.left_plan() == [] and not camp.pending() and not second.pending()
+
+
+def test_a_job_the_budget_cannot_finish_is_not_started(camp):
+    for u in camp.units.values():
+        u["min_cu"] = 10.5  # the test budget is 10
+    camp.plan([])
+    assert camp.run(time.time() + 60, 0) == 0 and not camp.ledger()
 
 
 def test_every_campaign_file_is_complete(camp):
