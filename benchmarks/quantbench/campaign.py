@@ -128,9 +128,9 @@ class Campaign:
             for a in self.attempts(k):
                 host = json.loads((a / "host.json").read_text(encoding="utf-8")) if (a / "host.json").is_file() else None
                 for r in lines(a / "rows.jsonl"):
-                    if r["stage"] == "gen" and not r["finish"] or r["stage"] == "error" or r.get("rc"): continue
+                    # a build cut off by our own time limit says nothing about the model
+                    if r["stage"] == "gen" and r["finish"] not in ("stop", "length") or r["stage"] == "error" or r.get("rc"): continue
                     key = (r["stage"], r["tier"], r.get("arm"), r.get("prompt"), r.get("sample"))
-                    if r.get("finish") == "wall_limit" and key in keep: continue     # shown only if no attempt finished
                     keep[key] = r
                     if r["stage"] == "gen": hosts[r["tier"]] = host
                     for f in [*a.glob(f"gen/{r['tier']}/{r['prompt']}-{r['sample']}.*"), a / f"prompts/{r['prompt']}.txt"] if r["stage"] == "gen" else ():

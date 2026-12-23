@@ -61,7 +61,11 @@ Muse IQ2_S builds, one sample each (12:38, 68 min, 1.49 CU, 4 at a time with the
 | Detailed Mario | 27,592 | Works. The coin counter overlaps the title |
 | Blender lighthouse | 32,285 | Failed: vertices used by index without `ensure_lookup_table()` |
 
-Both quants are on the Compare page as `2026-12-23-muse-pilot`. In both Mario builds the headless check loses a life because nobody moves
+Muse UD-Q4_K_XL builds on an L4 (13:49 to 14:38, 2.19 CU, 4 at a time without a drafter, about 13 t/s each, peak VRAM 18.4 GB): voxel castle
+(23,901 tokens) and cyberpunk train (26,746) finished. Detailed Mario and the lighthouse hit the 45 min limit and are left out, because a
+build cut off by our limit says nothing about the model.
+
+All three quants are on the Compare page as `2026-12-23-muse-pilot`. In both Mario builds the headless check loses a life because nobody moves
 Mario out of the Goomba's way, which is not a fault.
 
 T4 speed test, Muse IQ3_XXS, f16 KV, 400 tokens per answer, one run per setting:
@@ -118,6 +122,10 @@ The fifth build is the open-ended Super Mario (`super_mario`), one sample per ve
 NemoChonk's smallest quant is about 21 GiB, so it needs an L4 or better.
 
 **Lessons**
+
+- No renders on the home PC any more (2026-12-23): it only serves models. Builds without pictures run live on the Compare page. Pictures and
+  code tests need another machine.
+- Give four Muse builds on an L4 at least 70 minutes. 45 was too short for two of them.
 
 - `colab exec` gives up after 30 seconds without output, so jobs run detached on the VM and are polled.
 - `colab status` exits 0 even when the VM was refused. Check `colab sessions` instead.

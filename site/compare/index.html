@@ -77,7 +77,8 @@ function deal(){const t=$('#task').value,by={};for(const s of run.samples)if(!t|
  const pick=a=>a[Math.floor(Math.random()*a.length)],m=pick(ok),k=Object.keys(m),x=k.splice(Math.floor(Math.random()*k.length),1)[0],y=pick(k);
  pair=[pick(m[x]),pick(m[y])];voted=false;showing=[2,2];infos.forEach(n=>n.replaceChildren());$$('#why input').forEach(c=>c.checked=false);$$('[data-vote]').forEach(b=>b.disabled=false);
  $('#msg').textContent=taskName(pair[0].task)+': which one would you keep?';
- [0,1].forEach(i=>{shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=pair[i].shots.length<1;$(`[data-full="${i}"]`).hidden=!pair[i].output&&!pair[i].shots.length&&pair[i].kind!=='text'})}
+ const live=pair.some(s=>s.output&&!s.shots.length); // one side has no picture: run both, so that does not give it away
+ [0,1].forEach(i=>{live&&pair[i].output?play(i):shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=live||pair[i].shots.length<1;$(`[data-full="${i}"]`).hidden=!pair[i].output&&!pair[i].shots.length&&pair[i].kind!=='text'})}
 function reveal(){pair.forEach((s,i)=>{const m=run.models[s.model],n=[s.tokens&&s.tokens.toLocaleString()+' tokens',s.sec&&Math.round(s.sec)+' s',s.tps&&Math.round(s.tps)+' t/s',s.finish&&s.finish!=='stop'&&'ended: '+s.finish,...Object.entries(s.checks).filter(c=>!c[1]).map(c=>'failed check: '+c[0].replaceAll('_',' '))].filter(Boolean);
  infos[i].replaceChildren(el('strong',m.name),el('div',m.stack),el('div',n.join(' · ')))})}
 function tally(){const t={};for(const id in run.models)t[id]={w:0,n:0,why:{}};
