@@ -23,6 +23,8 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | Same build, packages fixed | CPU, high RAM | Pass: 33 min at 0.26 CU/h, 119 MB package | 0.14 |
 | `smoke` campaign, Qwen3-0.6B | T4 | Pass on the second attempt. The first lost its connection and was retried by itself | 0.03 |
 | `muse-pilot` campaign: Muse GSQ-IQ3_XXS, four builds | T4 | Castle and train finished; Mario and lighthouse hit the 110 min limit and started over. 7.2 t/s per build, two at a time. One dropped connection, recovered | 2.47 |
+| Same job, the two unfinished builds | T4 | Started 01:13. Lighthouse finished: 30,049 tokens at 7.3 t/s. Mario still running at 02:38 | |
+| Speed test, 8 server settings (`jobs/tune.py`) | T4 | Queued behind that job, cap 0.7 CU | |
 
 Local renderer test (no Colab): a Blender cube and a Three.js cube both rendered correctly. A script that tried to reach the
 internet and the home folder could do neither, and a page's request to a local network address was blocked.
@@ -39,9 +41,16 @@ agreement. BF16 against itself gave 0 and 100%.
   that fits, nothing run twice, one CU budget.
 - Muse no longer runs on the T4: about 14 t/s in total and 40,000 tokens per CU is too slow for builds that think for 20,000 tokens
   or more. The T4 stays for smoke tests and smaller models.
-- (Replaced by the measurement above) T4 is the first choice for small quants. On paper it has about the L4's memory speed (320 vs 300 GB/s) at half the CU,
-  and it was the only GPU available on 2026-12-22. To be confirmed by measurement.
+- Muse comes first, within 20 CU. A full round of all four models waits for its real cost and a separate budget.
+- A drafter is allowed: the model still decides every token. KV type and sampling stay fixed.
+- A job's CU cap covers all its attempts. It used to apply to each attempt, so the IQ3 builds will pass the planned 3 CU.
 - qualms is qualitative first: blind votes with reasons, all samples shown.
+
+**Next**
+
+1. Speed test on the T4, then the fastest settings go into the `muse-pilot` campaign.
+2. Campaign until 14:30 on 2026-12-23: L4, G4 or A100 for builds and the full-size run, a T4 for the 22 short tasks (cap 2 CU).
+3. Render the four IQ3_XXS builds and publish them on the Compare page.
 
 **Lessons**
 
@@ -52,6 +61,8 @@ agreement. BF16 against itself gave 0 and 100%.
   a single unretried step that also hid its error, so its exact cause is unknown.
 - A CPU machine builds llama.cpp for about a seventh of the L4's cost, but needs CUDA's compiler, headers and a stand-in for the
   driver library installed first.
+- T4 speed is flat from the first token to the 27,000th, so long outputs are not what makes it slow.
+- A finished build took 20,000 to 30,000 tokens on Muse, mostly thinking. Plan time limits for that: two builds per T4 job.
 - Port 8080 is already in use on a Colab VM. The model server now uses 18089, and a server that dies is reported at once.
 - Shared libraries and two GPU types instead of three cut the llama.cpp package from 490 MB to 117 MB.
 - G4 capacity is not guaranteed on Pro. Refused requests cost nothing.
