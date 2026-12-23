@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 import stat
 import time
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from qualms.records import from_quantbench, problems
+from qualms.tasks import load
 
 QB = Path(__file__).resolve().parent.parent / "benchmarks" / "quantbench"
 FAKE = """#!/usr/bin/env python3
@@ -50,6 +52,8 @@ def camp(tmp_path, monkeypatch):
         u["gpus"] = gpus
     (tmp_path / "test.json").write_text(json.dumps(spec))
     c = mod.Campaign(tmp_path / "test.json")
+    c.run = lambda until, wait: mod.run([c], until, wait)
+    c.mod = mod
     c.plan = lambda steps: (tmp_path / "plan.json").write_text(json.dumps(steps))
     def stop(_):
         raise StopIteration
@@ -119,3 +123,30 @@ def test_collected_campaign_can_be_published(camp):
     run = from_quantbench(camp.dir / "out", "runs/x", {"id": "x", "title": "x", "date": "2026-12-22"})
     assert problems(run) == [] and len(run["samples"]) == 12 and len(run["fidelity"]) == 4
     assert run["models"]["GSQ-IQ3_XXS"]["stack"].endswith("Tesla T4") and run["models"]["BF16"]["stack"].endswith("Tesla G4")
+
+
+def test_a_later_campaign_runs_when_the_first_is_refused(camp, tmp_path):
+    camp.spec["units"] = camp.spec["units"][2:]  # needs an L4 or G4
+    camp.units = {u["id"]: u for u in camp.spec["units"]}
+    other = json.loads((tmp_path / "test.json").read_text())
+    other["units"] = [{**other["units"][1], "gpus": ["T4"]}]
+    (tmp_path / "other.json").write_text(json.dumps(other))
+    second = camp.mod.Campaign(tmp_path / "other.json")
+    no, yes = {"refuse": True}, {"refuse": False, "cu": 1}
+    camp.plan([no, no, yes, yes])  # L4 and G4 refused, the T4 job runs, then the first campaign is asked again
+    assert camp.mod.run([camp, second], time.time() + 60, 0) == 0
+    assert camp.left_plan() == [] and not camp.pending() and not second.pending()
+
+
+def test_every_campaign_file_is_complete(camp):
+    for path in (QB / "campaigns").glob("*.json"):
+        if path.stem == "base":
+            continue
+        c = camp.mod.Campaign(path)
+        assert c.spec["model"] and c.spec["account"] == "pro" and c.spec["budget_cu"] <= 20
+        assert sum(u["max_cu"] for u in c.units.values() if u["id"] != "original") >= 0.5
+        for u in c.units.values():
+            assert all(g in c.spec["packages"] for g in u["gpus"])
+            assert all(load(k) for k in u.get("prompts", c.spec["prompts"]))
+            for t in u["tiers"]:
+                assert re.compile(t["file"]) and t["label"] and t["repo"]

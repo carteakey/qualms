@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Work through a list of Colab jobs over hours or days, on whichever listed GPU Google grants.
 
-  python campaign.py run <name>       keep going until everything is done, the budget is spent or --until passes
+  python campaign.py run <name>...    keep going until everything is done, the budget is spent or --until passes. Several
+                                      campaigns share one queue, first name first
   python campaign.py status <name>    what is done, what is left, CU spent
   python campaign.py collect <name>   merge finished work into results/campaigns/<name>/out, for render.py and qualms.publish
 
-A campaign is campaigns/<name>.json. Its units are small on purpose: a lost VM costs one unit at most. Finished samples are
-never run again, so stop and rerun it whenever you like. One VM at a time. Colab access is l3ms' run-job.sh (L3MS_ROOT).
+A campaign is campaigns/<name>.json, on top of the settings in campaigns/base.json. Its units are small on purpose: a lost
+VM costs one unit at most. Finished samples are never run again, so stop and rerun it whenever you like. One VM at a time. Colab access is l3ms' run-job.sh (L3MS_ROOT).
 """
 
 import argparse
@@ -40,7 +41,7 @@ def lines(path):
 
 class Campaign:
     def __init__(self, path):
-        self.spec = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        self.spec = json.loads((HERE / "campaigns/base.json").read_text(encoding="utf-8")) | json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
         self.dir = RESULTS / "campaigns" / pathlib.Path(path).stem
         self.units = {u["id"]: u for u in self.spec["units"]}
 
@@ -95,28 +96,23 @@ class Campaign:
         if "may still be billing" in text: sys.exit("A VM may still be billing. Check it before going on: see " + str(dest / "runner.log"))
         return rc
 
-    def run(self, until, wait):
-        self.dir.mkdir(parents=True, exist_ok=True)
-        lock = open(RESULTS / "campaigns/.lock", "w")
-        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError: sys.exit("another campaign is running")
-        while todo := self.pending():
-            ran, options, refused = False, 0, set()
-            for u in todo:
-                for gpu in u["gpus"]:
-                    cap = min(self.left(u), self.spec["budget_cu"] - self.spent())
-                    if time.time() >= until: print("time is up"); return 0
-                    if cap < MIN_CU: print(f"budget spent: {self.spent():.2f} of {self.spec['budget_cu']} CU"); return 0
-                    if not self.package(gpu): continue
-                    options += 1
-                    if gpu in refused: continue      # once per round is enough
-                    rc = self.attempt(u, gpu, cap)
-                    if rc != NO_CAPACITY: ran = True; break
-                    refused.add(gpu); print(f"{time.strftime('%T')} {gpu} refused", flush=True)
-                if ran: break            # look at the list again: a retry of this unit may be shorter now
-            if not options: sys.exit("no llama.cpp package for any GPU the remaining units can use")
-            if not ran: time.sleep(max(0, min(wait, until - time.time())))
-        self.status(); return 1 if any(self.failed(k) and self.todo(u)[0] for k, u in self.units.items()) else 0
+    def step(self, until, refused):
+        """Run the first job a GPU is granted for. Returns "ran", "refused", "stopped" (nothing here can go on) or "time is up"."""
+        options = 0
+        for u in self.pending():
+            for gpu in u["gpus"]:
+                cap = min(self.left(u), self.spec["budget_cu"] - self.spent())
+                if time.time() >= until: return "time is up"
+                if cap < MIN_CU: print(f"budget spent: {self.spent():.2f} of {self.spec['budget_cu']} CU"); return "stopped"
+                if not self.package(gpu): continue
+                options += 1
+                if gpu in refused: continue      # once per round is enough
+                if self.attempt(u, gpu, cap) != NO_CAPACITY: return "ran"
+                refused.add(gpu); print(f"{time.strftime('%T')} {gpu} refused", flush=True)
+        if not options and self.pending(): sys.exit(f"{self.dir.name}: no llama.cpp package for any GPU the remaining units can use")
+        return "refused" if options else "stopped"
+
+    def gave_up(self): return any(self.failed(k) and self.todo(u)[0] for k, u in self.units.items())
 
     def status(self):
         for k, u in self.units.items():
@@ -147,10 +143,30 @@ class Campaign:
         print(out)
 
 
+def run(campaigns, until, wait):
+    """Work through the campaigns in order of priority. A later one gets a turn whenever the earlier ones are refused."""
+    (RESULTS / "campaigns").mkdir(parents=True, exist_ok=True)
+    lock = open(RESULTS / "campaigns/.lock", "w")
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError: sys.exit("another campaign is running")
+    active = list(campaigns)
+    while active:
+        refused, result = set(), None
+        for c in list(active):
+            c.dir.mkdir(parents=True, exist_ok=True)
+            result = c.step(until, refused)
+            if result == "stopped": active.remove(c)
+            if result in ("ran", "time is up"): break      # after a job, look at the first campaign again
+        if result == "time is up": print(result); return 0
+        if result != "ran" and active: time.sleep(max(0, min(wait, until - time.time())))
+    for c in campaigns: c.status()
+    return int(any(c.gave_up() for c in campaigns))
+
+
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("action", choices=("run", "status", "collect")); a.add_argument("name")
+    a.add_argument("action", choices=("run", "status", "collect")); a.add_argument("name", nargs="+")
     a.add_argument("--until", help="stop starting jobs at this time, e.g. 2026-12-23T08:00"); a.add_argument("--wait", type=int, default=300, help="seconds between rounds of refusals")
-    x = a.parse_args(); c = Campaign(HERE / "campaigns" / f"{x.name}.json")
-    if x.action == "run": sys.exit(c.run(datetime.datetime.fromisoformat(x.until).timestamp() if x.until else float("inf"), x.wait))
-    getattr(c, x.action)()
+    x = a.parse_args(); found = [Campaign(HERE / "campaigns" / f"{n}.json") for n in x.name]
+    if x.action == "run": sys.exit(run(found, datetime.datetime.fromisoformat(x.until).timestamp() if x.until else float("inf"), x.wait))
+    for c in found: print(f"== {c.dir.name}"); getattr(c, x.action)()
