@@ -1,0 +1,44 @@
+"""Click through the built site and save screenshots: python tests/site_check.py <built site> <folder for pictures>"""
+
+import functools
+import http.server
+import sys
+import threading
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[1])
+handler.log_message = lambda *_: None
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+URL, shots = f"http://127.0.0.1:{server.server_port}/", Path(sys.argv[2])
+shots.mkdir(exist_ok=True)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    for name, size in {"desktop": (1440, 900), "phone": (390, 844)}.items():
+        page = browser.new_page(viewport={"width": size[0], "height": size[1]})
+        errors: list[str] = []
+        page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+        page.goto(URL, wait_until="networkidle")
+        page.screenshot(path=shots / f"{name}-home.png", full_page=True)
+        page.locator(".pick").first.click()
+        expect(page.locator("body")).to_have_class("open")
+        expect(page.locator(".pick i").first).not_to_have_text("Keep this one")
+        page.wait_for_timeout(400)
+        page.screenshot(path=shots / f"{name}-home-picked.png")
+        assert not errors, errors
+        for run in page.locator("#runs a").evaluate_all("links => links.map(a => a.href)"):
+            page.goto(run, wait_until="networkidle")
+            expect(page.locator("#msg")).to_contain_text("which one would you keep?")
+            assert page.locator("#run").input_value() in run
+            page.wait_for_timeout(1500)
+            slug = run.split("=")[1]
+            page.screenshot(path=shots / f"{name}-{slug}.png", full_page=True)
+            page.locator("[data-vote=a]").click()
+            expect(page.locator(".info strong")).to_have_count(2)
+            page.screenshot(path=shots / f"{name}-{slug}-voted.png", full_page=True)
+        wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        assert wide <= 0, f"{name}: page is {wide}px too wide"
+    browser.close()
