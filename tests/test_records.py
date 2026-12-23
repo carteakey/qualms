@@ -54,6 +54,12 @@ def test_problems_reports_duplicates_and_missing_files(tmp_path: Path) -> None:
 def test_site_builds_and_every_published_file_exists(tmp_path: Path) -> None:
     assert build(tmp_path / "pages") == []
     assert (tmp_path / "pages" / "crtbench" / "index.html").is_file()
+    assert all(t["prompt"] for t in json.loads((tmp_path / "pages/data/tasks.json").read_text()).values())
+
+
+def test_site_reports_a_prompt_edited_after_a_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("qualms.site.sent", lambda task: "edited")
+    assert any("prompt of voxel_castle changed" in p for p in build(tmp_path / "pages"))
 
 
 def test_site_refuses_to_replace_an_unrelated_folder(tmp_path: Path) -> None:
