@@ -126,6 +126,9 @@ made in the Pi agent with self-testing and a compressed KV cache. They are not s
 
 Jobs not yet started use `game_spec`, an original platformer, instead of the two Mario prompts. `q4-open-mario` is dropped.
 
+Q4's castle and train now have pictures, made by the GitHub render job (`render_remote.py`, 7 min for five builds). It agreed with home on
+three known builds: one failed lighthouse, one castle and one code answer.
+
 **Lessons**
 
 - No renders on the home PC any more (2026-12-23): it only serves models. Builds without pictures run live on the Compare page. Pictures and

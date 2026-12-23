@@ -25,7 +25,8 @@ with sync_playwright() as pw:
         page.screenshot(path=shots / f"{name}-home.png", full_page=True)
         page.locator(".pick").first.click()
         expect(page.locator("body")).to_have_class("open")
-        expect(page.locator(".pick i").first).not_to_be_empty()
+        expect(page.locator(".pick i").first).not_to_have_text("Keep this one")
+        page.wait_for_timeout(400)
         page.screenshot(path=shots / f"{name}-home-picked.png")
         assert not errors, errors
         for run in page.locator("#runs a").evaluate_all("links => links.map(a => a.href)"):

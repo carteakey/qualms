@@ -229,7 +229,11 @@
    "prompt_sha": "38b0949dd031",
    "kind": "web",
    "output": "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/voxel_castle-0.html",
-   "shots": [],
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/voxel_castle-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/voxel_castle-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/voxel_castle-0-2.png"
+   ],
    "text": null,
    "tokens": 23901,
    "sec": 1804.3,
@@ -237,7 +241,8 @@
    "finish": "stop",
    "error": null,
    "checks": {
-    "closed": true
+    "closed": true,
+    "renders": true
    }
   },
   {
@@ -249,7 +254,11 @@
    "prompt_sha": "ce9994c51c58",
    "kind": "web",
    "output": "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/cyberpunk_train-0.html",
-   "shots": [],
+   "shots": [
+    "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/cyberpunk_train-0-0.png",
+    "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/cyberpunk_train-0-1.png",
+    "runs/2026-12-23-muse-pilot/gen/UD-Q4_K_XL/cyberpunk_train-0-2.png"
+   ],
    "text": null,
    "tokens": 26746,
    "sec": 2046.5,
@@ -257,7 +266,8 @@
    "finish": "stop",
    "error": null,
    "checks": {
-    "closed": true
+    "closed": true,
+    "renders": true
    }
   },
   {

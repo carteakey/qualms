@@ -85,7 +85,7 @@ function fidelity(){const f=run.fidelity.filter(x=>x.kld_mean!=null);$('#fid').h
  $('#fid tbody').replaceChildren(...f.map(x=>{const tr=el('tr');tr.append(el('td',run.models[x.tier].name),el('td',x.top1_agree.toFixed(1)+'%'),el('td',Math.abs(x.kld_mean).toFixed(3)));return tr}))}
 function store(){localStorage.setItem(KEY,JSON.stringify(votes));tally()}
 document.addEventListener('click',e=>{const d=e.target.dataset;if(d.play)play(+d.play);if(d.full&&pair)full(+d.full);if(d.shot){showing[+d.shot]++;shot(+d.shot)}
- if(d.vote&&pair&&!voted){voted=true;votes.push({run:run.id,task:pair[0].task,a:pair[0].id,b:pair[1].id,a_model:pair[0].model,b_model:pair[1].model,vote:d.vote,why:$$('#why input:checked').map(c=>c.value),at:new Date().toISOString()});store();reveal();$$('[data-vote]').forEach(b=>b.disabled=true);$('#msg').textContent='Vote saved. Names are below each build.'}});
+ if(d.vote&&pair&&!voted){voted=true;votes.push({run:run.id,task:pair[0].task,a:pair[0].id,b:pair[1].id,a_model:pair[0].model,b_model:pair[1].model,vote:d.vote,why:$$('#why input:checked').map(c=>c.value),at:new Date().toISOString()});store();reveal();$$('[data-vote]').forEach(b=>b.disabled=true);$('#msg').textContent={a:'You kept A.',b:'You kept B.',tie:'About the same.',bad:'Both fail.'}[d.vote]+' Names are below each build.'}});
 $('#next').onclick=deal;$('#task').onchange=deal;$('#run').onchange=()=>open_($('#run').value);
 $('#clear').onclick=()=>{if(confirm('Clear your votes for this run?')){votes=votes.filter(v=>v.run!==run.id);store()}};
 $('#save').onclick=()=>{const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify(votes,null,1)],{type:'application/json'}));a.href=u;a.download='qualms-votes.json';a.click();URL.revokeObjectURL(u)};

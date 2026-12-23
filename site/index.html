@@ -9,7 +9,7 @@
 <style>
 main{max-width:1320px;margin:0 auto;padding:1.25rem clamp(1rem,4vw,3rem) 4rem}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem}nav{display:flex;gap:1.25rem}
-h1{font-size:clamp(2.6rem,7.6vw,6.5rem);margin:clamp(2rem,5vw,4rem) 0 .9rem -.03em}
+h1{font-size:clamp(2.6rem,6.5vw,5.5rem);margin:clamp(1.75rem,3.5vw,3rem) 0 .9rem -.03em}
 .ask{font-size:1.25rem;max-width:44rem;margin:0 0 1.75rem}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.6rem,2vw,1.5rem)}
 .pick{display:block;width:100%;padding:0;border-width:3px;border-radius:.75rem;overflow:hidden;text-align:left;background:var(--c)}
@@ -17,7 +17,7 @@ h1{font-size:clamp(2.6rem,7.6vw,6.5rem);margin:clamp(2rem,5vw,4rem) 0 .9rem -.03
 .pick:hover:enabled{background:var(--c);color:var(--ink);transform:translateY(-4px)}.pick:disabled{opacity:1}
 .pick img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--ink)}
 .pick span{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .75rem;padding:.6rem 1rem .7rem;border-top:3px solid var(--ink);min-height:4.2rem}
-.pick b{font:2rem/1.1 var(--display)}
+.pick b{font:2rem/1.1 var(--display)}.pick i{font-style:normal;font-size:1.125rem}
 .after{min-height:3rem;margin:1rem 0 0;font-size:1.125rem}
 .rest{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem clamp(2rem,6vw,6rem);margin-top:clamp(3rem,7vw,6rem)}
 h2{font-size:2rem;margin-bottom:1rem}.rest p{max-width:34rem;margin:0 0 .9rem}
@@ -32,8 +32,8 @@ ul{list-style:none;margin:0;padding:0}li{padding:.8rem 0;border-top:2px solid va
 <header><a class="brand" href="./"><svg class="mark" viewBox="0 0 120 92" aria-hidden="true"><circle class="line qa" cx="28" cy="32" r="22"/><circle class="line qb" cx="92" cy="32" r="22"/><path class="line" d="M50 10v76M70 10v76"/><path class="lid" d="M18 32h20M82 32h20"/><circle class="pupil" cx="32" cy="32" r="8"/><circle class="pupil" cx="88" cy="32" r="8"/></svg>qualms</a>
 <nav><a href="compare/">Compare</a><a href="https://github.com/carteakey/qualms">Code</a></nav></header>
 <h1>Which one would you keep?</h1>
-<p class="ask" id="ask">Two AI models get the same prompt. You see what each one built, but not who built it.</p>
-<div class="pair" id="pair" hidden><button class="pick"><img alt="Build A"><span><b>A</b><i></i></span></button><button class="pick"><img alt="Build B"><span><b>B</b><i></i></span></button></div>
+<p class="ask" id="ask">The same prompt, built twice by AI. You see both builds, but not which model made them.</p>
+<div class="pair" id="pair" hidden><button class="pick"><img alt="Build A"><span><b>A</b><i>Keep this one</i></span></button><button class="pick"><img alt="Build B"><span><b>B</b><i>Keep this one</i></span></button></div>
 <p class="after" id="after" role="status"><a href="compare/">Judge pairs of builds, stories and code</a></p>
 <div class="rest">
 <section><h2>Why look, not count</h2>
@@ -55,7 +55,7 @@ const SHOW=['voxel_castle','cyberpunk_train'],any=a=>a[Math.floor(Math.random()*
  for(const r of index){const run=await get(r.id),by={};for(const s of run.samples)if(SHOW.includes(s.task)&&s.shots.length)((by[s.task]??={})[s.model]??=[]).push(s);
   const ok=Object.values(by).filter(m=>Object.keys(m).length>1);if(!ok.length)continue;
   const m=any(ok),k=Object.keys(m).sort(()=>Math.random()-.5).slice(0,2),two=k.map(x=>any(m[x])),picks=[...document.querySelectorAll('.pick')];
-  $('#ask').textContent=`Two AI models got the same prompt, “${tasks[two[0].task].title}”. This is what each one built. Pick one to see who made it.`;
+  $('#ask').textContent=`“${tasks[two[0].task].title}”: the same prompt, built twice by AI. Pick one to see what made each.`;
   picks.forEach((p,i)=>{p.querySelector('img').src=two[i].shots.at(-1);p.onclick=()=>{document.body.classList.add('open');picks.forEach((q,j)=>{q.disabled=true;q.querySelector('i').textContent=run.models[two[j].model].name});
    const a=document.createElement('a');a.href=`compare/?run=${encodeURIComponent(r.id)}`;a.textContent='Judge more pairs';$('#after').replaceChildren(`You kept ${'AB'[i]}. This one was a warm-up and isn’t saved. `,a)}});
   $('#pair').hidden=false;break}
