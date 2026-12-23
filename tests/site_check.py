@@ -4,9 +4,13 @@ import functools
 import http.server
 import sys
 import threading
+from urllib.parse import parse_qs, urlparse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from playwright.sync_api import expect, sync_playwright
+
+from qualms.votes import clean, decode
 
 handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[1])
 handler.log_message = lambda *_: None
@@ -57,6 +61,13 @@ with sync_playwright() as pw:
             page.screenshot(path=shots / f"{name}-{slug}-all.png", full_page=True)
             cut = page.evaluate("[...document.querySelectorAll('.bar button:not([hidden])')].filter(b => b.getBoundingClientRect().right > b.closest('.side').getBoundingClientRect().right).length")
             assert not cut, f"{name} {slug}: {cut} buttons run off the edge"
+        page.evaluate("window.open = url => { window.sent = url }")
+        page.locator("details:has(#send) summary").click()
+        page.locator("#send").click()
+        page.wait_for_function("window.sent")
+        body = parse_qs(urlparse(page.evaluate("window.sent")).query)["body"][0]
+        mine = page.evaluate("JSON.parse(localStorage.getItem('qualms-votes-v1'))")
+        assert decode(body) == mine and len(clean(mine, Path("site"))) == len(mine)
         wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         assert wide <= 0, f"{name}: page is {wide}px too wide"
     browser.close()

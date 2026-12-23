@@ -9,15 +9,15 @@
  },
  "units": [
   {
-   "id": "t4-builds",
+   "id": "l4-builds",
    "gpus": [
-    "T4"
+    "L4"
    ],
    "max_cu": 4,
    "settings": {
-    "slots": 2,
-    "gen_min": 80,
-    "deadline_min": 165
+    "slots": 4,
+    "gen_min": 36,
+    "deadline_min": 75
    },
    "tiers": [
     {

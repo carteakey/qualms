@@ -1,0 +1,39 @@
+name: Save votes
+
+# The Compare page's "Send votes" button opens an issue titled "Votes". Only the owner's are accepted. The issue text is
+# read from the event file and never put into a command.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: votes
+
+jobs:
+  save:
+    if: github.event.issue.title == 'Votes' && github.event.issue.author_association == 'OWNER'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          pip install --quiet --break-system-packages pyyaml requests
+          python3 -m qualms.votes "$GITHUB_EVENT_PATH" > result.txt || echo "The votes could not be read. They are still in your browser." > result.txt
+          git add site/votes 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "votes: save issue #$ISSUE"
+            git push -q origin HEAD:main
+            gh workflow run deploy-pages.yml --ref main   # a push made with this token doesn't start other workflows
+          fi
+          gh issue comment "$ISSUE" --body-file result.txt
+          grep -q "^Saved" result.txt && gh issue close "$ISSUE"
