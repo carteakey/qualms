@@ -20,7 +20,7 @@
  "deadline_min": 80,
  "account": "pro",
  "budget_cu": 20,
- "spent_before": 3.7,
+ "spent_before": 4.2,
  "packages": {
   "T4": "results/llama-build-75-80/out/llama-bin.tgz",
   "L4": "results/llama-build/out/llama-bin.tgz",

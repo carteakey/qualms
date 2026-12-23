@@ -23,8 +23,8 @@ Newest first. CU is Colab compute units. Costs are estimates (hourly rate x time
 | Same build, packages fixed | CPU, high RAM | Pass: 33 min at 0.26 CU/h, 119 MB package | 0.14 |
 | `smoke` campaign, Qwen3-0.6B | T4 | Pass on the second attempt. The first lost its connection and was retried by itself | 0.03 |
 | `muse-pilot` campaign: Muse GSQ-IQ3_XXS, four builds | T4 | Castle and train finished; Mario and lighthouse hit the 110 min limit and started over. 7.2 t/s per build, two at a time. One dropped connection, recovered | 2.47 |
-| Same job, the two unfinished builds | T4 | Started 01:13. Lighthouse finished: 30,049 tokens at 7.3 t/s. Mario still running at 02:38 | |
-| Speed test, 8 server settings (`jobs/tune.py`) | T4 | Queued behind that job, cap 0.7 CU | |
+| Same job, the two unfinished builds | T4 | Started 01:13. Lighthouse finished: 30,049 tokens at 7.3 t/s. Mario finished: 36,440 tokens at 7.4 t/s | 1.88 |
+| Speed test, 8 server settings (`jobs/tune.py`) | T4 | Pass, see the table below | about 0.5 |
 
 Local renderer test (no Colab): a Blender cube and a Three.js cube both rendered correctly. A script that tried to reach the
 internet and the home folder could do neither, and a page's request to a local network address was blocked.
@@ -32,12 +32,35 @@ internet and the home folder could do neither, and a page's request to a local n
 Smoke scores, to show the scoring works and not as a result: Qwen3-0.6B Q4_K_M against BF16 gave KLD 0.053 and 88.9% top-1
 agreement. BF16 against itself gave 0 and 100%.
 
+Muse IQ3_XXS builds, one sample each, so impressions only:
+
+| Build | Result |
+|---|---|
+| Voxel castle | Works. Towers, moat, drawbridge, birds, night mode |
+| Detailed Mario | Works. The headless check lost a life within seconds; not played by hand yet |
+| Cyberpunk train | Runs without errors. No train in the screenshots checked, and the panel overlaps other text |
+| Blender lighthouse | Failed: the script uses `ShaderNodeColorRamp`, which Blender does not have (`ShaderNodeValToRGB` is the real name) |
+
+T4 speed test, Muse IQ3_XXS, f16 KV, 400 tokens per answer, one run per setting:
+
+| Setting | Total t/s | Peak VRAM |
+|---|---:|---:|
+| 1 answer | 8.2 | 10.8 GB |
+| 1 answer, DFlash 2 drafter, 4 tokens | 11.1 | 12.3 GB |
+| 2 answers | 16.7 | 11.5 GB |
+| 2 answers, sampling on the GPU | 16.3 | 11.5 GB |
+| 2 answers, 2 CPU threads | 16.5 | 11.5 GB |
+| 2 answers, drafter, 3 tokens | 13.8 | 13.0 GB |
+| **4 answers** | **22.1** | 11.5 GB |
+
+More answers at once beats the drafter, which got 32 to 38% of its tokens accepted. The campaign uses 4 answers and no drafter.
+
 **Decisions**
 
 - llama.cpp for every tier, one pinned commit. `e5d71b5` supports all four models, so chonk.cpp is not needed.
-- Originals run once per model as the yardstick. Later rounds are quants only, on the 4070 where they fit.
+- Originals run once per model as the yardstick. Later rounds are quants only.
 - G4 against L4 for small quants is decided by measured tokens per CU, not by bandwidth on paper.
-- Colab is the main place to run; local runs are for trying things out. Work goes through `campaign.py`: small jobs, any GPU
+- Colab only (2026-12-23). The 4070 is a fallback, because too many models already share it. Work goes through `campaign.py`: small jobs, any GPU
   that fits, nothing run twice, one CU budget.
 - Muse no longer runs on the T4: about 14 t/s in total and 40,000 tokens per CU is too slow for builds that think for 20,000 tokens
   or more. The T4 stays for smoke tests and smaller models.
@@ -48,9 +71,8 @@ agreement. BF16 against itself gave 0 and 100%.
 
 **Next**
 
-1. Speed test on the T4, then the fastest settings go into the `muse-pilot` campaign.
-2. Campaign until 14:30 on 2026-12-23: L4, G4 or A100 for builds and the full-size run, a T4 for the 22 short tasks (cap 2 CU).
-3. Render the four IQ3_XXS builds and publish them on the Compare page.
+1. Campaign until 14:30 on 2026-12-23: L4, G4 or A100 for builds and the full-size run, a T4 for the 22 short tasks (cap 2 CU).
+2. Publish on the Compare page once a second Muse version is there to compare with.
 
 **Lessons**
 
