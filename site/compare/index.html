@@ -11,7 +11,7 @@ header{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:end;margin-bottom
 label{font-size:.9rem;display:grid;gap:.2rem}select{max-width:min(24rem,88vw)}
 h1{font-size:clamp(1.5rem,3vw,2.4rem);min-height:1.2em;margin:1.25rem 0 1rem}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.many .pair{grid-template-columns:repeat(auto-fill,minmax(min(27rem,100%),1fr))}
-.many .view{height:19rem}.many .side{--c:var(--sheet)}.many .side.ranked{--c:var(--ink)}.many .side.ranked :is(.bar b,.info){color:var(--sheet)}.many .info:empty{display:none}
+.many .view{height:19rem}.many .side{--c:var(--sheet)}.many .side.ranked{--c:var(--ink)}.many .side.ranked :is(.bar b,.info){color:var(--sheet)}.many .info:empty{display:none}.many .ranked [data-rank]{opacity:1}
 .modes{display:flex}.modes button:first-child{border-radius:.5rem 0 0 .5rem}.modes button:last-child{border-radius:0 .5rem .5rem 0;border-left:0}.modes [aria-pressed=true]{background:var(--ink);color:var(--sheet)}
 [hidden]{display:none!important}
 .side{border:3px solid var(--ink);border-radius:.75rem;overflow:hidden;background:var(--c);min-width:0}
@@ -33,7 +33,7 @@ h1{font-size:clamp(1.5rem,3vw,2.4rem);min-height:1.2em;margin:1.25rem 0 1rem}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.45rem .6rem .45rem 0;border-bottom:2px solid var(--ink)}
 #prompt{margin:-.25rem 0 1rem}#prompt pre{margin:.6rem 0 0;padding:1rem 1.25rem;max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--sheet);border:3px solid var(--ink);border-radius:.75rem}#prompt p{margin:.6rem 0 0}
 details{margin-top:1.5rem}summary{cursor:pointer;font-weight:700;font-size:1.15rem}.scroll{overflow-x:auto}
-@media(max-width:800px){.bar{flex-wrap:nowrap;gap:.35rem}.bar button{padding:.35rem .5rem;font-size:.95rem;white-space:nowrap}.pair{gap:.75rem;grid-template-columns:1fr}.view{height:46vh}.info{min-height:0}.cast{grid-template-columns:1fr 1fr}.cast [data-vote=b]{order:-1}.cast [data-vote=a]{order:-2}}
+@media(max-width:800px){.bar{flex-wrap:nowrap;gap:.35rem}.many .bar{flex-wrap:wrap}.bar button{padding:.35rem .5rem;font-size:.95rem;white-space:nowrap}.pair{gap:.75rem;grid-template-columns:1fr}.view{height:46vh}.info{min-height:0}.cast{grid-template-columns:1fr 1fr}.cast [data-vote=b]{order:-1}.cast [data-vote=a]{order:-2}}
 </style>
 </head>
 <body><main>

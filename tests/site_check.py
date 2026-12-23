@@ -55,6 +55,8 @@ with sync_playwright() as pw:
             expect(page.locator(".info strong")).to_have_count(sides)
             assert page.evaluate("JSON.parse(localStorage.getItem('qualms-votes-v1')).length") > before
             page.screenshot(path=shots / f"{name}-{slug}-all.png", full_page=True)
+            cut = page.evaluate("[...document.querySelectorAll('.bar button:not([hidden])')].filter(b => b.getBoundingClientRect().right > b.closest('.side').getBoundingClientRect().right).length")
+            assert not cut, f"{name} {slug}: {cut} buttons run off the edge"
         wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         assert wide <= 0, f"{name}: page is {wide}px too wide"
     browser.close()
