@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare · qualms</title>
+<style>
+:root{color-scheme:dark;--bg:#14130f;--panel:#1d1c17;--line:#38362d;--fg:#f1ecdf;--dim:#a39d8c;--a:#ffb454;--b:#6cc7c1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:1.25rem}
+header{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:end;margin-bottom:1rem}
+h1{font-size:1.5rem;margin:0;margin-right:auto}h1 a{color:var(--dim);text-decoration:none;font-weight:400}
+label{font-size:.8rem;color:var(--dim);display:grid;gap:.2rem}
+select,button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.45rem .8rem}
+button{cursor:pointer}button:hover:enabled{border-color:var(--fg)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:800px){.pair{grid-template-columns:1fr}}
+.side{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;background:var(--panel);min-width:0}
+.side.a{--c:var(--a)}.side.b{--c:var(--b)}
+.bar{display:flex;gap:.6rem;align-items:center;padding:.5rem .75rem}.bar b{color:var(--c);font-size:1.15rem;margin-right:auto}
+.view{height:min(66vh,620px);background:#000;overflow:auto;position:relative}
+.view iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+.view img{width:100%;height:100%;object-fit:contain;display:block}
+.prose{padding:1.25rem 1.5rem;white-space:pre-wrap;background:var(--panel);height:100%;overflow:auto;font-family:Georgia,serif;font-size:1.05rem}
+.empty{display:grid;place-items:center;height:100%;color:var(--dim)}
+.info{padding:.6rem .75rem;min-height:4.6rem;font-size:.9rem;color:var(--dim)}.info strong{color:var(--fg);font-size:1rem}
+.vote{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center;margin:1rem 0}
+.why label{display:inline-flex;align-items:center;gap:.35rem;font-size:.9rem;color:var(--fg)}
+#msg{text-align:center;color:var(--dim);min-height:1.5rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500;font-size:.85rem}
+details{margin-top:1.5rem}summary{cursor:pointer}.scroll{overflow-x:auto}
+</style>
+</head>
+<body><main>
+<header><h1><a href="../">qualms /</a> Compare</h1>
+<label>Run<select id="run"></select></label><label>Task<select id="task"></select></label><button id="next">New pair</button></header>
+<p id="msg" role="status">Loading…</p>
+<div class="pair">
+<section class="side a" aria-label="Sample A"><div class="bar"><b>A</b><button data-shot="0">Screenshot</button><button data-play="0">Run it</button></div><div class="view"></div><div class="info"></div></section>
+<section class="side b" aria-label="Sample B"><div class="bar"><b>B</b><button data-shot="1">Screenshot</button><button data-play="1">Run it</button></div><div class="view"></div><div class="info"></div></section>
+</div>
+<div class="vote why" id="why"><span>What decided it?</span></div>
+<div class="vote"><button data-vote="a">A is better</button><button data-vote="tie">About the same</button><button data-vote="bad">Both fail</button><button data-vote="b">B is better</button></div>
+<details><summary>My votes</summary><p>Votes stay in this browser. Win rate counts a tie as half and leaves out "both fail".</p>
+<div class="scroll"><table><thead><tr><th>Version</th><th>Win rate</th><th>Votes</th><th>Won on</th></tr></thead><tbody id="tally"></tbody></table></div>
+<p><button id="save">Download votes</button> <button id="clear">Clear votes for this run</button></p></details>
+<details id="fid"><summary>How close each version stays to the original</summary><p>Same text, next-word predictions compared with the first version listed. This measures drift from the original, not how good a build is.</p>
+<div class="scroll"><table><thead><tr><th>Version</th><th>Same top word</th><th>KL divergence (lower is closer)</th></tr></thead><tbody></tbody></table></div></details>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],views=$$('.view'),infos=$$('.info');
+const WHY=['Works','Looks','Feel','Detail','Ideas','Writing'],KEY='qualms-votes-v1';
+let run,pair,voted,showing=[0,0],votes=JSON.parse(localStorage.getItem(KEY)||'[]');
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+for(const w of WHY){const l=el('label'),c=el('input');c.type='checkbox';c.value=w;l.append(c,w);$('#why').append(l)}
+const tasks={game_spec:'Platformer from a spec',game_open:'Open Mario',mario_detailed:'Detailed Mario',voxel_castle:'Voxel castle',cyberpunk_train:'Cyberpunk train',blender_lighthouse:'Blender lighthouse'};
+const taskName=t=>tasks[t]||t.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+// Generated pages run without access to this site. They get an in-memory localStorage so saving a high score does not crash them.
+const SHIM="<script>(()=>{for(const k of['localStorage','sessionStorage']){const m=new Map;Object.defineProperty(window,k,{value:{getItem:x=>m.has(''+x)?m.get(''+x):null,setItem:(x,v)=>{m.set(''+x,''+v)},removeItem:x=>{m.delete(''+x)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})}})()<\/script>";
+async function play(i){const s=pair[i],r=await fetch('../'+s.output);if(!r.ok||s!==pair[i])return;const h=await r.text(),f=el('iframe');if(s!==pair[i])return;
+ f.sandbox='allow-scripts allow-pointer-lock';f.title='Sample '+'AB'[i];const at=h.match(/<head[^>]*>/i);f.srcdoc=at?h.replace(at[0],()=>at[0]+SHIM):h.replace(/^\s*(<!doctype[^>]*>)?/i,m=>m+SHIM);
+ views[i].replaceChildren(f);f.onload=()=>f.focus()}
+function shot(i){const s=pair[i],v=views[i];if(s.kind==='text'){const p=el('div',s.text||'(empty reply)');p.className='prose';v.replaceChildren(p);return}
+ if(!s.shots.length){const p=el('div',s.output?'No screenshot. Use “Run it”.':'Nothing to show: no usable output.');p.className='empty';v.replaceChildren(p);return}
+ const m=el('img');m.src='../'+s.shots[showing[i]%s.shots.length];m.alt=`Sample ${'AB'[i]}, screenshot ${showing[i]%s.shots.length+1} of ${s.shots.length}`;v.replaceChildren(m)}
+function deal(){const t=$('#task').value,by={};for(const s of run.samples)if(!t||s.task===t)(by[s.task]??={},by[s.task][s.model]??=[]).push(s);
+ const ok=Object.values(by).filter(m=>Object.keys(m).length>1);if(!ok.length){$('#msg').textContent='This run has only one version for that task.';return}
+ const pick=a=>a[Math.floor(Math.random()*a.length)],m=pick(ok),k=Object.keys(m),x=k.splice(Math.floor(Math.random()*k.length),1)[0],y=pick(k);
+ pair=[pick(m[x]),pick(m[y])];voted=false;showing=[2,2];infos.forEach(n=>n.replaceChildren());$$('#why input').forEach(c=>c.checked=false);$$('[data-vote]').forEach(b=>b.disabled=false);
+ $('#msg').textContent=taskName(pair[0].task)+': which one would you keep?';
+ [0,1].forEach(i=>{shot(i);$(`[data-play="${i}"]`).hidden=!pair[i].output;$(`[data-shot="${i}"]`).hidden=pair[i].shots.length<1})}
+function reveal(){pair.forEach((s,i)=>{const m=run.models[s.model],n=[s.tokens&&s.tokens.toLocaleString()+' tokens',s.sec&&Math.round(s.sec)+' s',s.tps&&Math.round(s.tps)+' t/s',s.finish&&s.finish!=='stop'&&'ended: '+s.finish,...Object.entries(s.checks).filter(c=>!c[1]).map(c=>'failed check: '+c[0].replaceAll('_',' '))].filter(Boolean);
+ infos[i].replaceChildren(el('strong',m.name),el('div',m.stack),el('div',n.join(' · ')))})}
+function tally(){const t={};for(const id in run.models)t[id]={w:0,n:0,why:{}};
+ for(const v of votes)if(v.run===run.id&&v.vote!=='bad'&&t[v.a_model]&&t[v.b_model])for(const s of'ab'){const r=t[v[s+'_model']];r.n++;r.w+=v.vote==='tie'?.5:+(v.vote===s);if(v.vote===s)v.why.forEach(w=>r.why[w]=(r.why[w]||0)+1)}
+ $('#tally').replaceChildren(...Object.entries(t).sort((x,y)=>y[1].w/(y[1].n||1)-x[1].w/(x[1].n||1)).map(([id,r])=>{const tr=el('tr');tr.append(el('td',run.models[id].name),el('td',r.n?Math.round(100*r.w/r.n)+'%':'–'),el('td',r.n),el('td',Object.entries(r.why).sort((a,b)=>b[1]-a[1]).map(([w,c])=>`${w} ${c}`).join(', ')));return tr}))}
+function fidelity(){const f=run.fidelity.filter(x=>x.kld_mean!=null);$('#fid').hidden=!f.length;
+ $('#fid tbody').replaceChildren(...f.map(x=>{const tr=el('tr');tr.append(el('td',run.models[x.tier].name),el('td',x.top1_agree.toFixed(1)+'%'),el('td',Math.abs(x.kld_mean).toFixed(3)));return tr}))}
+function store(){localStorage.setItem(KEY,JSON.stringify(votes));tally()}
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.play)play(+d.play);if(d.shot){showing[+d.shot]++;shot(+d.shot)}
+ if(d.vote&&pair&&!voted){voted=true;votes.push({run:run.id,task:pair[0].task,a:pair[0].id,b:pair[1].id,a_model:pair[0].model,b_model:pair[1].model,vote:d.vote,why:$$('#why input:checked').map(c=>c.value),at:new Date().toISOString()});store();reveal();$$('[data-vote]').forEach(b=>b.disabled=true);$('#msg').textContent='Vote saved. The names are below each sample.'}});
+$('#next').onclick=deal;$('#task').onchange=deal;$('#run').onchange=()=>open_($('#run').value);
+$('#clear').onclick=()=>{if(confirm('Clear your votes for this run?')){votes=votes.filter(v=>v.run!==run.id);store()}};
+$('#save').onclick=()=>{const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify(votes,null,1)],{type:'application/json'}));a.href=u;a.download='qualms-votes.json';a.click();URL.revokeObjectURL(u)};
+async function open_(id){run=await(await fetch(`../data/${id}.json`)).json();const all=el('option','All tasks');all.value='';$('#task').replaceChildren(all,...[...new Set(run.samples.map(s=>s.task))].map(t=>{const o=el('option',taskName(t));o.value=t;return o}));tally();fidelity();deal()}
+fetch('../data/index.json').then(r=>r.json()).then(x=>{$('#run').replaceChildren(...x.map(r=>{const o=el('option',r.title);o.value=r.id;return o}));return open_(x[0].id)}).catch(e=>{$('#msg').textContent='Could not load the runs: '+e.message})
+</script></body></html>

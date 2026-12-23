@@ -4,6 +4,22 @@
 
 Works against any OpenAI-compatible API: a local [`l3ms`](https://github.com/carteakey/l3ms) / `llama-swap` router (`:8080`), `llama-server`, vLLM, Colab, or hosted APIs.
 
+## What qualms is for
+
+Leaderboards already cover how many tasks a model passes. qualms looks at what they tend to miss: whether the game is fun,
+the page looks designed, the prose sounds like a person, and the scene has ideas in it. Judgement comes first, with checks
+and standard benchmarks as support.
+
+Opinions are only useful if they are fair, so:
+
+- names stay hidden until after the vote, and each vote can say what decided it
+- every sample is shown, including the failures, with no best-of picks
+- prompt, settings, quant, engine and machine are published with each result
+- one person's taste is reported as that, with the number of votes beside it
+
+Ideas borrowed from others are listed in [CREDITS.md](CREDITS.md). The plan for merging the packages below into one framework
+is in [docs/REDESIGN.md](docs/REDESIGN.md).
+
 ## Benchmark Packages
 
 Each benchmark lives as a self-contained package under [`benchmarks/`](benchmarks/):
@@ -14,6 +30,8 @@ Each benchmark lives as a self-contained package under [`benchmarks/`](benchmark
 | [**CRTBench**](benchmarks/crtbench/README.md) | One-shot playable retro arcade & 3D game synthesis (platformers, raycasters, mazes, falling blocks) with blind-duel web gallery | [`index.html`](benchmarks/crtbench/index.html), [`games/`](benchmarks/crtbench/games/), [`scripts/validate.py`](benchmarks/crtbench/scripts/validate.py), [Live Arcade](https://carteakey.github.io/qualms/crtbench/) |
 | [**l3msbench**](benchmarks/l3msbench/README.md) | Repeatable quality checks for local router tiers (multi-turn Home Assistant / shell agent tasks, prose voice gates, spec and open-ended Super Mario Bros. games graded in a headless browser, 32k/128k needles) plus an engine-agnostic speed probe | [`l3msbench.py`](benchmarks/l3msbench/l3msbench.py), [`speed_probe.py`](benchmarks/l3msbench/speed_probe.py), [Live Blind Review &amp; Cards](https://carteakey.github.io/qualms/l3msbench/) |
 | [**VoxelBench**](benchmarks/voxelbench/README.md) | One-shot fully rendered 3D world synthesis (Three.js voxel medieval castle) with a curated reference implementation, scoring rubric, and headless smoke-test harness | [`prompts/`](benchmarks/voxelbench/prompts/), [`reference/`](benchmarks/voxelbench/reference/), [`scripts/smoke_test.sh`](benchmarks/voxelbench/scripts/smoke_test.sh) |
+| [**BlenderBench**](benchmarks/blenderbench/README.md) | One-shot Blender Python scripts that model, light and render a scene headless (no runs yet) | [`prompts/`](benchmarks/blenderbench/prompts/) |
+| [**quantbench**](benchmarks/quantbench/README.md) | Original weights vs local quants on one llama.cpp build: token-level KLD plus the build prompts above (in progress) | [`specs/`](benchmarks/quantbench/specs/), [`jobs/`](benchmarks/quantbench/jobs/) |
 
 List all installed packages and prompt sets:
 

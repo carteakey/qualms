@@ -1,0 +1,10 @@
+Write a complete Python script for Blender 5.2 that models and renders a detailed lighthouse on a rocky coastal cliff at dusk. It will be run once, headless, with `blender --background --python script.py`, with no internet access and no external files.
+
+Requirements:
+- Start by clearing the default scene. Build everything from code with bpy, bmesh, modifiers and procedural materials.
+- Model the lighthouse (tapered tower, gallery with railing, lantern room with glass, door, windows), a small keeper's cottage, the cliff, and the sea.
+- Light the scene for dusk, with the lantern visibly lit and casting a beam.
+- Place a camera that frames the whole scene.
+- Render one 1280x800 still with Cycles on the CPU at 64 samples to the path in the environment variable OUT_PNG, then save the scene to the path in OUT_BLEND.
+
+Reply with the full script in a single Python code block.
