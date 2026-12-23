@@ -41,7 +41,7 @@ Each benchmark lives as a self-contained package under [`benchmarks/`](benchmark
 | [**l3msbench**](benchmarks/l3msbench/README.md) | Repeatable quality checks for local router tiers (multi-turn Home Assistant / shell agent tasks, prose voice gates, spec and open-ended Super Mario Bros. games graded in a headless browser, 32k/128k needles) plus an engine-agnostic speed probe | [`l3msbench.py`](benchmarks/l3msbench/l3msbench.py), [`speed_probe.py`](benchmarks/l3msbench/speed_probe.py), [Live Blind Review &amp; Cards](https://carteakey.github.io/qualms/l3msbench/) |
 | [**VoxelBench**](benchmarks/voxelbench/README.md) | One-shot fully rendered 3D world synthesis (Three.js voxel medieval castle) with a curated reference implementation, scoring rubric, and headless smoke-test harness | [`tasks/`](tasks/), [`reference/`](benchmarks/voxelbench/reference/), [`scripts/smoke_test.sh`](benchmarks/voxelbench/scripts/smoke_test.sh) |
 | [**BlenderBench**](benchmarks/blenderbench/README.md) | One-shot Blender Python scripts that model, light and render a scene headless (no runs yet) | [`tasks/`](tasks/) |
-| [**quantbench**](benchmarks/quantbench/README.md) | Original weights vs local quants on one llama.cpp build: token-level KLD plus the build prompts above (in progress) | [`specs/`](benchmarks/quantbench/specs/), [`jobs/`](benchmarks/quantbench/jobs/) |
+| [**quantbench**](benchmarks/quantbench/README.md) | Original weights vs local quants on one llama.cpp build: token-level KLD plus the build prompts above (in progress) | [`campaigns/`](benchmarks/quantbench/campaigns/), [`jobs/`](benchmarks/quantbench/jobs/) |
 
 List all installed packages and prompt sets:
 

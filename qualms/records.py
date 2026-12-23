@@ -61,6 +61,7 @@ def from_l3msbench(raw: Path, published: Path, url: str, meta: Json) -> Json:
 def from_quantbench(out: Path, url: str, meta: Json) -> Json:
     """Convert a quantbench job's output folder, which holds a copy of the prompts it used."""
     spec, host = _load(out / "spec.json"), _load(out / "host.json")
+    hosts = _load(out / "hosts.json") if (out / "hosts.json").is_file() else {}  # a campaign's tiers ran on different GPUs
     lines = (out / "rows.jsonl").read_text(encoding="utf-8").splitlines()
     rows = [json.loads(line) for line in lines if line]
     tasks = catalog()
@@ -68,7 +69,9 @@ def from_quantbench(out: Path, url: str, meta: Json) -> Json:
     models = {
         t["label"]: {
             "name": f"{spec['model']} {t['label']}",
-            "stack": f"llama.cpp {host['llama_cpp'][:7]}, f16 KV, {host['gpu'].split(',')[0]}",
+            "stack": "llama.cpp {}, f16 KV, {}".format(
+                hosts.get(t["label"], host)["llama_cpp"][:7], hosts.get(t["label"], host)["gpu"].split(",")[0]
+            ),
             "repo": t["repo"],
             "revision": files.get(t["label"], {}).get("revision"),
             "gb": files.get(t["label"], {}).get("gb"),

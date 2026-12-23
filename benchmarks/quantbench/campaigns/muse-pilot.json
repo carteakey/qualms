@@ -1,0 +1,110 @@
+{
+ "model": "Muse-Glimmer-1.5-30B",
+ "corpus": "corpus.txt",
+ "ctx": 1024,
+ "chunks": 8,
+ "prompts": {
+  "voxel_castle": "build/voxel_castle.txt",
+  "cyberpunk_train": "build/cyberpunk_train.txt",
+  "mario_detailed": "build/mario_detailed.txt",
+  "blender_lighthouse": "build/blender_lighthouse.txt"
+ },
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "max_tokens": 45000
+ },
+ "slots": 4,
+ "slot_ctx": 49152,
+ "gen_min": 45,
+ "deadline_min": 80,
+ "account": "pro",
+ "budget_cu": 20,
+ "spent_before": 3.7,
+ "packages": {
+  "T4": "results/llama-build-75-80/out/llama-bin.tgz",
+  "L4": "results/llama-build/out/llama-bin.tgz",
+  "G4": "results/llama-build/out/llama-bin.tgz",
+  "A100": "results/llama-build-75-80/out/llama-bin.tgz"
+ },
+ "gpu_settings": {
+  "T4": {
+   "slots": 2,
+   "gen_ub": 512,
+   "gen_min": 110,
+   "deadline_min": 125
+  }
+ },
+ "units": [
+  {
+   "id": "original",
+   "gpus": [
+    "G4",
+    "A100"
+   ],
+   "max_cu": 11,
+   "score": true,
+   "tiers": [
+    {
+     "label": "BF16",
+     "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+     "file": "^Muse-Glimmer-1\\.5-30B-BF16\\.gguf$",
+     "n": 1
+    },
+    {
+     "label": "UD-Q4_K_XL",
+     "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+     "file": "^Muse-Glimmer-1\\.5-30B-UD-Q4_K_XL\\.gguf$"
+    },
+    {
+     "label": "GSQ-IQ3_XXS",
+     "repo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+     "file": "^Muse.*-IQ3_XXS\\.gguf$"
+    },
+    {
+     "label": "GSQ-IQ2_S",
+     "repo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+     "file": "^Muse.*-IQ2_S\\.gguf$"
+    }
+   ],
+   "settings": {
+    "min_vram_gib": 60
+   }
+  },
+  {
+   "id": "iq3-builds",
+   "gpus": [
+    "T4",
+    "L4"
+   ],
+   "max_cu": 3,
+   "tiers": [
+    {
+     "label": "GSQ-IQ3_XXS",
+     "repo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+     "file": "^Muse.*-IQ3_XXS\\.gguf$",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "q4-builds",
+   "gpus": [
+    "L4",
+    "G4"
+   ],
+   "max_cu": 3,
+   "tiers": [
+    {
+     "label": "UD-Q4_K_XL",
+     "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+     "file": "^Muse-Glimmer-1\\.5-30B-UD-Q4_K_XL\\.gguf$",
+     "n": 1
+    }
+   ]
+  }
+ ],
+ "high_mem": [
+  "A100"
+ ]
+}

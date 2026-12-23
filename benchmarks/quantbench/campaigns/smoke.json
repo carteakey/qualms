@@ -1,0 +1,51 @@
+{
+ "model": "Qwen3-0.6B (pipeline smoke)",
+ "corpus": "corpus.txt",
+ "ctx": 1024,
+ "chunks": 2,
+ "prompts": {
+  "voxel_castle": "build/voxel_castle.txt",
+  "blender_lighthouse": "build/blender_lighthouse.txt"
+ },
+ "sampling": {
+  "temperature": 0.7,
+  "max_tokens": 1500
+ },
+ "slots": 2,
+ "slot_ctx": 8192,
+ "gen_min": 3,
+ "deadline_min": 8,
+ "account": "pro",
+ "budget_cu": 1,
+ "packages": {
+  "T4": "results/llama-build-75-80/out/llama-bin.tgz",
+  "L4": "results/llama-build/out/llama-bin.tgz",
+  "G4": "results/llama-build/out/llama-bin.tgz",
+  "A100": "results/llama-build-75-80/out/llama-bin.tgz"
+ },
+ "units": [
+  {
+   "id": "smoke",
+   "gpus": [
+    "T4",
+    "L4"
+   ],
+   "max_cu": 0.5,
+   "score": true,
+   "tiers": [
+    {
+     "label": "BF16",
+     "repo": "unsloth/Qwen3-0.6B-GGUF",
+     "file": "^Qwen3-0\\.6B-BF16\\.gguf$",
+     "n": 1
+    },
+    {
+     "label": "Q4_K_M",
+     "repo": "unsloth/Qwen3-0.6B-GGUF",
+     "file": "^Qwen3-0\\.6B-Q4_K_M\\.gguf$",
+     "n": 1
+    }
+   ]
+  }
+ ]
+}

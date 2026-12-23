@@ -9,7 +9,8 @@ produced, so a stopped job still returns finished work. No tier starts after `de
 
 spec: {"model", "corpus", "ctx", "chunks", "extra_args": [], "deadline_min", "sampling": {},
        "slot_ctx", "slots", "gen_min", "prompts": {"name": "file"},
-       "tiers": [{"label", "repo", "file" (regex on the full repo path), "n": samples per prompt}]}
+       "score": false to skip the token-level score, "gen_ub": server micro-batch (default 2048), "min_vram_gib",
+       "tiers": [{"label", "repo", "file" (regex on the full repo path), "todo": [[prompt name, sample number], ...]}]}
 """
 import concurrent.futures as cf, json, os, pathlib, re, shutil, subprocess, sys, threading, time, urllib.request
 
@@ -91,7 +92,7 @@ def ask(t, name, prompt, i, stop_at):
 def generate(t, m):
     n = S["slots"]; t1 = time.time()
     srv = subprocess.Popen([str(BIN / "llama-server"), "-m", m, "-c", str(S["slot_ctx"] * n), "-np", str(n), "-ngl", "99", "-fa", "on", "--jinja", "--no-warmup",
-                            "-ctk", "f16", "-ctv", "f16", "-b", "2048", "-ub", "2048",
+                            "-ctk", "f16", "-ctv", "f16", "-b", "2048", "-ub", str(S.get("gen_ub", 2048)),
                             "--host", "127.0.0.1", "--port", PORT, *EXTRA], stdout=open(OUT / f"server-{t['label']}.log", "w"), stderr=subprocess.STDOUT)
     stop, box = threading.Event(), [0]; threading.Thread(target=vram_peak, args=(stop, box), daemon=True).start()
     try:
@@ -102,7 +103,7 @@ def generate(t, m):
                 if time.time() - t1 > 600: raise RuntimeError("server not ready after 10 minutes")
                 time.sleep(2)
         load = round(time.time() - t1); stop_at = min(time.time() + S["gen_min"] * 60, T0 + (S["deadline_min"] + 10) * 60)
-        jobs = [(k, pathlib.Path(f).read_text(), i) for i in range(t["n"]) for k, f in S["prompts"].items()]
+        jobs = [(k, pathlib.Path(S["prompts"][k]).read_text(), i) for k, i in t["todo"]]
         with cf.ThreadPoolExecutor(n) as ex: list(ex.map(lambda j: ask(t, *j, stop_at), jobs))
     finally:
         srv.terminate()
@@ -119,17 +120,20 @@ host = {"gpu": sh("nvidia-smi --query-gpu=name,memory.total,driver_version,compu
 (OUT / "host.json").write_text(json.dumps(host, indent=1)); (OUT / "spec.json").write_text(json.dumps(S, indent=1)); say(host)
 (OUT / "prompts").mkdir(exist_ok=True)
 for k, f in S["prompts"].items(): shutil.copy(f, OUT / "prompts" / f"{k}.txt")     # results carry the exact prompts
+vram = int(host["gpu"].split(",")[1].split()[0]) / 1024          # an A100 comes with 40 or 80 GB
+if vram < S.get("min_vram_gib", 0): say(f"needs {S['min_vram_gib']} GiB of VRAM, this GPU has {vram:.0f}"); sys.exit(1)
 bad = 0; pool = cf.ThreadPoolExecutor(1); early = {}   # fetches the next tier while the GPU is busy
 for i, t in enumerate(S["tiers"]):
     if (time.time() - T0) / 60 > S["deadline_min"]: say("deadline: skipping", t["label"]); bad = 1; continue
     try:
         m = early.pop(i).result() if i in early else fetch(t)
         if i + 1 < len(S["tiers"]): early[i + 1] = pool.submit(fetch, S["tiers"][i + 1])
-        if i == 0: score(t, m, f"{t['label']}-ref", ref=True)
-        score(t, m, t["label"])            # tier 0 against itself = noise floor
-        if t.get("n"): generate(t, m)
+        if S.get("score", True):
+            if i == 0: score(t, m, f"{t['label']}-ref", ref=True)
+            score(t, m, t["label"])        # tier 0 against itself = noise floor
+        if t.get("todo"): generate(t, m)
     except Exception as e:
         bad = 1; row(tier=t["label"], stage="error", error=repr(e)[-1500:])
-        if i == 0: break                   # without the reference the other tiers mean nothing
+        if i == 0 and S.get("score", True): break                   # without the reference the other tiers mean nothing
     shutil.rmtree(f"/content/w/{t['label']}", ignore_errors=True)
 sys.stdout.flush(); os._exit(bad)          # do not wait for a download nobody needs
