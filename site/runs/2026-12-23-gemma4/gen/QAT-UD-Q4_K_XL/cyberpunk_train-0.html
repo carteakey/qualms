@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Express - 3D Dystopia</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #ui-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff;
+            pointer-events: none;
+        }
+        h1 { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 4px; }
+        p { margin: 5px 0; font-size: 0.8rem; opacity: 0.8; }
+        .controls-hint {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: rgba(0, 255, 255, 0.5);
+            font-size: 0.7rem;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-container">
+        <h1>Neon Drift: Sector 7</h1>
+        <p>Status: System Online</p>
+        <p>Atmosphere: Acid Rain Detected</p>
+    </div>
+
+    <div class="controls-hint">
+        LEFT CLICK: ROTATE | RIGHT CLICK: PAN | SCROLL: ZOOM | USE PANEL TO ADJUST WEATHER
+    </div>
+
+    <!-- Load Three.js and dependencies from CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
+
+        // --- Configuration & State ---
+        const settings = {
+            rainIntensity: 1.0,
+            fogDensity: 0.015,
+            bloomStrength: 1.5,
+            bloomThreshold: 0.2,
+            trainSpeed: 0.8,
+            cityColor: 0x050510,
+            neonColor: 0x00ffff
+        };
+
+        let scene, camera, renderer, composer, controls, rainSystem, train, cityGroup;
+        const buildings = [];
+
+        // --- Initialization ---
+        function init() {
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(settings.cityColor);
+            scene.fog = new THREE.FogExp2(settings.cityColor, settings.fogDensity);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(15, 10, 30);
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.toneMapping = THREE.ReinhardToneMapping;
+            document.body.appendChild(renderer.domElement);
+
+            // Post Processing (Bloom is essential for Cyberpunk)
+            const renderPass = new RenderPass(scene, camera);
+            const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), settings.bloomStrength, 0.4, 0.85);
+            bloomPass.threshold = settings.bloomThreshold;
+            bloomPass.strength = settings.bloomStrength;
+            bloomPass.radius = 1.0;
+            
+            composer = new EffectComposer(renderer);
+            composer.addPass(renderPass);
+            composer.addPass(bloomPass);
+
+            // Controls
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.maxDistance = 100;
+            controls.minDistance = 10;
+
+            createLights();
+            createCity();
+            createTrain();
+            createRain();
+            createGUI();
+
+            window.addEventListener('resize', onWindowResize);
+            animate();
+        }
+
+        function createLights() {
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+            scene.add(ambientLight);
+
+            const mainLight = new THREE.DirectionalLight(0xff00ff, 0.5);
+            mainLight.position.set(10, 20, 10);
+            scene.add(mainLight);
+        }
+
+        function createCity() {
+            cityGroup = new THREE.Group();
+            scene.add(cityGroup);
+
+            const geometry = new THREE.CylinderGeometry(2, 4, 40, 6); // Tapered buildings (not boxes!)
+            
+            for (let i = 0; i < 150; i++) {
+                const h = 20 + Math.random() * 60;
+                const color = new THREE.Color().setHSL(Math.random() * 0.1 + 0.5, 0.8, 0.5); // Blueish/Cyan palette
+                
+                // Scale the geometry to make building height variable
+                const mesh = new THREE.Mesh(
+                    geometry,
+                    new THREE.MeshPhongMaterial({
+                        color: 0x111111,
+                        emissive: color,
+                        emissiveIntensity: 0.2,
+                        flatShading: true
+                    })
+                );
+
+                // Random positioning along a long corridor
+                mesh.position.x = (Math.random() - 0.5) * 150;
+                mesh.position.z = (Math.random() - 0.5) * 300;
+                mesh.position.y = h / 2;
+                
+                // Randomize width
+                mesh.scale.set(1, h / 40, 1); 
+                
+                // Add "Windows" using emissive texture trick
+                // For a single file, we'll just use small glowing dots (spheres) on the sides
+                const windowCount = 15;
+                for(let j=0; j<windowCount; j++) {
+                    const winGeo = new THREE.SphereGeometry(0.1, 4, 4);
+                    const winMat = new THREE.MeshBasicMaterial({ color: color });
+                    const win = new THREE.Mesh(winGeo, winMat);
+                    
+                    // Distribute windows vertically
+                    win.position.set(
+                        (Math.random() - 0.5) * 4, 
+                        Math.random() * h, 
+                        (Math.random() - 0.5) * 4
+                    );
+                    mesh.add(win);
+                }
+
+                cityGroup.add(mesh);
+                buildings.push(mesh);
+            }
+
+            // Ground / Track
+            const trackGeo = new THREE.PlaneGeometry(10, 1000);
+            const trackMat = new THREE.MeshPhongMaterial({ color: 0x050505, specular: 0x00ffff });
+            const track = new THREE.Mesh(trackGeo, trackMat);
+            track.rotation.x = -Math.PI / 2;
+            track.position.y = 0.1;
+            scene.add(track);
+        }
+
+        function createTrain() {
+            train = new THREE.Group();
+
+            // Main Body - Tapered Cylinder for futuristic look
+            const bodyGeo = new THREE.CylinderGeometry(1.2, 1.5, 8, 8);
+            const bodyMat = new THREE.MeshPhongMaterial({ color: 0x222222 });
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            body.rotation.x = Math.PI / 2;
+            train.add(body);
+
+            // Glowing Engine Ring
+            const ringGeo = new THREE.TorusGeometry(1.3, 0.05, 16, 100);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.position.z = 3.5;
+            ring.rotation.x = Math.PI / 2;
+            train.add(ring);
+
+            // Front Lights
+            const headlightGeo = new THREE.SphereGeometry(0.3, 16, 16);
+            const headlightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const headlight = new THREE.Mesh(headlightGeo, headlightMat);
+            headlight.position.set(0, 0.5, 4);
+            train.add(headlight);
+
+            // Neon Stripes
+            const stripeGeo = new THREE.CylinderGeometry(1.25, 1.25, 0.1, 8);
+            const stripeMat = new THREE.MeshBasicMaterial({ color: 0xff00ff });
+            const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+            stripe.rotation.x = Math.PI / 2;
+            stripe.position.y = -0.5;
+            train.add(stripe);
+
+            train.position.y = 1.5;
+            scene.add(train);
+        }
+
+        function createRain() {
+            const count = 5000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+
+            for (let i = 0; i < count; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 100;
+                positions[i * 3 + 1] = Math.random() * 50;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const material = new THREE.PointsMaterial({
+                color: 0xaaaaaa,
+                size: 0.1,
+                transparent: true,
+                opacity: 0.5
+            });
+
+            rainSystem = new THREE.Points(geometry, material);
+            scene.add(rainSystem);
+        }
+
+        function createGUI() {
+            const gui = new GUI();
+            const rainFolder = gui.addFolder('Weather');
+            rainFolder.add(settings, 'rainIntensity', 0, 5).onChange(v => {
+                rainSystem.material.opacity = v * 0.5;
+                rainSystem.scale.set(v, v, v);
+            });
+            
+            const sceneFolder = gui.addFolder('Environment');
+            sceneFolder.add(settings, 'fogDensity', 0.001, 0.05).onChange(v => {
+                scene.fog.density = v;
+            });
+            sceneFolder.addColor({color: '#051020'}, 'color').onChange(val => {
+                scene.background.set(val);
+                scene.fog.color.set(val);
+            });
+
+            const renderFolder = gui.addFolder('Visuals');
+            renderFolder.add(settings, 'bloomStrength', 0, 3).onChange(v => {
+                composer.passes[1].strength = v;
+            });
+
+            const trainFolder = gui.addFolder('Train');
+            trainFolder.add(settings, 'trainSpeed', 0, 2);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = Date.now() * 0.001;
+
+            // Move Train (Looping effect)
+            train.position.z += settings.trainSpeed * 0.1;
+            if (train.position.z > 100) train.position.z = -100;
+
+            // Animate Rain
+            const positions = rainSystem.geometry.attributes.position.array;
+            for (let i = 1; i < positions.length; i += 3) {
+                positions[i] -= 0.5 * settings.rainIntensity;
+                if (positions[i] < 0) {
+                    positions[i] = 50;
+                }
+            }
+            rainSystem.geometry.attributes.position.needsUpdate = true;
+
+            // Subtle camera movement
+            camera.position.y += Math.sin(time * 0.5) * 0.005;
+            camera.lookAt(train.position.x, train.position.y, train.position.z - 5);
+
+            controls.update();
+            composer.render();
+        }
+
+        init();
+    </script>
+</body>
+</html>

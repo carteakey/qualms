@@ -136,7 +136,19 @@ builds are kept in results/ and not published.
 
 Inkling's first job failed twice before any answer: 5 slots need 7.5 GiB of f16 KV cache (1.5 GiB each) on top of the model. Now 2 slots.
 
+Evening of 2026-12-23, four builds per version (castle, train, `game_spec`, lighthouse):
+
+- **Gemma 4** (L4, 4 slots, 9 min, 0.54 CU): 8 of 8 answers finished in 4,000 to 7,300 tokens, about 32 t/s each. Q4 (QAT): train and platformer
+  load, castle is an empty sky (`color.clone is not a function`). IQ3_XXS: castle (mostly lost in fog), train and platformer load. Both lighthouses fail.
+- **Qwen4** (L4, 4 slots, 41 min, 2.07 CU): 6 of 8 finished. Castles and trains work in both. IQ2_S's platformer has a syntax error. IQ3_XXS's
+  works but drew a Mario lookalike, so the task is not published for Qwen4. Both lighthouses used all 45,000 tokens on thinking.
+- **Inkling** (T4, 2 slots, 161 min, 3.55 CU, 3.76 with the failed starts): 0 of 8 finished. With effort `xhigh`, six hit 45,000 tokens, five of them
+  still thinking, and two hit our time limit. No sign of looping. Not published: it measures our settings, not the quants.
+
 **Lessons**
+
+- `xhigh` thinking needs far more than 45,000 tokens on Inkling. Try one build at a lower effort before a full job.
+- `game_spec` asks for pipes, coin blocks and stomping, and models answer with Mario. An original theme needs a new task that names one.
 
 - Before a new model's first job, add up the model file, the KV cache for all slots and about 0.4 GiB, and compare with 14.8 GiB on a T4.
   By that sum, Qwen4 IQ3_XXS (14.5 GiB) and Gemma 4 Q4 (13.3 GiB) don't fit on a T4.
