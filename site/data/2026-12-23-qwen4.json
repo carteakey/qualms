@@ -1,0 +1,166 @@
+{
+ "schema": 1,
+ "machine": "Colab NVIDIA L4",
+ "id": "2026-12-23-qwen4",
+ "title": "Qwen4 35B-A3B: IQ3_XXS vs IQ2_S",
+ "date": "2026-12-23",
+ "models": {
+  "GSQ-IQ3_XXS": {
+   "name": "Qwen4-35B-A3B GSQ-IQ3_XXS",
+   "stack": "llama.cpp e5d71b5, f16 KV, NVIDIA L4",
+   "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "revision": "5b8788d17dd22efd7ba0b78c05ac2d02ce35a121",
+   "gb": 15.54
+  },
+  "GSQ-IQ2_S": {
+   "name": "Qwen4-35B-A3B GSQ-IQ2_S",
+   "stack": "llama.cpp e5d71b5, f16 KV, NVIDIA L4",
+   "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "revision": "5b8788d17dd22efd7ba0b78c05ac2d02ce35a121",
+   "gb": 13.39
+  }
+ },
+ "samples": [
+  {
+   "id": "GSQ-IQ3_XXS/voxel_castle-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "voxel_castle",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "38b0949dd031",
+   "kind": "web",
+   "output": "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/voxel_castle-0.html",
+   "shots": [
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/voxel_castle-0-0.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/voxel_castle-0-1.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/voxel_castle-0-2.png"
+   ],
+   "text": null,
+   "tokens": 9187,
+   "sec": 362.7,
+   "tps": 25.7,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/cyberpunk_train-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "cyberpunk_train",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "ce9994c51c58",
+   "kind": "web",
+   "output": "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/cyberpunk_train-0.html",
+   "shots": [
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/cyberpunk_train-0-0.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/cyberpunk_train-0-1.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ3_XXS/cyberpunk_train-0-2.png"
+   ],
+   "text": null,
+   "tokens": 12112,
+   "sec": 450.5,
+   "tps": 27.2,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ3_XXS/blender_lighthouse-0",
+   "model": "GSQ-IQ3_XXS",
+   "task": "blender_lighthouse",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "dd24de8869c2",
+   "kind": "image",
+   "output": null,
+   "shots": [],
+   "text": null,
+   "tokens": 45000,
+   "sec": 1070.8,
+   "tps": 42.2,
+   "finish": "length",
+   "error": null,
+   "checks": {
+    "closed": false
+   }
+  },
+  {
+   "id": "GSQ-IQ2_S/cyberpunk_train-0",
+   "model": "GSQ-IQ2_S",
+   "task": "cyberpunk_train",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "ce9994c51c58",
+   "kind": "web",
+   "output": "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/cyberpunk_train-0.html",
+   "shots": [
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/cyberpunk_train-0-0.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/cyberpunk_train-0-1.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/cyberpunk_train-0-2.png"
+   ],
+   "text": null,
+   "tokens": 10972,
+   "sec": 357.7,
+   "tps": 30.8,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ2_S/voxel_castle-0",
+   "model": "GSQ-IQ2_S",
+   "task": "voxel_castle",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "38b0949dd031",
+   "kind": "web",
+   "output": "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/voxel_castle-0.html",
+   "shots": [
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/voxel_castle-0-0.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/voxel_castle-0-1.png",
+    "runs/2026-12-23-qwen4/gen/GSQ-IQ2_S/voxel_castle-0-2.png"
+   ],
+   "text": null,
+   "tokens": 20053,
+   "sec": 755.4,
+   "tps": 26.6,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "GSQ-IQ2_S/blender_lighthouse-0",
+   "model": "GSQ-IQ2_S",
+   "task": "blender_lighthouse",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "dd24de8869c2",
+   "kind": "image",
+   "output": null,
+   "shots": [],
+   "text": null,
+   "tokens": 45000,
+   "sec": 1180.6,
+   "tps": 38.1,
+   "finish": "length",
+   "error": null,
+   "checks": {
+    "closed": false
+   }
+  }
+ ],
+ "fidelity": []
+}

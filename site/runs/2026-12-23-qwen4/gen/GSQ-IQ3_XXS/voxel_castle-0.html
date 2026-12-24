@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Voxel Medieval Castle</title>
+<style>
+  body { margin: 0; overflow: hidden; }
+  #info {
+    position: absolute; top: 12px; left: 12px; color: #fff;
+    font-family: monospace; font-size: 13px; opacity: .75;
+    text-shadow: 0 1px 2px #000; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="info">Voxel Castle — drag to orbit, scroll to zoom, right-drag to pan</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   1. RENDERER / SCENE / CAMERA
+============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b5e0);
+scene.fog = new THREE.Fog(0x87b5e0, 70, 190);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 500);
+camera.position.set(55, 40, 65);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 8, 0);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.maxDistance = 160;
+
+/* ============================================================
+   2. LIGHTING
+============================================================ */
+scene.add(new THREE.HemisphereLight(0xbdd7ff, 0x5a4a32, 0.55));
+
+const sun = new THREE.DirectionalLight(0xfff2d6, 1.4);
+sun.position.set(60, 80, 30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const s = 70;
+Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, far: 250 });
+scene.add(sun);
+
+/* ============================================================
+   3. VOXEL WORLD — collect voxels, render as one InstancedMesh
+============================================================ */
+const voxels = new Map(); // "x,y,z" -> color
+
+function shade(hex, f) {
+  const c = new THREE.Color(hex).multiplyScalar(f);
+  return c.getHex();
+}
+function jit(hex, amt = 0.08) { // slight per-voxel color noise = texture
+  return shade(hex, 1 - amt + Math.random() * amt * 2);
+}
+
+function setV(x, y, z, color) { voxels.set(`${x|0},${y|0},${z|0}`, color); }
+
+function box(x0, y0, z0, x1, y1, z1, color, noisy = true) {
+  for (let x = x0; x <= x1; x++)
+    for (let y = y0; y <= y1; y++)
+      for (let z = z0; z <= z1; z++)
+        setV(x, y, z, noisy ? jit(color) : color);
+}
+
+function buildInstanced(material) {
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  const mesh = new THREE.InstancedMesh(geo, material, voxels.size);
+  const m = new THREE.Matrix4(), col = new THREE.Color();
+  let i = 0;
+  for (const [key, hex] of voxels) {
+    const [x, y, z] = key.split(',').map(Number);
+    m.setPosition(x, y, z);
+    mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, col.set(hex));
+    i++;
+  }
+  mesh.castShadow = mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+/* ============================================================
+   4. PALETTE
+============================================================ */
+const P = {
+  stone:   0x8f8a80, stoneDark: 0x6b665e, stoneLight: 0xa8a29a,
+  roof:    0x7a3b2e, roofBlue:  0x3b4e6e,
+  wood:    0x6e4a2a, woodDark:  0x4a3018,
+  grass:   0x4e7d3a, dirt:      0x6b5133, path:   0x9c8557,
+  water:   0x2e6f9e, gold:      0xd4a017, red:    0x9e2b25,
+  slate:   0x4a4f5a, dark:      0x1d1a17,
+};
+
+/* ============================================================
+   5. TERRAIN + MOAT
+============================================================ */
+const T = 45;
+const inMoat = (x, z) => {
+  const d = Math.max(Math.abs(x), Math.abs(z));
+  return d >= 23 && d <= 26;
+};
+
+for (let x = -T; x <= T; x++) {
+  for (let z = -T; z <= T; z++) {
+    if (inMoat(x, z)) {
+      setV(x, -1, z, jit(P.dirt));        // moat floor
+    } else {
+      const onPath = Math.abs(x) <= 2 && z >= 21 && z <= T;
+      setV(x, 0, z, jit(onPath ? P.path : P.grass));
+    }
+  }
+}
+// Moat water — thin transparent slabs (4 rings segments)
+const waterMat = new THREE.MeshPhongMaterial({
+  color: P.water, transparent: true, opacity: 0.75, shininess: 90
+});
+function waterSlab(x0, z0, x1, z1) {
+  const g = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 1, 0.6, z1 - z0 + 1), waterMat);
+  g.position.set((x0 + x1) / 2, -0.35, (z0 + z1) / 2);
+  scene.add(g);
+}
+waterSlab(-26, -26, 26, -23); waterSlab(-26, 23, 26, 26);
+waterSlab(-26, -23, -23, 22); waterSlab(23, -23, 26, 22);
+
+/* ============================================================
+   6. CURTAIN WALLS with crenellations
+============================================================ */
+const H = 20, WALL_H = 10;
+
+function crenelLine(x0, z0, x1, z1, y) { // merlons every other voxel
+  const dx = Math.sign(x1 - x0), dz = Math.sign(z1 - z0);
+  const len = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
+  for (let i = 0; i <= len; i++) {
+    if (i % 2 === 0) setV(x0 + dx * i, y, z0 + dz * i, jit(P.stoneLight));
+  }
+}
+
+for (let x = -H; x <= H; x++) {
+  for (let z of [H - 1, H, -H + 1, -H]) {
+    box(x, 0, z, x, WALL_H - 1, z, P.stone);
+  }
+  box(x, WALL_H, H - 1, x, WALL_H, H, P.stoneLight);   // walkway parapet base
+}
+for (let z = -H + 1; z <= H - 1; z++) {
+  for (let x of [H - 1, H, -H + 1, -H]) {
+    box(x, 0, z, x, WALL_H - 1, z, P.stone);
+  }
+  box(H - 1, WALL_H, z, H, WALL_H, z, P.stoneLight);
+  box(-H, WALL_H, z, -H + 1, WALL_H, z, P.stoneLight);
+}
+crenelLine(-H, H, H, H, WALL_H + 1);
+crenelLine(-H, -H, H, -H, WALL_H + 1);
+crenelLine(H, -H, H, H, WALL_H + 1);
+crenelLine(-H, -H, -H, H, WALL_H + 1);
+
+/* ============================================================
+   7. GATEHOUSE (south side, z = +H)
+============================================================ */
+// Arch opening carved through wall
+for (let x = -3; x <= 3; x++)
+  for (let y = 0; y <= 6; y++)
+    for (let z of [H - 1, H, H + 1]) {
+      const archTop = y >= 5 && Math.abs(x) >= 2;
+      if (!archTop) voxels.delete(`${x},${y},${z}`);
+    }
+// Gatehouse towers flanking the gate
+for (const gx of [-7, 7]) {
+  for (let x = gx - 2; x <= gx + 2; x++)
+    for (let z of [H - 2, H - 1, H, H + 1, H + 2])
+      box(x, 0, z, x, 13, z, P.stone);
+  box(gx - 2, 14, H - 2, gx + 2, 14, H + 2, P.stoneLight);
+  for (let x = gx - 2; x <= gx + 2; x += 2)
+    for (let z of [H - 2, H + 2]) setV(x, 15, z, jit(P.stoneLight));
+  // Banner hanging on outer face
+  for (let y = 4; y <= 11; y++) setV(gx, y, H + 3, jit(y % 3 === 0 ? P.gold : P.red, 0.03));
+  setV(gx, 3, H + 3, jit(P.red, 0.03)); setV(gx, 2, H + 3, jit(P.red, 0.03));
+}
+// Portcullis (dark iron grid, raised slightly)
+for (let x = -2; x <= 2; x++)
+  for (let y = 1; y <= 6; y++)
+    if (x % 2 === 0 || y === 6) setV(x, y, H, jit(P.dark, 0.02));
+
+// Drawbridge planks
+box(-2, 0, H + 3, 2, 0, H + 8, P.wood);
+for (const bx of [-2, 2]) box(bx, 0, H + 3, bx, 2, H + 3, P.woodDark);
+
+/* ============================================================
+   8. CORNER TOWERS
+============================================================ */
+function tower(cx, cz, radius, height, roofColor) {
+  for (let x = cx - radius; x <= cx + radius; x++) {
+    for (let z = cz - radius; z <= cz + radius; z++) {
+      const d = Math.hypot(x - cx, z - cz);
+      if (d <= radius + 0.3) {
+        box(x, 0, z, x, height - 1, z, P.stone);
+        // arrow-slit windows
+        if (y0check(z) || y0check(x)) {} // (placeholder removed below)
+      }
+    }
+  }
+  // arrow slits
+  for (const yy of [5, 9]) {
+    setV(cx, yy, cz + radius, P.dark);
+    setV(cx, yy, cz - radius, P.dark);
+    setV(cx + radius, yy, cz, P.dark);
+    setV(cx - radius, yy, cz, P.dark);
+  }
+  // crenellated top
+  for (let x = cx - radius; x <= cx + radius; x++)
+    for (let z = cz - radius; z <= cz + radius; z++) {
+      const d = Math.hypot(x - cx, z - cz);
+      if (d <= radius + 0.3) {
+        setV(x, height, z, jit(P.stoneLight));
+        if ((x + z) % 2 === 0 && d > radius - 1.2) setV(x, height + 1, z, jit(P.stoneLight));
+      }
+    }
+  // conical roof
+  let r = radius;
+  for (let y = height + 1; r > 0; y++) {
+    for (let x = cx - r; x <= cx + r; x++)
+      for (let z = cz - r; z <= cz + r; z++)
+        if (Math.hypot(x - cx, z - cz) <= r + 0.2) setV(x, y, z, jit(roofColor, 0.1));
+    r -= 0.7;
+  }
+}
+function y0check() { return false; }
+tower(-H, -H, 4, 14, P.roofBlue);
+tower( H, -H, 4, 14, P.roofBlue);
+tower(-H,  H, 4, 12, P.roof);
+tower( H,  H, 4, 12, P.roof);
+
+/* ============================================================
+   9. GREAT KEEP + central spire
+============================================================ */
+for (let x = -6; x <= 6; x++)
+  for (let z = -12; z <= -1; z++)
+    for (let y = 0; y <= 17; y++) {
+      const edge = x === -6 || x === 6 || z === -12 || z === -1;
+      if (edge) setV(x, y, z, jit(y % 5 === 0 ? P.stoneDark : P.stone));
+    }
+// crenellations
+for (let x = -6; x <= 6; x++)
+  for (let z = -12; z <= -1; z++) {
+    const edge = x === -6 || x === 6 || z === -12 || z === -1;
+    if (edge) {
+      setV(x, 18, z, jit(P.stoneLight));
+      if ((x + z) % 2 === 0) setV(x, 19, z, jit(P.stoneLight));
+    }
+  }
+// windows
+for (const [wx, wz, wy] of [[0,-1,6],[3,-1,6],[-3,-1,6],[0,-12,8],[6,-6,8],[-6,-6,8],[6,-7,13],[-6,-7,13]])
+  setV(wx, wy, wz, P.dark);
+// door
+box(-1, 0, -1, 1, 3, -1, P.woodDark);
+setV(0, 4, -1, P.gold);
+
+// central spire tower
+for (let x = -2; x <= 2; x++)
+  for (let z = -9; z <= -5; z++)
+    for (let y = 18; y <= 30; y++) {
+      const edge = x === -2 || x === 2 || z === -9 || z === -5;
+      if (edge) setV(x, y, z, jit(P.stone));
+    }
+let r = 4;
+for (let y = 31; r > 0; y++) {
+  for (let x = -r; x <= r; x++)
+    for (let z = -7 - r; z <= -7 + r; z++)
+      if (Math.hypot(x, z + 7) <= r + 0.3) setV(x, y, z, jit(P.roofBlue, 0.12));
+  r -= 0.5;
+}
+// flag pole + banner
+box(0, 31, -7, 0, 35, -7, P.woodDark, false);
+box(1, 34, -7, 3, 32, -7, P.gold, false);
+box(1, 33, -7, 3, 33, -7, P.red, false);
+
+/* ============================================================
+   10. COURtyard buildings, well, trees, barrels
+============================================================ */
+function house(cx, cz, w, d, hgt, roofColor) {
+  for (let x = cx - w; x <= cx + w; x++)
+    for (let z = cz - d; z <= cz + d; z++)
+      for (let y = 1; y <= hgt; y++) {
+        const edge = x === cx - w || x === cx + w || z === cz - d || z === cz + d;
+        if (edge) setV(x, y, z, jit(y === 1 ? P.stoneDark : 0xd8cbb0));
+      }
+  box(cx - w, 0, cz - d, cx + w, 0, cz + d, P.stoneDark);
+  // gabled roof
+  let rw = w + 1, ry = hgt + 1;
+  while (rw >= 0) {
+    for (let z = cz - d - 1; z <= cz + d + 1; z++) {
+      setV(cx - rw, ry, z, jit(roofColor)); setV(cx + rw, ry, z, jit(roofColor));
+      if (rw === w) for (let x = cx - rw; x <= cx + rw; x++) setV(x, ry, z, jit(roofColor));
+    }
+    rw--; ry++;
+  }
+  // door + window
+  setV(cx, 1, cz + d, P.woodDark); setV(cx, 2, cz + d, P.woodDark);
+  setV(cx - 1, 2, cz + d, P.dark); setV(cx + 1, 2, cz + d, P.dark);
+}
+house(-13, 8, 3, 2, 4, P.roof);
+house( 13, 8, 3, 2, 4, P.roof);
+house(-13, -2, 2, 3, 5, P.slate);
+house( 13, -3, 2, 3, 4, P.roof);
+house( 0, 12, 2, 2, 3, P.roof);
+
+// Well
+for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
+  if (Math.abs(x) === 1 || Math.abs(z) === 1) setV(8 - x, 1, 5 - z, jit(P.stoneDark));
+}
+box(7, 1, 5, 9, 1, 5, P.water, false);
+box(7, 2, 5, 7, 5, 5, P.woodDark, false); box(9, 2, 5, 9, 5, 5, P.woodDark, false);
+box(6, 6, 4, 10, 6, 6, P.roof); box(7, 7, 5, 9, 7, 5, P.roof);
+
+// Trees
+function tree(x, z, h) {
+  box(x, 1, z, x, h, z, P.woodDark, false);
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 0; dy <= 3; dy++) {
+    const d = Math.hypot(dx, dz, dy - 1.5);
+    if (d < 2.4 - dy * 0.25) setV(x + dx, h + dy, z + dz, jit(0x2f5d2a, 0.12));
+  }
+}
+tree(-35, 30, 3); tree(-30, 36, 4); tree(33, 28, 3); tree(38, 35, 4);
+tree(-38, -32, 4); tree(30, -36, 3); tree(-33, -10, 3); tree(36, -8, 4);
+tree(-40, 12, 3); tree(40, 5, 3);
+
+// Barrels & crates near walls
+box(-9, 1, 17, -8, 2, 18, jit(P.wood)); box(9, 1, 16, 10, 1, 17, jit(P.woodDark));
+
+/* ============================================================
+   11. TORCHES (emissive flames + flickering point lights)
+============================================================ */
+const flames = [];
+function torch(x, y, z, withLight = true) {
+  setV(x, y, z, P.woodDark);
+  const f = new THREE.Mesh(
+    new THREE.BoxGeometry(0.5, 0.7, 0.5),
+    new THREE.MeshBasicMaterial({ color: 0xffa030 })
+  );
+  f.position.set(x, y + 1, z);
+  scene.add(f);
+  flames.push(f);
+  if (withLight) {
+    const l = new THREE.PointLight(0xff8c30, 12, 16, 2);
+    l.position.set(x, y + 1.4, z);
+    scene.add(l);
+    flames.push(l);
+  }
+}
+torch(-3, 4, H + 1); torch(3, 4, H + 1);          // gate
+torch(-14, 12, H); torch(14, 12, H);              // wall walk
+torch(-14, 12, -H); torch(14, 12, -H);
+torch(-2, 6, -1); torch(2, 6, -1);                // keep door
+
+/* ============================================================
+   12. CLOUDS
+============================================================ */
+const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+const clouds = [];
+for (let i = 0; i < 8; i++) {
+  const g = new THREE.Group();
+  for (let j = 0; j < 6; j++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(6 + Math.random() * 8, 2, 4 + Math.random() * 5), cloudMat);
+    b.position.set((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 8);
+    g.add(b);
+  }
+  g.position.set((Math.random() - 0.5) * 180, 42 + Math.random() * 10, (Math.random() - 0.5) * 180);
+  scene.add(g);
+  clouds.push(g);
+}
+
+/* ============================================================
+   13. BUILD MESH, ANIMATE
+============================================================ */
+buildInstanced(new THREE.MeshLambertMaterial());
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // torch flicker
+  flames.forEach((o, i) => {
+    if (o.isLight) o.intensity = 10 + Math.sin(t * 9 + i * 2.7) * 2 + Math.random() * 1.5;
+    else {
+      const s = 0.9 + Math.sin(t * 11 + i) * 0.15;
+      o.scale.set(s, 1 + Math.sin(t * 13 + i) * 0.2, s);
+    }
+  });
+
+  // drifting clouds
+  clouds.forEach((c, i) => {
+    c.position.x += 0.008 * (i % 2 ? 1 : 0.6);
+    if (c.position.x > 110) c.position.x = -110;
+  });
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

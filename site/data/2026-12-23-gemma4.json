@@ -1,0 +1,218 @@
+{
+ "schema": 1,
+ "machine": "Colab NVIDIA L4",
+ "id": "2026-12-23-gemma4",
+ "title": "Gemma 4 26B: Q4 (QAT) vs IQ3_XXS",
+ "date": "2026-12-23",
+ "models": {
+  "QAT-UD-Q4_K_XL": {
+   "name": "Gemma-4-26B-A4B QAT-UD-Q4_K_XL",
+   "stack": "llama.cpp e5d71b5, f16 KV, NVIDIA L4",
+   "repo": "unsloth/gemma-4-26B-A4B-it-qat-GGUF",
+   "revision": "7b92b5b28818151e8669af2e45e88d6086f490dd",
+   "gb": 14.25
+  },
+  "UD-IQ3_XXS": {
+   "name": "Gemma-4-26B-A4B UD-IQ3_XXS",
+   "stack": "llama.cpp e5d71b5, f16 KV, NVIDIA L4",
+   "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+   "gb": 11.42
+  }
+ },
+ "samples": [
+  {
+   "id": "QAT-UD-Q4_K_XL/voxel_castle-0",
+   "model": "QAT-UD-Q4_K_XL",
+   "task": "voxel_castle",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "38b0949dd031",
+   "kind": "web",
+   "output": "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/voxel_castle-0.html",
+   "shots": [
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/voxel_castle-0-0.png",
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/voxel_castle-0-1.png",
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/voxel_castle-0-2.png"
+   ],
+   "text": null,
+   "tokens": 4437,
+   "sec": 139.5,
+   "tps": 32.0,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": false
+   }
+  },
+  {
+   "id": "QAT-UD-Q4_K_XL/cyberpunk_train-0",
+   "model": "QAT-UD-Q4_K_XL",
+   "task": "cyberpunk_train",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "ce9994c51c58",
+   "kind": "web",
+   "output": "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/cyberpunk_train-0.html",
+   "shots": [
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/cyberpunk_train-0-0.png",
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/cyberpunk_train-0-1.png",
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/cyberpunk_train-0-2.png"
+   ],
+   "text": null,
+   "tokens": 4809,
+   "sec": 150.7,
+   "tps": 32.1,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "QAT-UD-Q4_K_XL/blender_lighthouse-0",
+   "model": "QAT-UD-Q4_K_XL",
+   "task": "blender_lighthouse",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "dd24de8869c2",
+   "kind": "image",
+   "output": null,
+   "shots": [],
+   "text": null,
+   "tokens": 5052,
+   "sec": 156.4,
+   "tps": 32.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": false
+   }
+  },
+  {
+   "id": "QAT-UD-Q4_K_XL/game_spec-0",
+   "model": "QAT-UD-Q4_K_XL",
+   "task": "game_spec",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "29fb5ae4510d",
+   "kind": "web",
+   "output": "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/game_spec-0.html",
+   "shots": [
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/game_spec-0-0.png",
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/game_spec-0-1.png",
+    "runs/2026-12-23-gemma4/gen/QAT-UD-Q4_K_XL/game_spec-0-2.png"
+   ],
+   "text": null,
+   "tokens": 6041,
+   "sec": 171.4,
+   "tps": 35.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "UD-IQ3_XXS/voxel_castle-0",
+   "model": "UD-IQ3_XXS",
+   "task": "voxel_castle",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "38b0949dd031",
+   "kind": "web",
+   "output": "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/voxel_castle-0.html",
+   "shots": [
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/voxel_castle-0-0.png",
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/voxel_castle-0-1.png",
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/voxel_castle-0-2.png"
+   ],
+   "text": null,
+   "tokens": 3946,
+   "sec": 128.2,
+   "tps": 30.9,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "UD-IQ3_XXS/blender_lighthouse-0",
+   "model": "UD-IQ3_XXS",
+   "task": "blender_lighthouse",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "dd24de8869c2",
+   "kind": "image",
+   "output": null,
+   "shots": [],
+   "text": null,
+   "tokens": 4703,
+   "sec": 150.4,
+   "tps": 31.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": false
+   }
+  },
+  {
+   "id": "UD-IQ3_XXS/cyberpunk_train-0",
+   "model": "UD-IQ3_XXS",
+   "task": "cyberpunk_train",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "ce9994c51c58",
+   "kind": "web",
+   "output": "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/cyberpunk_train-0.html",
+   "shots": [
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/cyberpunk_train-0-0.png",
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/cyberpunk_train-0-1.png",
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/cyberpunk_train-0-2.png"
+   ],
+   "text": null,
+   "tokens": 5424,
+   "sec": 168.0,
+   "tps": 32.4,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  },
+  {
+   "id": "UD-IQ3_XXS/game_spec-0",
+   "model": "UD-IQ3_XXS",
+   "task": "game_spec",
+   "suite": "build",
+   "n": 0,
+   "prompt_sha": "29fb5ae4510d",
+   "kind": "web",
+   "output": "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/game_spec-0.html",
+   "shots": [
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/game_spec-0-0.png",
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/game_spec-0-1.png",
+    "runs/2026-12-23-gemma4/gen/UD-IQ3_XXS/game_spec-0-2.png"
+   ],
+   "text": null,
+   "tokens": 7285,
+   "sec": 200.1,
+   "tps": 36.5,
+   "finish": "stop",
+   "error": null,
+   "checks": {
+    "closed": true,
+    "renders": true
+   }
+  }
+ ],
+ "fidelity": []
+}

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Platformer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        canvas {
+            background: #5c94fc; /* Classic sky blue */
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            display: block;
+        }
+        #ui-layer {
+            position: absolute;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+            pointer-events: none;
+            width: 800px;
+            height: 480px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="ui-layer"></div>
+<canvas id="gameCanvas"></canvas>
+
+<script>
+/**
+ * CONFIGURATION & CONSTANTS
+ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const TILE_SIZE = 40;
+const GRAVITY = 0.6;
+const FRICTION = 0.8;
+const PLAYER_SPEED = 5;
+const JUMP_FORCE = -12;
+
+canvas.width = 800;
+canvas.height = 480;
+
+/**
+ * GAME STATE
+ */
+let gameState = 'START'; // START, PLAYING, GAMEOVER, WIN
+let score = 0;
+let coins = 0;
+let lives = 3;
+let cameraX = 0;
+let frameCount = 0;
+
+const keys = {};
+
+/**
+ * GAME OBJECTS
+ */
+let player = {
+    x: 100,
+    y: 300,
+    w: 34,
+    h: 38,
+    vx: 0,
+    vy: 0,
+    grounded: false,
+    jumping: false,
+    color: '#ff4444'
+};
+
+let level = [];
+let enemies = [];
+let coins_arr = [];
+let itemBlocks = [];
+let platforms = [];
+let goal = { x: 2400, y: 0, w: 40, h: 400 }; // End flag
+
+/**
+ * LEVEL GENERATION
+ * 0: Empty, 1: Ground, 2: Platform, 3: Pipe, 4: ItemBlock, 5: Goal
+ */
+function initLevel() {
+    level = [];
+    enemies = [];
+    coins_arr = [];
+    itemBlocks = [];
+    platforms = [];
+    score = 0;
+    coins = 0;
+    lives = 3;
+    player.x = 100;
+    player.y = 300;
+    player.vx = 0;
+    player.vy = 0;
+    cameraX = 0;
+
+    const levelWidth = 65; // Tiles wide
+
+    // Generate Ground and structures
+    for (let i = 0; i < levelWidth; i++) {
+        let x = i * TILE_SIZE;
+        
+        // Ground
+        if (i > 5 && i < 10) { // Gap
+        } else if (i > 15 && i < 18) { // Another gap
+        } else {
+            level.push({ x: x, y: canvas.height - TILE_SIZE, w: TILE_SIZE, h: TILE_SIZE, type: 'ground' });
+        }
+
+        // Random Platforms
+        if (i === 12) level.push({ x: x, y: canvas.height - 160, w: TILE_SIZE * 3, h: TILE_SIZE, type: 'platform' });
+        if (i === 18) level.push({ x: x, y: canvas.height - 200, w: TILE_SIZE * 2, h: TILE_SIZE, type: 'platform' });
+        if (i === 25) level.push({ x: x, y: canvas.height - 150, w: TILE_SIZE, h: TILE_SIZE, type: 'platform' });
+        if (i === 35) level.push({ x: x, y: canvas.height - 180, w: TILE_SIZE, h: TILE_SIZE, type: 'platform' });
+        if (i === 45) level.push({ x: x, y: canvas.height - 160, w: TILE_SIZE * 2, h: TILE_SIZE, type: 'platform' });
+
+        // Pipes
+        if (i === 22) {
+            level.push({ x: x, y: canvas.height - 120, w: TILE_SIZE, h: 80, type: 'pipe' });
+            level.push({ x: x + TILE_SIZE, y: canvas.height - 120, w: TILE_SIZE, h: 80, type: 'pipe' });
+        }
+        if (i === 38) {
+            level.push({ x: x, y: canvas.height - 140, w: TILE_SIZE, h: 100, type: 'pipe' });
+        }
+
+        // Item Blocks (Hit from below)
+        if (i === 13) itemBlocks.push({ x: x, y: canvas.height - 240, w: TILE_SIZE, h: TILE_SIZE, hasCoin: true });
+        if (i === 28) itemBlocks.push({ x: x, y: canvas.height - 240, w: TILE_SIZE, h: TILE_SIZE, hasCoin: true });
+        if (i === 32) itemBlocks.push({ x: x, y: canvas.height - 240, w: TILE_SIZE, h: TILE_SIZE, hasCoin: true });
+        if (i === 48) itemBlocks.push({ x: x, y: canvas.height - 240, w: TILE_SIZE, h: TILE_SIZE, hasCoin: true });
+
+        // Enemies
+        if (i === 15 || i === 25 || i === 35 || i === 45) {
+            enemies.push({ x: x, y: canvas.height - TILE_SIZE - 30, w: 30, h: 30, vx: -2, dead: false });
+        }
+    }
+
+    // Goal flag
+    goal.x = (levelWidth - 3) * TILE_SIZE;
+    goal.y = canvas.height - 200;
+    level.push({ x: goal.x, y: canvas.height - TILE_SIZE, w: TILE_SIZE, h: TILE_SIZE, type: 'ground' });
+}
+
+/**
+ * INPUT HANDLING
+ */
+window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (gameState !== 'PLAYING') {
+        if (e.code === 'Enter' || e.code === 'Space' || e.code === 'ArrowUp') {
+            if (gameState === 'START' || gameState === 'GAMEOVER' || gameState === 'WIN') {
+                initLevel();
+                gameState = 'PLAYING';
+            }
+        }
+    }
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+/**
+ * UTILS
+ */
+function rectIntersect(r1, r2) {
+    return r1.x < r2.x + r2.w && r1.x + r1.w > r2.x &&
+           r1.y < r2.y + r2.h && r1.y + r1.h > r2.y;
+}
+
+/**
+ * CORE LOGIC
+ */
+function update() {
+    if (gameState !== 'PLAYING') return;
+
+    // 1. Player Movement
+    if (keys['ArrowLeft']) player.vx = -PLAYER_SPEED;
+    else if (keys['ArrowRight']) player.vx = PLAYER_SPEED;
+    else player.vx *= FRICTION;
+
+    // Jump logic
+    if ((keys['Space'] || keys['ArrowUp']) && player.grounded) {
+        player.vy = JUMP_FORCE;
+        player.grounded = false;
+        player.jumping = true;
+    }
+    // Variable Jump Height (if key released early)
+    if (!(keys['Space'] || keys['ArrowUp']) && player.vy < 0) {
+        player.vy *= 0.7;
+    }
+
+    player.vy += GRAVITY;
+    player.x += player.vx;
+    player.y += player.vy;
+
+    // 2. Collision: Level/Ground/Platforms/Pipes
+    player.grounded = false;
+    for (let obj of level) {
+        if (rectIntersect(player, obj)) {
+            // Check collision side
+            let overlapX = Math.min(player.x + player.w, obj.x + obj.w) - Math.max(player.x, obj.x);
+            let overlapY = Math.min(player.y + player.h, obj.y + obj.h) - Math.max(player.y, obj.y);
+
+            if (overlapX > overlapY) {
+                // Vertical collision
+                if (player.vy > 0 && player.y < obj.y) { // Falling down
+                    player.y = obj.y - player.h;
+                    player.vy = 0;
+                    player.grounded = true;
+                    player.jumping = false;
+                } else if (player.vy < 0 && player.y > obj.y) { // Hitting head
+                    player.y = obj.y + obj.h;
+                    player.vy = 0;
+                }
+            } else {
+                // Horizontal collision
+                if (player.vx > 0) player.x = obj.x - player.w;
+                else if (player.vx < 0) player.x = obj.x + obj.w;
+            }
+        }
+    }
+
+    // 3. Collision: Item Blocks (Hit from below)
+    for (let block of itemBlocks) {
+        if (rectIntersect(player, block)) {
+            if (block.hasCoin && player.vy < 0) {
+                block.hasCoin = false;
+                coins++;
+                score += 100;
+                // Spawn coin visual (handled by coins_arr)
+                coins_arr.push({ x: block.x + 10, y: block.y + 10, w: 20, h: 20, vy: -4 });
+            } else if (player.vy > 0 && player.y < block.y) {
+                // Stomp on block
+                player.y = block.y - player.h;
+                player.vy = 0;
+            }
+        }
+    }
+
+    // 4. Collision: Enemies
+    for (let enemy of enemies) {
+        if (enemy.dead) continue;
+
+        // Move enemy
+        enemy.x += enemy.vx;
+        // Simple enemy wall bounce (check level)
+        let hitWall = false;
+        for(let obj of level) {
+            if(rectIntersect(enemy, obj)) hitWall = true;
+        }
+        if(hitWall) enemy.vx *= -1;
+
+        if (rectIntersect(player, enemy)) {
+            // If player is falling onto enemy
+            if (player.vy > 0 && player.y < enemy.y) {
+                enemy.dead = true;
+                player.vy = -8; // Bounce
+                score += 200;
+            } else {
+                // Hit enemy from side
+                playerHit();
+            }
+        }
+    }
+
+    // 5. Collision: Coins
+    for (let i = coins_arr.length - 1; i >= 0; i--) {
+        let c = coins_arr[i];
+        c.y += c.vy;
+        c.vy += 0.2;
+        if (rectIntersect(player, c)) {
+            coins_arr.splice(i, 1);
+            coins++;
+            score += 50;
+        } else if (c.y > canvas.height) {
+            coins_arr.splice(i, 1);
+        }
+    }
+
+    // 6. Goal Check
+    if (player.x + player.w > goal.x && player.x < goal.x + goal.w && player.y + player.h > goal.y) {
+        gameState = 'WIN';
+    }
+
+    // 7. Death Check (Gap)
+    if (player.y > canvas.height) {
+        playerHit();
+    }
+
+    // 8. Camera follows player
+    cameraX = player.x - canvas.width / 2;
+    if (cameraX < 0) cameraX = 0;
+}
+
+function playerHit() {
+    lives--;
+    if (lives <= 0) {
+        gameState = 'GAMEOVER';
+    } else {
+        // Reset player position slightly
+        player.x -= 100;
+        player.y = 100;
+        player.vx = 0;
+        player.vy = 0;
+    }
+}
+
+/**
+ * RENDERING
+ */
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(-cameraX, 0);
+
+    // Draw Background elements (clouds/hills) - simplified
+    ctx.fillStyle = '#4a7ed0';
+    ctx.fillRect(cameraX, 300, canvas.width, 200);
+
+    // Draw Level
+    for (let obj of level) {
+        if (obj.type === 'ground') ctx.fillStyle = '#8B4513';
+        else if (obj.type === 'platform') ctx.fillStyle = '#555';
+        else if (obj.type === 'pipe') ctx.fillStyle = '#2ecc71';
+        
+        ctx.fillRect(obj.x, obj.y, obj.w, obj.h);
+        ctx.strokeStyle = '#000';
+        ctx.strokeRect(obj.x, obj.y, obj.w, obj.h);
+    }
+
+    // Draw Item Blocks
+    for (let block of itemBlocks) {
+        ctx.fillStyle = block.hasCoin ? '#f1c40f' : '#7f8c8d';
+        ctx.fillRect(block.x, block.y, block.w, block.h);
+        ctx.strokeRect(block.x, block.y, block.w, block.h);
+        if(block.hasCoin) {
+            ctx.fillStyle = 'white';
+            ctx.fillText('?', block.x + 15, block.y + 25);
+        }
+    }
+
+    // Draw Goal Flag
+    ctx.fillStyle = 'white';
+    ctx.fillRect(goal.x, goal.y, 5, goal.h - (canvas.height - goal.y));
+    ctx.fillStyle = 'red';
+    ctx.fillRect(goal.x, goal.y, 30, 20);
+
+    // Draw Coins
+    ctx.fillStyle = '#f1c40f';
+    for (let c of coins_arr) {
+        ctx.beginPath();
+        ctx.arc(c.x + 10, c.y + 10, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    // Draw Enemies
+    for (let enemy of enemies) {
+        if (enemy.dead) continue;
+        ctx.fillStyle = '#8e44ad';
+        ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+        ctx.strokeStyle = 'black';
+        ctx.strokeRect(enemy.x, enemy.y, enemy.w, enemy.h);
+        // Eyes
+        ctx.fillStyle = 'white';
+        ctx.fillRect(enemy.x + 5, enemy.y + 5, 5, 5);
+        ctx.fillRect(enemy.x + 20, enemy.y + 5, 5, 5);
+    }
+
+    // Draw Player
+    ctx.fillStyle = player.color;
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    ctx.strokeStyle = 'black';
+    ctx.strokeRect(player.x, player.y, player.w, player.h);
+    // Eyes for player
+    ctx.fillStyle = 'white';
+    ctx.fillRect(player.x + (player.vx >= 0 ? 20 : 5), player.y + 5, 8, 8);
+
+    ctx.restore();
+
+    // HUD
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 24px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText(`SCORE: ${score}`, 20, 40);
+    ctx.fillText(`COINS: ${coins}`, 20, 70);
+    ctx.fillText(`LIVES: ${lives}`, canvas.width - 140, 40);
+
+    // Overlays
+    if (gameState === 'START') drawOverlay('RETRO PLATFORMER', 'Press ENTER or SPACE to Start');
+    if (gameState === 'GAMEOVER') drawOverlay('GAME OVER', `Score: ${score} | Press ENTER to Restart`);
+    if (gameState === 'WIN') drawOverlay('YOU WIN!', `Final Score: ${score} | Press ENTER to Play Again`);
+}
+
+function drawOverlay(title, subtitle) {
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 50px Arial';
+    ctx.fillText(title, canvas.width / 2, canvas.height / 2 - 20);
+    ctx.font = '24px Arial';
+    ctx.fillText(subtitle, canvas.width / 2, canvas.height / 2 + 30);
+}
+
+/**
+ * MAIN LOOP
+ */
+function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+// Start the game
+initLevel();
+loop();
+
+</script>
+</body>
+</html>
+

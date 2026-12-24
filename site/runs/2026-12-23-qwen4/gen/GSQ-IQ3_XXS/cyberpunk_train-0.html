@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEO-CITY // SECTOR 7 — Monorail</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#05070d; font-family:'Segoe UI', monospace; }
+  #scene { position:fixed; inset:0; }
+
+  /* scanlines + vignette overlay */
+  #overlay { position:fixed; inset:0; pointer-events:none; z-index:5;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.13) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,10,.55) 100%);
+    mix-blend-mode:multiply; }
+
+  #panel {
+    position:fixed; top:18px; left:18px; z-index:10; width:270px;
+    background:rgba(6,10,22,.72); backdrop-filter:blur(10px);
+    border:1px solid rgba(0,229,255,.35); border-radius:10px;
+    padding:16px 18px; color:#9fdcff;
+    box-shadow:0 0 24px rgba(0,229,255,.15), inset 0 0 30px rgba(0,229,255,.04);
+  }
+  #panel h1 { font-size:15px; letter-spacing:2px; color:#00e5ff;
+    text-shadow:0 0 8px #00e5ff; margin-bottom:2px; }
+  #panel .sub { font-size:10px; color:#ff2d6f; letter-spacing:3px; margin-bottom:12px;
+    text-shadow:0 0 6px #ff2d6f; }
+  .row { margin:10px 0; }
+  label { display:flex; justify-content:space-between; font-size:11px;
+    letter-spacing:1px; color:#7fb8d8; margin-bottom:4px; }
+  label span.val { color:#00e5ff; }
+  input[type=range] { width:100%; -webkit-appearance:none; height:4px; border-radius:2px;
+    background:linear-gradient(90deg,#00e5ff33,#ff2d6f33); outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px;
+    border-radius:50%; background:#00e5ff; box-shadow:0 0 8px #00e5ff; cursor:pointer; }
+  .btns { display:flex; gap:8px; margin:12px 0 4px; }
+  button { flex:1; background:transparent; border:1px solid #00e5ff; color:#00e5ff;
+    font-size:11px; letter-spacing:1px; padding:7px 4px; border-radius:6px; cursor:pointer;
+    transition:.2s; font-family:inherit; }
+  button:hover { background:#00e5ff22; box-shadow:0 0 12px #00e5ff66; }
+  button.active { background:#00e5ff; color:#04121c; box-shadow:0 0 14px #00e5ff; }
+  .check { display:flex; align-items:center; gap:7px; font-size:11px; letter-spacing:1px;
+    color:#7fb8d8; margin-top:8px; cursor:pointer; }
+  .check input { accent-color:#00e5ff; }
+  #hint { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:10;
+    font-size:10px; letter-spacing:2px; color:#3d6b85; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="overlay"></div>
+
+<div id="panel">
+  <h1>NEO-CITY TRANSIT</h1>
+  <div class="sub">SECTOR 7 // LINE 04</div>
+
+  <div class="btns">
+    <button id="camOrbit" class="active">ORBIT CAM</button>
+    <button id="camChase">CHASE CAM</button>
+  </div>
+  <label class="check"><input type="checkbox" id="autoRot" checked> auto-rotate camera</label>
+  <label class="check"><input type="checkbox" id="storm" checked> lightning storms</label>
+
+  <div class="row"><label>TRAIN SPEED <span class="val" id="vSpeed">1.0</span></label>
+    <input type="range" id="speed" min="0" max="3" step="0.1" value="1"></div>
+  <div class="row"><label>RAINFALL <span class="val" id="vRain">30%</span></label>
+    <input type="range" id="rain" min="0" max="100" value="30"></div>
+  <div class="row"><label>SMOG DENSITY <span class="val" id="vFog">40%</span></label>
+    <input type="range" id="fog" min="0" max="100" value="40"></div>
+  <div class="row"><label>NEON POWER <span class="val" id="vNeon">150%</span></label>
+    <input type="range" id="neon" min="0" max="300" value="150"></div>
+</div>
+<div id="hint">DRAG TO ORBIT · SCROLL TO ZOOM</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================= CORE ================= */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070d);
+scene.fog = new THREE.FogExp2(0x05070d, 0.006);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 2000);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.getElementById('scene').appendChild(renderer.domElement);
+
+const NEON = [0x00e5ff, 0xff2d6f, 0xb400ff, 0xffb300, 0x00ff9d, 0xff0044];
+const neonMats = [];
+function neonMat(color, base=1.6) {
+  const m = new THREE.MeshStandardMaterial({ color:0x0a0a12, emissive:color, emissiveIntensity:base, roughness:0.4 });
+  m.userData.base = base; neonMats.push(m); return m;
+}
+const bodyMat = new THREE.MeshStandardMaterial({ color:0x0b0f1a, roughness:0.35, metalness:0.85, emissive:0x060a14, emissiveIntensity:0.4 });
+const darkMat = new THREE.MeshStandardMaterial({ color:0x10141f, roughness:0.6, metalness:0.7 });
+
+/* ================= LIGHTS ================= */
+scene.add(new THREE.AmbientLight(0x223355, 0.5));
+const hemi = new THREE.HemisphereLight(0x1a2440, 0x05070a, 0.6); scene.add(hemi);
+const moonLight = new THREE.DirectionalLight(0xff7766, 0.35);
+moonLight.position.set(200, 150, -300); scene.add(moonLight);
+const cityGlow = new THREE.PointLight(0xb400ff, 1.2, 120); cityGlow.position.set(0, 30, 0); scene.add(cityGlow);
+const cyanGlow = new THREE.PointLight(0x00e5ff, 0.9, 100); cyanGlow.position.set(-70, 15, 60); scene.add(cyanGlow);
+const flash = new THREE.PointLight(0xcfe8ff, 0, 500); flash.position.set(0, 120, 0); scene.add(flash);
+
+/* ================= GROUND & SKY ================= */
+const ground = new THREE.Mesh(new THREE.CircleGeometry(500, 64),
+  new THREE.MeshStandardMaterial({ color:0x070a12, roughness:0.25, metalness:0.6 }));
+ground.rotation.x = -Math.PI/2; scene.add(ground);
+const grid = new THREE.GridHelper(400, 50, 0x0a3a4a, 0x0a1424);
+grid.position.y = 0.02; scene.add(grid);
+
+// blood moon
+const moon = new THREE.Mesh(new THREE.SphereGeometry(38, 32, 32),
+  new THREE.MeshStandardMaterial({ color:0x330a08, emissive:0xff4433, emissiveIntensity:0.9 }));
+moon.position.set(260, 170, -420); scene.add(moon);
+const moonHalo = new THREE.Mesh(new THREE.TorusGeometry(48, 0.8, 8, 64), neonMat(0xff4433, 0.7));
+moonHalo.position.copy(moon.position); moonHalo.lookAt(0,0,0); scene.add(moonHalo);
+
+// stars
+{
+  const n = 900, pos = new Float32Array(n*3);
+  for (let i=0;i<n;i++){
+    const t = Math.random()*Math.PI*2, p = Math.acos(Math.random()*0.85), r = 700;
+    pos[i*3]=r*Math.sin(p)*Math.cos(t); pos[i*3+1]=r*Math.cos(p)+40; pos[i*3+2]=r*Math.sin(p)*Math.sin(t);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x88aaff, size:1.4, transparent:true, opacity:0.5, fog:false })));
+}
+
+/* ================= CITY ================= */
+function ringStack(group, r, h, count) {
+  for (let j=0;j<count;j++){
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r+0.08, 0.13, 8, 28), neonMat(NEON[(Math.random()*NEON.length)|0]));
+    ring.rotation.x = Math.PI/2;
+    ring.position.y = 2 + Math.random()*(h-4);
+    group.add(ring);
+  }
+}
+function addTower(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const r = 2.5 + Math.random()*3.5, h = 14 + Math.random()*46;
+  const type = (Math.random()*5)|0;
+  if (type === 0) g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 6), bodyMat));                       // hex tower
+  else if (type === 1) g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r*1.08, h, 24), bodyMat));           // round tower
+  else if (type === 2) g.add(new THREE.Mesh(new THREE.CylinderGeometry(r*0.35, r, h, 16), bodyMat));           // tapered spire
+  else if (type === 3) {                                                                                        // dome tower
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h*0.8, 20), bodyMat));
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14, 0, Math.PI*2, 0, Math.PI/2), bodyMat);
+    dome.position.y = h*0.8; g.add(dome);
+  } else {                                                                                                  // stacked tower
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h*0.5, 18), bodyMat));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r*0.7, r*0.7, h*0.35, 18), bodyMat)).position.y = h*0.42;
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r*0.45, r*0.45, h*0.25, 18), bodyMat)).position.y = h*0.7;
+  }
+  ringStack(g, r, h, 1 + (Math.random()*3|0));
+  if (Math.random() < 0.6) {                                        // antenna
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.16, 8, 8), darkMat);
+    ant.position.y = h + 4; g.add(ant);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 10), neonMat(0xff0044, 2));
+    tip.position.y = h + 8; g.add(tip);
+  }
+  if (Math.random() < 0.5) {                                        // vertical neon sign
+    const sign = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.1, 8, 4), neonMat(NEON[(Math.random()*NEON.length)|0], 2));
+    sign.position.set(r + 0.3, h*0.5, 0); g.add(sign);
+  }
+  if (Math.random() < 0.18) {                                       // hologram
+    const holo = new THREE.Mesh(new THREE.IcosahedronGeometry(2, 0),
+      new THREE.MeshStandardMaterial({ color:0x00e5ff, emissive:0x00e5ff, emissiveIntensity:1, wireframe:true, transparent:true, opacity:0.7 }));
+    holo.position.y = h + 3; holo.userData.spin = true; holograms.push(holo); g.add(holo);
+  }
+  scene.add(g);
+}
+const holograms = [];
+
+// central mega-spire
+{
+  const core = new THREE.Group();
+  core.add(new THREE.Mesh(new THREE.CylinderGeometry(3, 9, 70, 8), bodyMat));
+  core.children[0].position.y = 35;
+  core.add(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 3, 25, 8), bodyMat)).position.y = 82;
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(4, 24, 24), neonMat(0xff2d6f, 1.8));
+  orb.position.y = 70; core.add(orb);
+  ringStack(core, 5, 60, 5);
+  // search beam
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 10, 90, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color:0x00e5ff, transparent:true, opacity:0.07, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+  const beamPivot = new THREE.Group(); beamPivot.position.y = 95;
+  beam.position.y = 40; beam.rotation.z = 0.5; beamPivot.add(beam); beamPivot.userData.beam = true;
+  core.add(beamPivot); core.userData.beamPivot = beamPivot;
+  scene.add(core); beamPivot.userData.spin = true; holograms.push(beamPivot);
+}
+
+// scatter towers avoiding the rail ring (radius 55)
+for (let i=0;i<170;i++){
+  const a = Math.random()*Math.PI*2, d = 12 + Math.random()*160;
+  const x = Math.cos(a)*d, z = Math.sin(a)*d;
+  if (Math.abs(d - 55) < 9 || d < 13) continue;
+  addTower(x, z);
+}
+
+/* ================= MONORAIL ================= */
+const TRACK_R = 55, TRACK_Y = 8;
+const track = new THREE.Group();
+const rail = new THREE.Mesh(new THREE.TorusGeometry(TRACK_R, 0.45, 10, 120), darkMat);
+rail.rotation.x = Math.PI/2; rail.position.y = TRACK_Y; track.add(rail);
+const glowRail = new THREE.Mesh(new THREE.TorusGeometry(TRACK_R, 0.12, 8, 120), neonMat(0x00e5ff, 1.8));
+glowRail.rotation.x = Math.PI/2; glowRail.position.y = TRACK_Y - 0.6; track.add(glowRail);
+const glowRail2 = glowRail.clone(); glowRail2.position.y = TRACK_Y + 0.55; track.add(glowRail2);
+const pillarGeo = new THREE.CylinderGeometry(0.5, 0.9, TRACK_Y, 12);
+const capGeo = new THREE.SphereGeometry(0.8, 12, 10);
+for (let i=0;i<28;i++){
+  const a = i/28 * Math.PI*2;
+  const p = new THREE.Mesh(pillarGeo, darkMat);
+  p.position.set(Math.cos(a)*TRACK_R, TRACK_Y/2, Math.sin(a)*TRACK_R); track.add(p);
+  const c = new THREE.Mesh(capGeo, neonMat(0xb400ff, 1.4));
+  c.position.set(Math.cos(a)*TRACK_R, TRACK_Y - 0.4, Math.sin(a)*TRACK_R); track.add(c);
+}
+scene.add(track);
+
+// train (5 cars, no boxes: cylinder hulls + sphere caps + torus window bands)
+const windowMat = neonMat(0xffb300, 2);
+const underMat = neonMat(0x00e5ff, 2.2);
+const cars = [];
+function makeCar(isHead) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 6, 20), bodyMat);
+  body.rotation.x = Math.PI/2; g.add(body);
+  for (const zz of [3, -3]) {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 14), bodyMat);
+    cap.position.z = zz; cap.scale.z = 0.8; g.add(cap);
+  }
+  for (let i=-1;i<=1;i++){
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1.33, 0.08, 8, 36), windowMat);
+    band.position.z = i*1.7; g.add(band);
+  }
+  const belly = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.09, 8, 36), underMat);
+  belly.rotation.x = Math.PI/2; belly.position.y = -1.25; g.add(belly);
+  if (isHead) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), neonMat(0xffffff, 3));
+    lamp.position.z = 3.9; g.add(lamp);
+    const fin = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.1, 8, 3, Math.PI), neonMat(0xff2d6f, 2));
+    fin.position.z = 2.2; fin.rotation.z = Math.PI/2; fin.rotation.y = Math.PI/2; g.add(fin);
+  }
+  scene.add(g); return g;
+}
+const CAR_GAP = 7.6 / TRACK_R;
+for (let i=0;i<5;i++) cars.push(makeCar(i===0));
+let trainAngle = 0;
+
+/* ================= FLYING TRAFFIC ================= */
+const flyers = [];
+for (let i=0;i<14;i++){
+  const g = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10), neonMat(NEON[i % NEON.length], 1.6));
+  hull.scale.set(1, 0.5, 2.4); g.add(hull);
+  const trail = new THREE.Mesh(new THREE.ConeGeometry(0.35, 4, 10, 1, true),
+    new THREE.MeshBasicMaterial({ color:hull.material.emissive, transparent:true, opacity:0.25, blending:THREE.AdditiveBlending, depthWrite:false }));
+  trail.rotation.x = Math.PI/2; trail.position.z = -3.4; g.add(trail);
+  scene.add(g);
+  flyers.push({ g, r:40+Math.random()*90, y:22+Math.random()*45, s:(0.05+Math.random()*0.1)*(Math.random()<.5?-1:1), p:Math.random()*6.28 });
+}
+
+/* ================= RAIN ================= */
+const MAX_DROPS = 2600;
+const rainPos = new Float32Array(MAX_DROPS * 6);
+const dropData = [];
+for (let i=0;i<MAX_DROPS;i++){
+  const x = (Math.random()-0.5)*360, y = Math.random()*130, z = (Math.random()-0.5)*360;
+  dropData.push({x,y,z, v:55+Math.random()*35});
+  rainPos.set([x,y,z, x,y-1.6,z], i*6);
+}
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rain = new THREE.LineSegments(rainGeo,
+  new THREE.LineBasicMaterial({ color:0x6fb7ff, transparent:true, opacity:0.4 }));
+scene.add(rain);
+
+/* ================= UI STATE ================= */
+const state = { speed:1, rain:30, fog:40, neon:150, storm:true, mode:'orbit', autoRot:true };
+const $ = id => document.getElementById(id);
+$('speed').oninput = e => { state.speed = +e.target.value; $('vSpeed').textContent = state.speed.toFixed(1); };
+$('rain').oninput  = e => { state.rain  = +e.target.value; $('vRain').textContent  = state.rain+'%';
+  rainGeo.setDrawRange(0, Math.floor(MAX_DROPS * state.rain/100) * 2); };
+$('fog').oninput   = e => { state.fog = +e.target.value; $('vFog').textContent = state.fog+'%';
+  scene.fog.density = 0.0005 + state.fog/100 * 0.014; };
+$('neon').oninput  = e => { state.neon = +e.target.value; $('vNeon').textContent = state.neon+'%';
+  neonMats.forEach(m => m.emissiveIntensity = m.userData.base * state.neon/100); };
+$('storm').onchange = e => state.storm = e.target.checked;
+$('autoRot').onchange = e => state.autoRot = e.target.checked;
+$('rain').oninput({target:{value:30}}); $('fog').oninput({target:{value:40}}); $('neon').oninput({target:{value:150}});
+
+$('camOrbit').onclick = () => { state.mode='orbit'; $('camOrbit').classList.add('active'); $('camChase').classList.remove('active'); };
+$('camChase').onclick = () => { state.mode='chase'; $('camChase').classList.add('active'); $('camOrbit').classList.remove('active'); };
+
+/* orbit controls */
+let theta = 0.8, phi = 1.15, dist = 130, dragging = false, px=0, py=0;
+renderer.domElement.addEventListener('mousedown', e => { dragging=true; px=e.clientX; py=e.clientY; });
+addEventListener('mouseup', () => dragging=false);
+addEventListener('mousemove', e => {
+  if (!dragging) return;
+  theta -= (e.clientX - px) * 0.005;
+  phi = Math.max(0.15, Math.min(1.45, phi - (e.clientY - py) * 0.005));
+  px = e.clientX; py = e.clientY;
+});
+renderer.domElement.addEventListener('wheel', e => {
+  dist = Math.max(20, Math.min(400, dist + e.deltaY * 0.12));
+}, { passive:true });
+// basic touch
+renderer.domElement.addEventListener('touchstart', e => { px=e.touches[0].clientX; py=e.touches[0].clientY; }, {passive:true});
+renderer.domElement.addEventListener('touchmove', e => {
+  theta -= (e.touches[0].clientX - px)*0.006;
+  phi = Math.max(0.15, Math.min(1.45, phi - (e.touches[0].clientY - py)*0.006));
+  px = e.touches[0].clientX; py = e.touches[0].clientY;
+}, {passive:true});
+
+/* ================= ANIMATE ================= */
+const clock = new THREE.Clock();
+let flashEnergy = 0;
+const chasePos = new THREE.Vector3(), chaseLook = new THREE.Vector3();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // train
+  trainAngle += state.speed * 0.18 * dt * 6;
+  cars.forEach((car, i) => {
+    const a = trainAngle - i * CAR_GAP;
+    car.position.set(Math.cos(a)*TRACK_R, TRACK_Y + 1.65, Math.sin(a)*TRACK_R);
+    car.rotation.y = -a;
+  });
+
+  // flyers
+  flyers.forEach(f => {
+    f.p += f.s * dt;
+    f.g.position.set(Math.cos(f.p)*f.r, f.y + Math.sin(t*1.3 + f.r)*1.5, Math.sin(f.p)*f.r);
+    f.g.rotation.y = -f.p + (f.s > 0 ? Math.PI/2 : -Math.PI/2);
+  });
+
+  // holograms / beam spin
+  holograms.forEach(h => { h.rotation.y += dt * (h.userData.beam ? 0.7 : 1.2); });
+
+  // rain
+  const count = Math.floor(MAX_DROPS * state.rain/100);
+  rain.visible = count > 0;
+  if (rain.visible) {
+    for (let i=0;i<count;i++){
+      const d = dropData[i];
+      d.y -= d.v * dt;
+      if (d.y < 0) { d.y = 130; d.x = (Math.random()-0.5)*360; d.z = (Math.random()-0.5)*360; }
+      rainPos[i*6] = d.x; rainPos[i*6+1] = d.y; rainPos[i*6+2] = d.z;
+      rainPos[i*6+3] = d.x; rainPos[i*6+4] = d.y - 1.6; rainPos[i*6+5] = d.z;
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+
+  // lightning
+  if (state.storm && state.rain > 20 && Math.random() < 0.004 * state.rain/30) flashEnergy = 4 + Math.random()*4;
+  flashEnergy *= Math.pow(0.02, dt); // fast decay
+  flash.intensity = flashEnergy;
+
+  // camera
+  if (state.mode === 'orbit') {
+    if (state.autoRot && !dragging) theta += dt * 0.06;
+    camera.position.set(dist*Math.sin(phi)*Math.cos(theta), dist*Math.cos(phi), dist*Math.sin(phi)*Math.sin(theta));
+    camera.lookAt(0, 18, 0);
+  } else {
+    const head = cars[0], a = trainAngle;
+    const tangent = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)).normalize();
+    chasePos.copy(head.position).addScaledVector(tangent, -12).add(new THREE.Vector3(0, 4, 0));
+    chaseLook.copy(head.position).addScaledVector(tangent, 14);
+    chasePos.lerp(camera.position.clone(), 0).lerp(chasePos, 1); // keep object
+    camera.position.lerp(chasePos, Math.min(1, dt*4));
+    chaseLook.lerp ? 0 : 0;
+    const lookTarget = new THREE.Vector3().copy(chaseLook);
+    camera.lookAt(lookTarget);
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
